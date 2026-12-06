@@ -20,13 +20,15 @@ The C runtime is linked statically, so the executable runs without the Visual C+
 
 ## Configurations
 
-| Configuration     | Edit control | Character set | Subsystem |
-|-------------------|--------------|---------------|-----------|
-| `Release`         | RichEdit     | Unicode       | Windows   |
-| `Release_LE`      | EDIT (Lite)  | Unicode       | Windows   |
-| `Release_ANSI`    | RichEdit     | ANSI          | Windows   |
-| `Release_LE_ANSI` | EDIT (Lite)  | ANSI          | Windows   |
-| `Debug*`          | as above     | as above      | Console (debug output) |
+| Configuration | Edition                              | Subsystem |
+|---------------|--------------------------------------|-----------|
+| `Release`     | Regular (RichEdit control)           | Windows   |
+| `Release_LE`  | Light Edition (plain Edit control)   | Windows   |
+| `Debug`       | Regular, debug                       | Console (debug output) |
+| `Debug_LE`    | Light Edition, debug                 | Console (debug output) |
+
+All builds are Unicode. They open and save ANSI and other code-page files through
+the Encoding menu; the old ANSI builds existed only for Windows 9x/Me.
 
 Platforms: `Win32` (x86), `x64`, `ARM64`.
 
@@ -47,5 +49,5 @@ and download the `metapad-x86`, `metapad-x64` or `metapad-arm64` artifact.
 without Windows. It covers x86 and x64 only. MSVC remains the release compiler.
 
 ```bash
-unix/mingw-build.sh x86_64 unicode rich
+unix/mingw-build.sh x86_64 rich
 ```
