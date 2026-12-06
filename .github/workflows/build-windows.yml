@@ -35,7 +35,7 @@ jobs:
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $vs = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -format json | ConvertFrom-Json | Select-Object -First 1
           $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-          $toolsets = (Get-ChildItem "$($vs.installationPath)\MSBuild\Microsoft\VC\*\Platforms\$env:PLATFORM\PlatformToolsets" -Directory -ErrorAction SilentlyContinue | ForEach-Object Name | Sort-Object -Unique) -join ' '
+          $toolsets = (Get-ChildItem "$($vs.installationPath)\MSBuild\Microsoft\VC\*\Platforms\$env:PLATFORM\PlatformToolsets\*" -Directory -ErrorAction SilentlyContinue | ForEach-Object Name | Sort-Object -Unique) -join ' '
           $sdks = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory | ForEach-Object Name) -join ' '
           "MSBUILD=$msbuild" >> $env:GITHUB_ENV
           Write-Host "::notice title=Toolchain $env:PLATFORM::$($vs.displayName) $($vs.catalog.productDisplayVersion) | MSBuild $(& $msbuild -version -nologo) | toolsets: $toolsets | SDKs: $sdks"
