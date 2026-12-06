@@ -30,24 +30,26 @@ The C runtime is linked statically, so the executable runs without the Visual C+
 All builds are Unicode. They open and save ANSI and other code-page files through
 the Encoding menu; the old ANSI builds existed only for Windows 9x/Me.
 
-Platforms: `Win32` (x86), `x64`, `ARM64`.
+Platforms: `x64` and `ARM64`.
 
 ## Supported Windows versions
 
-Windows 10 and Windows 11, and Windows Server 2016 and later. The code targets the
-Windows 10 API level (`_WIN32_WINNT` = `0x0A00`). Windows 95 to 8.1 are no longer supported.
+64-bit Windows 10 and Windows 11 (x64 and ARM64), and Windows Server 2016 and later.
+The code targets the Windows 10 API level (`_WIN32_WINNT` = `0x0A00`). 32-bit Windows
+and Windows 95 to 8.1 are not supported.
 
 ## Continuous integration
 
-`.github/workflows/build-windows.yml` builds every configuration for all three platforms
+`.github/workflows/build-windows.yml` builds every configuration for both platforms
 on each push. To get the executables, open the run on the repository's **Actions** tab
-and download the `metapad-x86`, `metapad-x64` or `metapad-arm64` artifact.
+and download the `metapad-x64` or `metapad-arm64` artifact.
 
 ## Compile check on Linux (MinGW-w64)
 
 `unix/mingw-build.sh` cross-compiles with MinGW-w64 to catch compile and link errors
-without Windows. It covers x86 and x64 only. MSVC remains the release compiler.
+without Windows. It covers x64 only (MinGW has no ARM64 target here). MSVC remains
+the release compiler.
 
 ```bash
-unix/mingw-build.sh x86_64 rich
+unix/mingw-build.sh rich
 ```

@@ -5,14 +5,12 @@
 # compile and link errors can be caught without a Windows machine. The .exe it
 # produces is not the shipping build.
 #
-# Usage: unix/mingw-build.sh [x86_64|i686] [rich|lite]
-# Output: obj/mingw-<arch>-<edition>/metapad.exe
+# Usage: unix/mingw-build.sh [rich|lite]
+# Output: obj/mingw-<edition>/metapad.exe
 set -euo pipefail
 
-arch=${1:-x86_64}
-edition=${2:-rich}
+edition=${1:-rich}
 
-case "$arch" in x86_64|i686) ;; *) echo "arch must be x86_64 or i686" >&2; exit 2 ;; esac
 defs=(-DUNICODE -D_UNICODE -DBUILD_METAPAD_UNICODE)
 case "$edition" in
 	rich) defs+=(-DUSE_RICH_EDIT) ;;
@@ -21,10 +19,10 @@ case "$edition" in
 esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-out="$root/obj/mingw-$arch-$edition"
+out="$root/obj/mingw-$edition"
 mkdir -p "$out"
 
-cc="$arch-w64-mingw32-gcc"
+cc=x86_64-w64-mingw32-gcc
 # -fcommon:        globals are defined (not just declared) in shared headers, as MSVC allows.
 # -fgnu89-inline:  match MSVC's __inline semantics (an out-of-line copy is always emitted).
 cflags=(-O1 -fcommon -fgnu89-inline -I"$root/include" -DNDEBUG "${defs[@]}")
@@ -35,7 +33,7 @@ for src in "$root"/*.c; do
 	"$cc" -c "${cflags[@]}" "$src" -o "$obj"
 	objs+=("$obj")
 done
-"$arch-w64-mingw32-windres" -I"$root" "${defs[@]}" -DBUILD_ICON_SMALL "$root/metapad.rc" -O coff -o "$out/metapad.res.o"
+x86_64-w64-mingw32-windres -I"$root" "${defs[@]}" -DBUILD_ICON_SMALL "$root/metapad.rc" -O coff -o "$out/metapad.res.o"
 "$cc" -municode -mwindows -o "$out/metapad.exe" "${objs[@]}" "$out/metapad.res.o" -lcomctl32 -lcomdlg32
 
 echo "OK: $out/metapad.exe"

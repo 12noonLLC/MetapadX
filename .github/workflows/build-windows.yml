@@ -1,7 +1,7 @@
 name: Windows build
 
 # Builds every configuration with Visual Studio 2026 (MSVC v145 toolset) and the
-# newest installed Windows SDK, for x86, x64 and ARM64. Release executables are
+# newest installed Windows SDK, for x64 and ARM64. Release executables are
 # uploaded as artifacts: open the workflow run and download them under "Artifacts".
 
 on:
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [Win32, x64, ARM64]
+        platform: [x64, ARM64]
     env:
       PLATFORM: ${{ matrix.platform }}
     steps:
@@ -83,7 +83,7 @@ jobs:
       - name: Stage artifacts
         shell: pwsh
         run: |
-          $arch = @{ Win32 = 'x86'; x64 = 'x64'; ARM64 = 'arm64' }[$env:PLATFORM]
+          $arch = @{ x64 = 'x64'; ARM64 = 'arm64' }[$env:PLATFORM]
           New-Item -ItemType Directory -Force dist | Out-Null
           foreach ($dir in Get-ChildItem "bin\$env:PLATFORM" -Directory -Filter 'Release*') {
             $edition = $dir.Name -replace '^Release', 'metapad' -replace '_', '-'
@@ -94,6 +94,6 @@ jobs:
 
       - uses: actions/upload-artifact@v5
         with:
-          name: metapad-${{ matrix.platform == 'Win32' && 'x86' || matrix.platform == 'x64' && 'x64' || 'arm64' }}
+          name: metapad-${{ matrix.platform == 'x64' && 'x64' || 'arm64' }}
           path: dist/
           if-no-files-found: error
