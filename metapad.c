@@ -280,7 +280,7 @@ void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 		SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 	}
 
-	wpOrigEditProc = (WNDPROC) SetWindowLongPtr(client, GWLP_WNDPROC, (LONG) EditProc);
+	wpOrigEditProc = (WNDPROC) SetWindowLongPtr(client, GWLP_WNDPROC, (LONG_PTR) EditProc);
 #else
 	DWORD dwStyle = ES_NOHIDESEL | WS_VSCROLL | ES_MULTILINE | WS_CHILD;
 
@@ -2208,7 +2208,7 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			if (nTmp < 0 || nTmp > 16) {
 				ERROROUT(GetString(IDS_MAX_RECENT_WARNING));
 				SetFocus(GetDlgItem(hwndDlg, IDC_EDIT_MAX_MRU));
-				SetWindowLong (hwndDlg, DWLP_MSGRESULT, TRUE);
+				SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
 			}
 			return TRUE;
 		case PSN_APPLY:
@@ -2516,7 +2516,7 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				if (nTmp < 1 || nTmp > 1000) {
 					ERROROUT(_T("Enter a font size between 1 and 1000"));
 					SetFocus(GetDlgItem(hwndDlg, IDC_EDIT_SB_FONT_WIDTH));
-					SetWindowLong (hwndDlg, DWLP_MSGRESULT, TRUE);
+					SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
 				}
 				*/
 
@@ -2525,7 +2525,7 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				if (nTmp < 0 || nTmp > 300) {
 					ERROROUT(GetString(IDS_MARGIN_WIDTH_WARNING));
 					SetFocus(GetDlgItem(hwndDlg, IDC_EDIT_SM_WIDTH));
-					SetWindowLong (hwndDlg, DWLP_MSGRESULT, TRUE);
+					SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
 				}
 
 
@@ -2534,7 +2534,7 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				if (SetLWA && (nTmp < 1 || nTmp > 99)) {
 					ERROROUT(GetString(IDS_TRANSPARENCY_WARNING));
 					SetFocus(GetDlgItem(hwndDlg, IDC_EDIT_TRANSPARENT));
-					SetWindowLong (hwndDlg, DWLP_MSGRESULT, TRUE);
+					SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
 				}
 
 				return TRUE;
@@ -2805,7 +2805,7 @@ BOOL CALLBACK GeneralPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			if (nTmp < 1 || nTmp > 100) {
 				ERROROUT(GetString(IDS_TAB_SIZE_WARNING));
 				SetFocus(GetDlgItem(hwndDlg, IDC_TAB_STOP));
-				SetWindowLong (hwndDlg, DWLP_MSGRESULT, TRUE);
+				SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
 			}
 			return TRUE;
 		case PSN_APPLY:

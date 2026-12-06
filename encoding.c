@@ -68,15 +68,29 @@ static unsigned short encLut[] = {
 
 
 
+/**
+ * Expands a difference map in place: each element after the first becomes
+ * its stored delta plus the previous expanded element plus one.
+ *
+ * Written with explicit pointers because the previous form, *(++(T*)map) = ...,
+ * relied on a non-standard cast-as-lvalue extension and modified and read
+ * the pointer without a sequence point (undefined behavior in C).
+ */
 void ExpandDifMap(LPVOID map, WORD width, DWORD len){
+	BYTE* b = (BYTE*)map;
+	WORD* w = (WORD*)map;
 	switch(width){
 		case 1:
-			while(--len)
-				*(++(BYTE*)map) = *((BYTE*)map)+((BYTE*)map)[-1]+1;
+			while(--len) {
+				++b;
+				*b = (BYTE)(*b + b[-1] + 1);
+			}
 			break;
 		case 2:
-			while(--len)
-				*(++(WORD*)map) = *((WORD*)map)+((WORD*)map)[-1]+1;
+			while(--len) {
+				++w;
+				*w = (WORD)(*w + w[-1] + 1);
+			}
 			break;
 	}
 }
