@@ -29,17 +29,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: microsoft/setup-msbuild@v2
-
-      - name: Show toolchain
+      - name: Locate toolchain
         shell: pwsh
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          & $vswhere -latest -products * -format text -property displayName
-          & $vswhere -latest -products * -format text -property catalog_productDisplayVersion
-          msbuild -version -nologo
-          "Windows SDKs installed:"
-          Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory | ForEach-Object Name
+          $vs = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -format json | ConvertFrom-Json | Select-Object -First 1
+          $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          $toolsets = (Get-ChildItem "$($vs.installationPath)\MSBuild\Microsoft\VC\*\Platforms\$env:PLATFORM\PlatformToolsets" -Directory -ErrorAction SilentlyContinue | ForEach-Object Name | Sort-Object -Unique) -join ' '
+          $sdks = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory | ForEach-Object Name) -join ' '
+          "MSBUILD=$msbuild" >> $env:GITHUB_ENV
+          Write-Host "::notice title=Toolchain $env:PLATFORM::$($vs.displayName) $($vs.catalog.productDisplayVersion) | MSBuild $(& $msbuild -version -nologo) | toolsets: $toolsets | SDKs: $sdks"
 
       - name: Build all configurations
         shell: pwsh
@@ -48,10 +47,20 @@ jobs:
                      'Debug', 'Debug_LE', 'Debug_ANSI', 'Debug_LE_ANSI'
           foreach ($c in $configs) {
             Write-Host "::group::$c|$env:PLATFORM"
-            msbuild metapad-master.sln -m -nologo -verbosity:minimal "-p:Configuration=$c" "-p:Platform=$env:PLATFORM"
+            $out = & $env:MSBUILD metapad-master.sln -m -nologo -verbosity:minimal "-p:Configuration=$c" "-p:Platform=$env:PLATFORM" 2>&1
             $code = $LASTEXITCODE
+            $out | ForEach-Object { Write-Host $_ }
             Write-Host "::endgroup::"
-            if ($code -ne 0) { Write-Host "::error::Build failed: $c|$env:PLATFORM"; exit $code }
+            if ($code -ne 0) {
+              # Surface the compiler/linker errors as annotations so they show on the run summary.
+              $out | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match '\b(fatal )?error [A-Z]+\d+' } |
+                Select-Object -Unique -First 10 | ForEach-Object {
+                  $msg = $_ -replace '%', '%25' -replace "`r", '%0D' -replace "`n", '%0A'
+                  Write-Host "::error title=$c|$env:PLATFORM::$msg"
+                }
+              Write-Host "::error::Build failed: $c|$env:PLATFORM"
+              exit $code
+            }
           }
 
       - name: Check binaries
