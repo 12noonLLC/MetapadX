@@ -1,0 +1,91 @@
+name: Windows build
+
+# Builds every configuration with Visual Studio 2026 (MSVC v145 toolset) and the
+# newest installed Windows SDK, for x86, x64 and ARM64. Release executables are
+# uploaded as artifacts: open the workflow run and download them under "Artifacts".
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    # windows-2025 has shipped Visual Studio 2026 since June 2026.
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [Win32, x64, ARM64]
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          & $vswhere -latest -products * -format text -property displayName
+          & $vswhere -latest -products * -format text -property catalog_productDisplayVersion
+          msbuild -version -nologo
+          "Windows SDKs installed:"
+          Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory | ForEach-Object Name
+
+      - name: Build all configurations
+        shell: pwsh
+        run: |
+          $configs = 'Release', 'Release_LE', 'Release_ANSI', 'Release_LE_ANSI',
+                     'Debug', 'Debug_LE', 'Debug_ANSI', 'Debug_LE_ANSI'
+          foreach ($c in $configs) {
+            Write-Host "::group::$c|$env:PLATFORM"
+            msbuild metapad-master.sln -m -nologo -verbosity:minimal "-p:Configuration=$c" "-p:Platform=$env:PLATFORM"
+            $code = $LASTEXITCODE
+            Write-Host "::endgroup::"
+            if ($code -ne 0) { Write-Host "::error::Build failed: $c|$env:PLATFORM"; exit $code }
+          }
+
+      - name: Check binaries
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -products * -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          $failed = $false
+          foreach ($exe in Get-ChildItem "bin\$env:PLATFORM\Release*\metapad.exe") {
+            Write-Host "== $($exe.FullName)"
+            $headers = & $dumpbin /nologo /headers $exe.FullName
+            $headers | Select-String -Pattern ' machine \(', 'subsystem \(', 'subsystem version', 'Dynamic base', 'NX compatible' | ForEach-Object { $_.Line.Trim() }
+            $deps = & $dumpbin /nologo /dependents $exe.FullName | Where-Object { $_ -match '\.dll' } | ForEach-Object { $_.Trim() }
+            "Imports: " + ($deps -join ', ')
+            # The C runtime is linked statically, so the exe must not need the VC++ Redistributable.
+            $crt = $deps | Where-Object { $_ -match '^(vcruntime|msvcp|ucrtbase|api-ms-win-crt-)' }
+            if ($crt) { Write-Host "::error::$($exe.Name) depends on CRT DLLs: $($crt -join ', ')"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Stage artifacts
+        shell: pwsh
+        run: |
+          $arch = @{ Win32 = 'x86'; x64 = 'x64'; ARM64 = 'arm64' }[$env:PLATFORM]
+          New-Item -ItemType Directory -Force dist | Out-Null
+          foreach ($dir in Get-ChildItem "bin\$env:PLATFORM" -Directory -Filter 'Release*') {
+            $edition = $dir.Name -replace '^Release', 'metapad' -replace '_', '-'
+            Copy-Item "$($dir.FullName)\metapad.exe" "dist\$edition-$arch.exe"
+            Copy-Item "$($dir.FullName)\metapad.pdb" "dist\$edition-$arch.pdb"
+          }
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: metapad-${{ matrix.platform == 'Win32' && 'x86' || matrix.platform == 'x64' && 'x64' || 'arm64' }}
+          path: dist/
+          if-no-files-found: error
