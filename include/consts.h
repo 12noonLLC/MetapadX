@@ -41,6 +41,7 @@
 
 
 
+#define APPDATA_FOLDER_NAME _T("Metapad X")	//per-user data folder under %APPDATA% (packaged builds)
 #define MAXFN 4096
 #define MAXFONT 32
 #define MAXARGS 4096

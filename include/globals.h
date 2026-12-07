@@ -77,6 +77,7 @@ int frDlgId, fontHt;
 DWORD nFormat, newFormat, randVal;
 BOOL g_bDisablePluginVersionChecking;
 BOOL g_bIniMode;
+BOOL g_bPackaged;	//running from an MSIX (Microsoft Store) package: install folder is read-only
 
 BOOL bHyperlinks;
 

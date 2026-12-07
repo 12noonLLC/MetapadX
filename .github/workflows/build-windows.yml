@@ -1,11 +1,17 @@
 name: Windows build
 
-# Builds every configuration with Visual Studio 2026 (MSVC v145 toolset) and the
-# newest installed Windows SDK, for x64 and ARM64. Release executables are
-# uploaded as artifacts: open the workflow run and download them under "Artifacts".
+# Builds Debug and Release with Visual Studio 2026 (MSVC v145 toolset) and the
+# newest installed Windows SDK, for x64 and ARM64.
+#
+# - Every push to dev: the Release metapad.exe (with its .pdb) for each platform is
+#   uploaded as a workflow artifact. Open the run and download it under "Artifacts".
+# - A pushed tag v*: additionally creates a DRAFT GitHub release with the portable
+#   edition and symbols for each platform. Review it and publish it on GitHub.
 
 on:
   push:
+    branches: [dev]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -23,7 +29,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [x64, ARM64]
+        include:
+          - platform: x64
+            arch: x64
+          - platform: ARM64
+            arch: arm64
     env:
       PLATFORM: ${{ matrix.platform }}
     steps:
@@ -40,11 +50,10 @@ jobs:
           "MSBUILD=$msbuild" >> $env:GITHUB_ENV
           Write-Host "::notice title=Toolchain $env:PLATFORM::$($vs.displayName) $($vs.catalog.productDisplayVersion) | MSBuild $(& $msbuild -version -nologo) | toolsets: $toolsets | SDKs: $sdks"
 
-      - name: Build all configurations
+      - name: Build Debug and Release
         shell: pwsh
         run: |
-          $configs = 'Release', 'Debug'
-          foreach ($c in $configs) {
+          foreach ($c in 'Release', 'Debug') {
             Write-Host "::group::$c|$env:PLATFORM"
             $out = & $env:MSBUILD metapad-master.sln -m -nologo -verbosity:minimal "-p:Configuration=$c" "-p:Platform=$env:PLATFORM" 2>&1
             $code = $LASTEXITCODE
@@ -62,38 +71,61 @@ jobs:
             }
           }
 
-      - name: Check binaries
+      - name: Check binary
         shell: pwsh
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $dumpbin = & $vswhere -latest -products * -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
-          $failed = $false
-          foreach ($exe in Get-ChildItem "bin\$env:PLATFORM\Release*\metapad.exe") {
-            Write-Host "== $($exe.FullName)"
-            $headers = & $dumpbin /nologo /headers $exe.FullName
-            $headers | Select-String -Pattern ' machine \(', 'subsystem \(', 'subsystem version', 'Dynamic base', 'NX compatible' | ForEach-Object { $_.Line.Trim() }
-            $deps = & $dumpbin /nologo /dependents $exe.FullName | Where-Object { $_ -match '\.dll' } | ForEach-Object { $_.Trim() }
-            "Imports: " + ($deps -join ', ')
-            # The C runtime is linked statically, so the exe must not need the VC++ Redistributable.
-            $crt = $deps | Where-Object { $_ -match '^(vcruntime|msvcp|ucrtbase|api-ms-win-crt-)' }
-            if ($crt) { Write-Host "::error::$($exe.Name) depends on CRT DLLs: $($crt -join ', ')"; $failed = $true }
-          }
-          if ($failed) { exit 1 }
-
-      - name: Stage artifacts
-        shell: pwsh
-        run: |
-          $arch = @{ x64 = 'x64'; ARM64 = 'arm64' }[$env:PLATFORM]
-          New-Item -ItemType Directory -Force dist | Out-Null
-          foreach ($dir in Get-ChildItem "bin\$env:PLATFORM" -Directory -Filter 'Release*') {
-            $edition = $dir.Name -replace '^Release', 'metapad' -replace '_', '-'
-            Copy-Item "$($dir.FullName)\metapad.exe" "dist\$edition-$arch.exe"
-            Copy-Item "$($dir.FullName)\metapad.pdb" "dist\$edition-$arch.pdb"
-          }
-          Get-ChildItem dist | Format-Table Name, Length
+          $exe = "bin\$env:PLATFORM\Release\metapad.exe"
+          & $dumpbin /nologo /headers $exe | Select-String -Pattern ' machine \(', 'subsystem \(', 'subsystem version', 'Dynamic base', 'NX compatible' | ForEach-Object { $_.Line.Trim() }
+          $deps = & $dumpbin /nologo /dependents $exe | Where-Object { $_ -match '\.dll' } | ForEach-Object { $_.Trim() }
+          "Imports: " + ($deps -join ', ')
+          # The C runtime is linked statically, so the exe must not need the VC++ Redistributable.
+          $crt = $deps | Where-Object { $_ -match '^(vcruntime|msvcp|ucrtbase|api-ms-win-crt-)' }
+          if ($crt) { Write-Host "::error::metapad.exe depends on CRT DLLs: $($crt -join ', ')"; exit 1 }
 
       - uses: actions/upload-artifact@v5
         with:
-          name: metapad-${{ matrix.platform == 'x64' && 'x64' || 'arm64' }}
-          path: dist/
+          name: metapad-${{ matrix.arch }}
+          path: |
+            bin/${{ matrix.platform }}/Release/metapad.exe
+            bin/${{ matrix.platform }}/Release/metapad.pdb
           if-no-files-found: error
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Package portable edition and symbols
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for arch in x64 arm64; do
+            stage="stage-$arch"
+            mkdir -p "$stage"
+            cp "artifacts/metapad-$arch/metapad.exe" LICENSE.txt "$stage/"
+            # An INI file next to the .exe switches metapad to portable mode (settings in the
+            # INI file, not the registry). A UTF-16LE byte-order mark makes Windows write the
+            # settings as Unicode.
+            printf '\xff\xfe' > "$stage/metapad.ini"
+            (cd "$stage" && zip -q -X "../dist/MetapadX-$GITHUB_REF_NAME-portable-$arch.zip" metapad.exe metapad.ini LICENSE.txt)
+            (cd "artifacts/metapad-$arch" && zip -q -X "../../dist/MetapadX-$GITHUB_REF_NAME-symbols-$arch.zip" metapad.pdb)
+          done
+          ls -l dist
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            --title "Metapad X $GITHUB_REF_NAME" --generate-notes

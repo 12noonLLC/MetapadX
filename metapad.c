@@ -46,6 +46,7 @@
 #include <commctrl.h>
 #include <winuser.h>
 #include <tchar.h>
+#include <appmodel.h>
 
 #ifndef TBSTYLE_FLAT
 #define TBSTYLE_FLAT 0x0800
@@ -1653,11 +1654,20 @@ BOOL CreateMainMenu(HWND hwnd) {
 		HANDLE handle;
 		if (SCNUL(options.szFavDir)[0] == _T('\0') || (handle = FindFirstFile(options.szFavDir, &FindFileData)) == INVALID_HANDLE_VALUE) {
 			TCHAR* pch;
-			GetModuleFileName(hinstThis, bufFn, MAXFN);
-			SSTRCPYA(szFav, bufFn, lstrlen(GetString(STR_FAV_FILE))+4);
-			pch = lstrrchr(szFav, _T('\\'));
-			++pch;
-			*pch = _T('\0');
+			DWORD len;
+			if (g_bPackaged && (len = GetEnvironmentVariable(_T("APPDATA"), bufFn, MAXFN)) > 0 && len < MAXFN - 64) {
+				//Store edition: the program folder is read-only, so keep favourites in %APPDATA%
+				lstrcat(bufFn, _T("\\") APPDATA_FOLDER_NAME);
+				CreateDirectory(bufFn, NULL);
+				SSTRCPYA(szFav, bufFn, lstrlen(GetString(STR_FAV_FILE))+4);
+				lstrcat(szFav, _T("\\"));
+			} else {
+				GetModuleFileName(hinstThis, bufFn, MAXFN);
+				SSTRCPYA(szFav, bufFn, lstrlen(GetString(STR_FAV_FILE))+4);
+				pch = lstrrchr(szFav, _T('\\'));
+				++pch;
+				*pch = _T('\0');
+			}
 		} else {
 			FindClose(handle);
 			SSTRCPYA(szFav, options.szFavDir, lstrlen(GetString(STR_FAV_FILE))+4);
@@ -3964,6 +3974,16 @@ DWORD WINAPI LoadThread(LPVOID lpParameter) {
 	return 0;
 }
 
+/**
+ * Reports whether metapad runs from an MSIX package (the Microsoft Store edition).
+ * Packaged apps install to a read-only folder, so nothing may be written next to the .exe.
+ */
+static BOOL IsRunningPackaged(void)
+{
+	UINT32 len = 0;
+	return GetCurrentPackageFullName(&len, NULL) != APPMODEL_ERROR_NO_PACKAGE;
+}
+
 #if defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)
 #include "mingw-unicode-gui.c"
 #endif
@@ -4018,6 +4038,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	bDirtyShadow = bDirtyStatus = TRUE;
 	nFormat = 0;
 	g_bIniMode = FALSE;
+	g_bPackaged = IsRunningPackaged();
 	gbNT = (LOBYTE(LOWORD(GetVersion())) >= 5);
 	updateThrottle = updateTime = 0;
 	savedFormat = 0;
@@ -4052,9 +4073,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 				g_bDisablePluginVersionChecking = TRUE;
 				break;
 			case _T('i'):
-				g_bIniMode = TRUE;
+				if (!g_bPackaged) g_bIniMode = TRUE;	//no portable (INI) mode in the Store edition
 				break;
 			case _T('m'):
+				if (g_bPackaged) break;	//migrating settings to an INI file needs a writable program folder
 				LoadOptions();
 				if( options.bSaveWindowPlacement || options.bStickyWindow ) {
 					int left, top, width, height, nShow;
@@ -4075,7 +4097,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		}
 	}
 	
-	if (!g_bIniMode) {
+	if (!g_bIniMode && !g_bPackaged) {
 		WIN32_FIND_DATA FindFileData;
 		HANDLE handle;
 
