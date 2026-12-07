@@ -32,7 +32,7 @@
 #ifdef UNICODE
 #include <wchar.h>
 #define _CF_TEXT CF_UNICODETEXT
-#define _SF_TEXT (SF_TEXT || SF_UNICODE)
+#define _SF_TEXT (SF_TEXT | SF_UNICODE)
 #define TM_ENCODING TM_MULTICODEPAGE
 #else
 #define _CF_TEXT CF_TEXT
@@ -114,7 +114,10 @@ void CleanUp(void)
 	UnloadLanguagePlugin();
 
 	DestroyWindow(client);
-	FreeLibrary(GetModuleHandleA(STR_RICHDLL));
+	if (hmodRichEdit) {
+		FreeLibrary(hmodRichEdit);
+		hmodRichEdit = NULL;
+	}
 }
 
 /**
@@ -246,7 +249,7 @@ void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 
 	client = CreateWindowEx(
 		WS_EX_CLIENTEDGE,
-		RICHEDIT_CLASS,
+		MSFTEDIT_CLASS,
 		szText,
 		dwStyle,
 		0, 0, 0, 0,
@@ -936,8 +939,16 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 			DestroyMenu(hmenu);
 			return 0;
 		}
-	case WM_KEYUP:
 	case WM_KEYDOWN:
+		// Rich Edit formatting hot keys that metapad's accelerators don't take over: subscript
+		// (Ctrl+=), superscript (Ctrl+Shift+=), all caps (Ctrl+Shift+A) and bullets
+		// (Ctrl+Shift+L). They would format the text on screen only, since files are saved as
+		// plain text.
+		if ((GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000) &&
+			(wParam == VK_OEM_PLUS || ((GetKeyState(VK_SHIFT) & 0x8000) && (wParam == 'A' || wParam == 'L'))))
+			return 0;
+		//fall through
+	case WM_KEYUP:
 			lRes = CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
 			QueueUpdateStatus();
 			return lRes;
@@ -4236,7 +4247,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	if (!CreateMainMenu(hwnd))
 		return FALSE;
 
-	if (LoadLibraryA(STR_RICHDLL) == NULL) {
+	// System32 only: a portable copy may run from a folder (e.g. Downloads) that also holds
+	// a planted DLL of the same name.
+	if ((hmodRichEdit = LoadLibraryEx(STR_RICHDLL, NULL, LOAD_LIBRARY_SEARCH_SYSTEM32)) == NULL) {
 		ReportLastError();
 		ERROROUT(GetString(IDS_RICHED_MISSING_ERROR));
 		return FALSE;

@@ -28,8 +28,10 @@ The C runtime is linked statically, so the executable runs without the Visual C+
 | `Release`     | Windows   |
 | `Debug`       | Console (shows debug output) |
 
-There is one edition, built on the RichEdit control. (The former Light Edition, built on
-the plain Edit control, and the ANSI builds were removed.) All builds are Unicode and open
+There is one edition, built on the Rich Edit 4.1+ control (`msftedit.dll`, class
+`RICHEDIT50W`), which is part of Windows and is loaded from System32 only. (metapad used
+Rich Edit 2.0/3.0, `riched20.dll`. The former Light Edition, built on the plain Edit
+control, and the ANSI builds were removed.) All builds are Unicode and open
 and save ANSI and other code-page files through the Encoding menu.
 
 Platforms: `x64` and `ARM64`.

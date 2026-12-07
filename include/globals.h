@@ -78,6 +78,7 @@ DWORD nFormat, newFormat, randVal;
 BOOL g_bDisablePluginVersionChecking;
 BOOL g_bIniMode;
 BOOL g_bPackaged;	//running from an MSIX (Microsoft Store) package: install folder is read-only
+HMODULE hmodRichEdit;	//msftedit.dll, the Rich Edit control
 
 BOOL bHyperlinks;
 

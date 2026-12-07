@@ -30,7 +30,8 @@
 
 #include <richedit.h>
 #include <commdlg.h>
-#define STR_RICHDLL "RICHED20.DLL"
+//The Rich Edit 4.1+ control (RICHEDIT50W), part of Windows. Loaded from System32 only.
+#define STR_RICHDLL _T("msftedit.dll")
 #if !defined(UNICODE) && !defined(__MINGW64_VERSION_MAJOR)
 extern long _ttol(const TCHAR*);
 extern int _ttoi(const TCHAR*);
