@@ -25,11 +25,7 @@
 #ifndef CONSTS_H
 #define CONSTS_H
 
-#ifdef USE_RICH_EDIT
 #define VI_KIND		""
-#else
-#define VI_KIND		" LE"
-#endif
 #ifdef UNICODE
 #define VI_BUILD	""
 #else
@@ -59,11 +55,7 @@
 #define LARGEPASTEWARN 0x400000
 
 #define NUMCUSTOMBITMAPS 6
-#ifdef USE_RICH_EDIT
 #define NUMBUTTONS 26
-#else
-#define NUMBUTTONS 25
-#endif
 #define NUMSTATPANES 6
 #define THROTTLEMAX 768
 

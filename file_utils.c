@@ -230,10 +230,8 @@ BOOL GetReadableFilename(LPCTSTR lfn, LPTSTR* dst){
 
 
 LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* linecr) {
-#ifdef USE_RICH_EDIT
 	GETTEXTLENGTHEX gtl = {0};
 	TEXTRANGE tr;
-#endif
 	DWORD l;
 	CHARRANGE lcr = {0};
 	if (len) *len = 0;
@@ -241,11 +239,7 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 	if (max <= min && max >= 0) return _T("");
 	if (bLoading) return szShadow;
 	if (bDirtyShadow || !szShadow || !shadowLen || shadowLine >= 0) {
-#ifdef USE_RICH_EDIT
 		l = shadowLen = SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
-#else
-		l = shadowLen = GetWindowTextLength(client);
-#endif
 		if (l < 1) return _T("");
 		if (l+10 > shadowAlloc || (shadowAlloc / 4 > l+10)) {
 			//printf("\nA%d!", l);
@@ -262,13 +256,8 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 			szShadow += 8;	//The extra leading bytes are used in: EditProc() -> case WM_CHAR (autoindent newline insertion)
 		}
 		if (line < 0 && min <= max && max >= 0) {
-#ifdef USE_RICH_EDIT
 			line = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)min);
 			if (line != SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)max)) line = -1;
-#else
-			line = SendMessage(client, EM_LINEFROMCHAR, (WPARAM)min, 0);
-			if (line != SendMessage(client, EM_LINEFROMCHAR, (WPARAM)max, 0)) line = -1;
-#endif
 		}
 		if (line >= 0) {
 			lcr.cpMin = SendMessage(client, EM_LINEINDEX, (WPARAM)line, 0);
@@ -290,15 +279,11 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 		} else {
 			//printf("G");
 			shadowRngEnd = 0;
-#ifdef USE_RICH_EDIT
 			tr.chrg.cpMin = 0;
 			tr.chrg.cpMax = l;
 			tr.lpstrText = szShadow;
 			SendMessage(client, EM_GETTEXTRANGE, 0, (LPARAM)&tr);
 			//printf("ET-%d:Er%d:",l,GetLastError());
-#else
-			GetWindowText(client, szShadow, shadowLen+1);
-#endif
 		}
 		shadowLine = line;
 		bDirtyShadow = FALSE;
@@ -329,21 +314,13 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 }
 LPCTSTR GetShadowSelection(DWORD* len, CHARRANGE* pcr) {
 	CHARRANGE cr;
-#ifdef USE_RICH_EDIT
 	SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-#else
-	SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-#endif
 	if (pcr) *pcr = cr;
 	return GetShadowRange(cr.cpMin, cr.cpMax, -1, len, NULL);
 }
 LPCTSTR GetShadowLine(LONG line, LONG cp, DWORD* len, LONG* lineout, CHARRANGE* pcr){
 	if (line < 0) {
-#ifdef USE_RICH_EDIT
 		line = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)MAX(cp, -1));
-#else
-		line = SendMessage(client, EM_LINEFROMCHAR, (WPARAM)MAX(cp, -1), 0);
-#endif
 	}
 	if (lineout) *lineout = line;
 	return GetShadowRange(0, -1, line, len, pcr);
@@ -359,11 +336,7 @@ DWORD GetColNum(LONG cp, LONG line, DWORD* lineLen, LONG* lineout, CHARRANGE* pc
 	CHARRANGE cr;
 	DWORD c = 1, i, l;
 	if (cp < 0) {
-#ifdef USE_RICH_EDIT
 		SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-#else
-		SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-#endif
 		cp = cr.cpMax;
 		if (pcr) *pcr = cr;
 	}
@@ -397,13 +370,9 @@ DWORD GetCharIndex(DWORD col, LONG line, LONG cp, DWORD* lineLen, LONG* lineout,
 
 DWORD GetTextChars(LPCTSTR szText){
 	//This must exactly mirror the text length calculation in GetShadowRange() 
-#ifdef USE_RICH_EDIT
 	GETTEXTLENGTHEX gtl = {0};
 	//if (lfmt != FC_LFMT_UNIX && lfmt != FC_LFMT_MAC) gtl.flags = GTL_USECRLF;
 	if (!szText) return SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
-#else
-	if (!szText) return GetWindowTextLength(client);
-#endif
 	else return lstrlen(szText);
 }
 /**
@@ -454,19 +423,11 @@ DWORD CalcTextSize(LPCTSTR* szText, CHARRANGE* range, DWORD estBytes, DWORD form
 
 CHARRANGE GetSelection() {
 	CHARRANGE cr;
-#ifdef USE_RICH_EDIT
 	SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-#else
-	SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-#endif
 	return cr;
 }
 LRESULT SetSelection(CHARRANGE cr) {
-#ifdef USE_RICH_EDIT
 	return SendMessage(client, EM_EXSETSEL, 0, (LPARAM)&cr);
-#else
-	return SendMessage(client, EM_SETSEL, (WPARAM)cr.cpMin, (LPARAM)cr.cpMax);
-#endif
 }
 void RestoreClientView(WORD index, BOOL restore, BOOL sel, BOOL scroll){
 	static LONG x[8], y[8];
@@ -493,13 +454,8 @@ BOOL IsSelectionVisible(){
 	GetWindowRect(client, &rc);
 	cr.cpMin = MAX(cr.cpMin-1, 0);
 	cr.cpMax = MAX(cr.cpMax-1, 0);
-#ifdef USE_RICH_EDIT
 	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt1, cr.cpMin);
 	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt2, cr.cpMax);
-#else
-	pt1.y = SendMessage(client, EM_POSFROMCHAR, cr.cpMin, 0) >> 16;
-	pt2.y = SendMessage(client, EM_POSFROMCHAR, cr.cpMax, 0) >> 16;
-#endif
 	return pt1.y < HEIGHT(rc)-16 && pt2.y >= 0;
 }
 

@@ -140,14 +140,9 @@ void SaveOptions(void)
 	writeSucceeded &= SaveOption(key, GetString(IDSS_SAVEDIRECTORY), REG_DWORD, (LPBYTE)&options.bSaveDirectory, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_LAUNCHCLOSE), REG_DWORD, (LPBYTE)&options.bLaunchClose, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_NOFAVES), REG_DWORD, (LPBYTE)&options.bNoFaves, sizeof(BOOL));
-#ifndef USE_RICH_EDIT
-	writeSucceeded &= SaveOption(key, GetString(IDSS_DEFAULTPRINTFONT), REG_DWORD, (LPBYTE)&options.bDefaultPrintFont, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_ALWAYSLAUNCH), REG_DWORD, (LPBYTE)&options.bAlwaysLaunch, sizeof(BOOL));
-#else
 	writeSucceeded &= SaveOption(key, GetString(IDSS_LINKDOUBLECLICK), REG_DWORD, (LPBYTE)&options.bLinkDoubleClick, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_HIDESCROLLBARS), REG_DWORD, (LPBYTE)&options.bHideScrollbars, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_SUPPRESSUNDOBUFFERPROMPT), REG_DWORD, (LPBYTE)&options.bSuppressUndoBufferPrompt, sizeof(BOOL));
-#endif
 	writeSucceeded &= SaveOption(key, GetString(IDSS_LAUNCHSAVE), REG_DWORD, (LPBYTE)&options.nLaunchSave, sizeof(int));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_TABSTOPS), REG_DWORD, (LPBYTE)&options.nTabStops, sizeof(int));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_NPRIMARYFONT), REG_DWORD, (LPBYTE)&options.nPrimaryFont, sizeof(int));
@@ -262,9 +257,7 @@ void SaveMenusAndData(void)
 		SaveOption(key, GetString(IDSS_WORDWRAP), REG_DWORD, (LPBYTE)&bWordWrap, sizeof(BOOL));
 		SaveOption(key, GetString(IDSS_FONTIDX), REG_DWORD, (LPBYTE)&bPrimaryFont, sizeof(BOOL));
 		SaveOption(key, GetString(IDSS_SMARTSELECT), REG_DWORD, (LPBYTE)&bSmartSelect, sizeof(BOOL));
-#ifdef USE_RICH_EDIT
 		SaveOption(key, GetString(IDSS_HYPERLINKS), REG_DWORD, (LPBYTE)&bHyperlinks, sizeof(BOOL));
-#endif
 		SaveOption(key, GetString(IDSS_SHOWSTATUS), REG_DWORD, (LPBYTE)&bShowStatus, sizeof(BOOL));
 		SaveOption(key, GetString(IDSS_SHOWTOOLBAR), REG_DWORD, (LPBYTE)&bShowToolbar, sizeof(BOOL));
 		SaveOption(key, GetString(IDSS_ALWAYSONTOP), REG_DWORD, (LPBYTE)&bAlwaysOnTop, sizeof(BOOL));

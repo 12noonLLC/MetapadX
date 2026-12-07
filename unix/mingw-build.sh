@@ -5,21 +5,14 @@
 # compile and link errors can be caught without a Windows machine. The .exe it
 # produces is not the shipping build.
 #
-# Usage: unix/mingw-build.sh [rich|lite]
-# Output: obj/mingw-<edition>/metapad.exe
+# Usage: unix/mingw-build.sh
+# Output: obj/mingw/metapad.exe
 set -euo pipefail
 
-edition=${1:-rich}
-
 defs=(-DUNICODE -D_UNICODE -DBUILD_METAPAD_UNICODE)
-case "$edition" in
-	rich) defs+=(-DUSE_RICH_EDIT) ;;
-	lite) defs+=(-DNO_RICH_EDIT) ;;
-	*) echo "edition must be rich or lite" >&2; exit 2 ;;
-esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-out="$root/obj/mingw-$edition"
+out="$root/obj/mingw"
 mkdir -p "$out"
 
 cc=x86_64-w64-mingw32-gcc

@@ -470,7 +470,6 @@ ID mapping:
 #define IDD_REPLACE						1541
 #define IDD_PAGE_SETUP					1546
 #define IDD_PROPPAGE_A1					1547
-#define IDD_PROPPAGE_A1_LE				1548
 #define IDD_PROPPAGE_A2					1549
 #define IDD_ABOUT_PLUGIN				1550
 #define IDD_INSERT						1551

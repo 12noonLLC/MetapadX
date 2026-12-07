@@ -87,11 +87,7 @@ static const CHAR strings[] = ""
 /*	A	40		IDS_UNICODE_STRING_ERROR		*/	"\0Error converting to Unicode string"
 #endif
 /*		41		IDS_WRITE_BOM_ERROR				*/	"\0Error writing BOM"
-#ifdef USE_RICH_EDIT
 /*	R	42		IDS_FONT_UNDO_WARNING			*/	"\0Applying new font settings. This action will empty the undo buffer."
-#else
-"\0"
-#endif
 /*		43		IDS_CHAR_WIDTH_ERROR			*/	"\0Couldn't get char width."
 /*		44		IDS_PARA_FORMAT_ERROR			*/	"\0Couldn't set para format."
 /*		45		IDS_QUERY_SEARCH_TOP			*/	"\0Reached end of file. Continue searching from the top?"
@@ -115,11 +111,7 @@ static const CHAR strings[] = ""
 /*		66		IDS_TB_COPY						*/	"\0Copy"
 /*		67		IDS_TB_PASTE					*/	"\0Paste"
 /*		68		IDS_TB_UNDO						*/	"\0Undo"
-#ifdef USE_RICH_EDIT
 /*	R	69		IDS_TB_REDO						*/	"\0Redo"
-#else
-"\0"
-#endif
 /*		70		IDS_TB_SETTINGS					*/	"\0Settings"
 /*		71		IDS_TB_REFRESH					*/	"\0Refresh/Revert"
 /*		72		IDS_TB_WORDWRAP					*/	"\0Word Wrap"
@@ -127,37 +119,22 @@ static const CHAR strings[] = ""
 /*		74		IDS_TB_ONTOP					*/	"\0Always On Top"
 /*		75		IDS_TB_PRIMARYVIEWER			*/	"\0Launch Primary Viewer"
 /*		76		IDS_TB_SECONDARYVIEWER			*/	"\0Launch Secondary Viewer"
-#ifdef USE_RICH_EDIT
 /*	R	77		IDS_CANT_UNDO_WARNING			*/	"\0Can't undo this action!"
 /*	R	78		IDS_MEMORY_LIMIT				*/	"\0Reached memory limit at %s bytes!"
 "\0\0"
 /*	R	81		IDS_UNDO_HYPERLINKS_WARNING		*/	"\0Updating hyperlinks. This action will empty the undo buffer."
-#else
-"\0\0"
-/*	L	79		IDS_QUERY_LAUNCH_VIEWER			*/	"\0This version of Windows does not support loading files this large into an Edit window.\nLaunch in external viewer?"
-/*	L	80		IDS_LE_MEMORY_LIMIT				*/	"\0Reached memory limit!\nSave file now and use another editor (metapad full not LE)!"
-"\0"
-#endif
 /*		82		IDS_CHANGE_READONLY_ERROR		*/	"\0Unable to change the readonly attribute for this file."
 /*		83		IDS_SETTINGS_TITLE				*/	"\0Settings"
 /*		84		IDS_NO_SELECTED_TEXT			*/	"\0No selected text."
 /*		86		IDS_ITEMS_REPLACED				*/	"\0Replaced %s item(s)."
 /*		87		IDS_MENU_LANGUAGE_PLUGIN		*/	"\0&Language Plugin..."
-#ifdef USE_RICH_EDIT
 /*	R	88		IDS_RICHED_MISSING_ERROR		*/	"\0metapad requires RICHED20.DLL to be installed on your system.\n\nSee the FAQ on the website for further information."
-#else
-"\0"
-#endif
 /*		89		IDS_COMMAND_LINE_OPTIONS		*/	"\0Usage: metapad [/i | /m | /v | /s] [/p | /g row:col | /e] [filename]\n\nOption descriptions:\n\n\t/i - force INI mode for settings\n\t/m - migrate all registry settings to INI file\n\t/g row:col - goto position at row and column\n\t/e - goto end of file\n\t/p - print file\n\t/v - disable plugin version checking\n\t/s - skip loading language plugin"
 /*		90		IDS_GLOBALLOCK_ERROR			*/	"\0GlobalLock failed"
 /*		91		IDS_CLIPBOARD_UNLOCK_ERROR		*/	"\0Error unlocking clipboard memory."
 /*		92		IDS_CLIPBOARD_OPEN_ERROR		*/	"\0Error opening clipboard."
 /*		93		IDS_FILE_READ_ERROR				*/	"\0Error reading file."
-#ifdef USE_RICH_EDIT
 /*	R	94		IDS_RESTART_HIDE_SB				*/	"\0The change in \"Hide scrollbars when possible\" will be reflected upon restarting the program."
-#else
-"\0"
-#endif
 "\0\0"
 /*		97		IDS_INVALID_PLUGIN_ERROR		*/	"\0Error loading language plugin. It is probably not a valid metapad language plugin."
 /*		98		IDS_BAD_STRING_PLUGIN_ERROR		*/	"\0Error fetching version string resource from plugin. It is probably not a valid metapad language plugin."
@@ -206,12 +183,8 @@ static const CHAR strings[] = ""
 /*		493		IDS_STATFMT_SEL					*/	"\0 Selected %s:%d  ->  %s:%d  %s  %s"
 /*		494		IDS_STATFMT_LINE				*/	"\0 Line: %s/%s"
 /*		495		IDS_STATFMT_COL					*/	"\0 Col: %d"
-#ifdef USE_RICH_EDIT
 /*	R	498		IDS_STATFMT_INS					*/	"\0 INS"
 /*	R	499		IDS_STATFMT_OVR					*/	"\0OVR"
-#else
-"\0\0"
-#endif
 /*		500		STR_METAPAD						*/	"\0" VI_NAME
 /*		501		STR_CAPTION_FILE				*/	"\0 - " VI_NAME " "
 /*	!	502		STR_ABOUT						*/	"\0" VI_FULLNAME " " VI_VER
@@ -264,16 +237,10 @@ static const CHAR strings[] = ""
 /*		634		IDSS_SAVEDIRECTORY				*/	"\0bSaveDirectory"
 /*		635		IDSS_LAUNCHCLOSE				*/	"\0bLaunchClose"
 /*		636		IDSS_NOFAVES					*/	"\0bNoFaves"
-#ifndef USE_RICH_EDIT
-/*	L	637		IDSS_DEFAULTPRINTFONT			*/	"\0bDefaultPrintFont"
-/*	L	638		IDSS_ALWAYSLAUNCH				*/	"\0bAlwaysLaunch"
-"\0\0\0"
-#else
 "\0\0"
 /*	R	639		IDSS_LINKDOUBLECLICK			*/	"\0bLinkDoubleClick"
 /*	R	640		IDSS_HIDESCROLLBARS				*/	"\0bHideScrollbars"
 /*	R	641		IDSS_SUPPRESSUNDOBUFFERPROMPT	*/	"\0bSuppressUndoBufferPrompt"
-#endif
 /*		642		IDSS_LAUNCHSAVE					*/	"\0nLaunchSave"
 /*		643		IDSS_TABSTOPS					*/	"\0nTabStops"
 /*		644		IDSS_NPRIMARYFONT				*/	"\0nPrimaryFont"
@@ -303,11 +270,7 @@ static const CHAR strings[] = ""
 /*		665		IDSS_WORDWRAP					*/	"\0m_WordWrap"
 /*		666		IDSS_FONTIDX					*/	"\0m_PrimaryFont"
 /*		667		IDSS_SMARTSELECT				*/	"\0m_SmartSelect"
-#ifdef USE_RICH_EDIT
 /*	R	668		IDSS_HYPERLINKS					*/	"\0m_Hyperlinks"
-#else
-"\0"
-#endif
 /*		669		IDSS_SHOWSTATUS					*/	"\0m_ShowStatus"
 /*		670		IDSS_SHOWTOOLBAR				*/	"\0m_ShowToolbar"
 /*		671		IDSS_ALWAYSONTOP				*/	"\0m_AlwaysOnTop"
@@ -408,39 +371,22 @@ static const CHAR strings[] = ""
 /*		24742	IDDC_PROPPAGE_A1_BASE+IDC_RECENT%100				*/	"\0&Separate recent files menu"
 /*		24743	IDDC_PROPPAGE_A1_BASE+IDC_INSERT_TIME%100			*/	"\0Don't insert &time with date"
 /*		24744	IDDC_PROPPAGE_A1_BASE+IDC_PROMPT_BINARY%100			*/	"\0Skip load &warning prompts"
-#ifdef USE_RICH_EDIT
 "\0"
-#else
-/*	L	24745	IDDC_PROPPAGE_A1_BASE+IDC_DEFAULT_PRINT%100			*/	"\0Use default &printer font"
-#endif
 /*		24746	IDDC_PROPPAGE_A1_BASE+IDC_CURRENT_FIND_FONT%100		*/	"\0F&ind/replace use current font"
 /*		24747	IDDC_PROPPAGE_A1_BASE+IDC_STICKY_WINDOW%100			*/	"\0Use fi&xed window position:"
 /*		24748	IDDC_PROPPAGE_A1_BASE+IDC_BUTTON_STICK%100			*/	"\0Sa&ve Window Position"
 /*		24749	IDDC_PROPPAGE_A1_BASE+IDC_SECONDARY_PRINT_FONT%100	*/	"\0Pri&nt using secondary font"
 /*		24759	IDDC_PROPPAGE_A1_BASE+IDC_SMARTHOME%100				*/	"\0Disable smart &home"
 /*		24760	IDDC_PROPPAGE_A1_BASE+IDC_READONLY_MENU%100			*/	"\0&Enable read only menu item"
-#ifdef USE_RICH_EDIT
 "\0"
 /*	R	24768	IDDC_PROPPAGE_A1_BASE+IDC_LINK_DC%100				*/	"\0H&yperlinks require doubleclick"
-#else
-/*	L	24767	IDDC_PROPPAGE_A1_BASE+IDC_ALWAYS_LAUNCH%100			*/	"\0&Launch viewer for large files"
-"\0"
-#endif
 /*		24769	IDDC_PROPPAGE_A1_BASE+IDC_NO_SAVE_EXTENSIONS%100	*/	"\0Don't a&uto-save extensions"
 /*		24770	IDDC_PROPPAGE_A1_BASE+IDC_CONTEXT_CURSOR%100		*/	"\0&Context menu moves cursor"
-#ifdef USE_RICH_EDIT
 /*	R	24771	IDDC_PROPPAGE_A1_BASE+IDC_SUPPRESS_UNDO_PROMPT%100	*/	"\0Su&ppress undo buffer prompt"
-#else
-"\0"
-#endif
 /*		24772	IDDC_PROPPAGE_A1_BASE+IDC_BUTTON_CLEAR_FIND%100		*/	"\0Clear &Find History..."
 /*		24773	IDDC_PROPPAGE_A1_BASE+IDC_BUTTON_CLEAR_RECENT%100	*/	"\0Clear &Recent Files..."
 /*		24774	IDDC_PROPPAGE_A1_BASE+IDC_BUTTON_FORMAT%100			*/	"\0Set &Default File Format...  "
-#ifdef USE_RICH_EDIT
 /*	R	24775	IDDC_PROPPAGE_A1_BASE+IDC_HIDE_SCROLLBARS%100		*/	"\0Hide scro&llbars when possible"
-#else
-"\0"
-#endif
 /*		24776	IDDC_PROPPAGE_A1_BASE+IDC_NO_SAVE_HISTORY%100		*/	"\0Don't s&ave find history"
 /*		24777	IDDC_PROPPAGE_A1_BASE+IDC_NO_FAVES%100				*/	"\0Disa&ble favorites menu"
 /*		24778	IDDC_PROPPAGE_A1_BASE+IDC_NO_FIND_SELECT%100		*/	"\0D&on't auto-select on find"
@@ -504,11 +450,7 @@ static const CHAR strings[] = ""
 /*		40051	ID_LFMT_UNKNOWN					*/	"\0Line Endings:"
 /*		40052	ID_ENC_UNKNOWN					*/	"\0Text Encoding:"
 /*		40053	ID_RELOAD_CURRENT				*/	"\0&Refresh/Revert\tF5"
-#ifdef USE_RICH_EDIT
 /*	R	40054	ID_MYEDIT_REDO					*/	"\0&Redo\tCtrl+Y"
-#else
-"\0"
-#endif
 /*		40055	ID_READONLY						*/	"\0R&ead Only\tCtrl+E"
 /*		40057	ID_SHOWSTATUS					*/	"\0Show Status &Bar\tCtrl+B"
 /*		40058	ID_DATE_TIME_LONG				*/	"\0&Long Format\tF7"
@@ -517,11 +459,7 @@ static const CHAR strings[] = ""
 /*		40063	ID_MAKE_OEM						*/	"\0&OEM/DOS Encoding\tShift+F11"
 /*		40064	ID_MAKE_ANSI					*/	"\0&ANSI/Windows Encoding\tCtrl+F11"
 /*		40065	ID_COMMIT_WORDWRAP				*/	"\0Co&mmit Word Wrap\tCtrl+F9"
-#ifdef USE_RICH_EDIT
 /*	R	40067	ID_SHOWHYPERLINKS				*/	"\0Show Hyperlin&ks\tCtrl+K"
-#else
-"\0"
-#endif
 /*		40071	ID_PAGESETUP					*/	"\0Page Se&tup..."
 /*		40072	ID_MAKE_UPPER					*/	"\0&Uppercase\tAlt+U"
 /*		40073	ID_MAKE_LOWER					*/	"\0&Lowercase\tAlt+L"
@@ -655,13 +593,7 @@ BOOL ParseForEscapeSeqs(LPTSTR buf, LPBYTE* specials, LPCTSTR errContext) {
 		if (*buf == _T('\\')) {
 			switch(*++buf){
 			case _T('n'):
-#ifdef USE_RICH_EDIT
 				*bout++ = _T('\r');
-#else
-				*bout++ = _T('\r');
-				*bout++ = _T('\n');
-				p++;
-#endif
 				continue;
 			case _T('R'): *bout++ = _T('\r'); continue;
 			case _T('N'): *bout++ = _T('\n'); continue;
@@ -1215,9 +1147,6 @@ void LocalizeDialog(WORD dID, HWND dlg) {
 	LDCState state = {0};
 	state.dID = dID;
 	state.parent = dlg;
-#ifndef USE_RICH_EDIT
-	if (dID == IDD_PROPPAGE_A1) dID = IDD_PROPPAGE_A1_LE;
-#endif
 	if (hinstLang && hinstLang != hinstThis && (pdlg = CreateDialog(hinstLang, MAKEINTRESOURCE(dID), dlg, NULL))) {
 		state.plist = (LDCList*)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, sizeof(LDCList));
 		state.plist->parent = pdlg;

@@ -375,9 +375,7 @@ WORD GetLineFmt(LPCTSTR sz, DWORD len, WORD preferred, DWORD* nCR, DWORD* nLF, D
 			lf++;
 			if ((nStrays || crlf) && cp != _T('\r')) { crlf = 0; (*nStrays)++; }
 		} 
-#ifdef USE_RICH_EDIT
 		  else if (nSub && cc == '\x14') (*nSub)++;
-#endif
 		if (cr && lf && !crlf && !nStrays) return FC_LFMT_MIXED;
 		if (len && binary && cc == '\0') *binary = TRUE;
 	}
@@ -414,7 +412,6 @@ void ExportBinary(LPTSTR sz, DWORD len){
 #endif
 }
 
-#ifdef USE_RICH_EDIT
 void ImportLineFmt(LPTSTR* sz, DWORD* chars, WORD lfmt, DWORD nCR, DWORD nLF, DWORD nStrays, DWORD nSub, BOOL* bufDirty){
 	LPTSTR odst, dst, osz;
 	DWORD len;
@@ -489,46 +486,6 @@ LONG ExportLineFmtDelta(LPCTSTR sz, DWORD* chars, WORD lfmt){
 	return ct - olen;
 }
 void ExportLineFmtLE(LPTSTR* sz, DWORD* chars, WORD lfmt, DWORD lines, BOOL* bufDirty){
-#else
-#define ExportLineFmtLE	ExportLineFmt
-void ImportLineFmt(LPTSTR* sz, DWORD* chars, WORD lfmt, DWORD nCR, DWORD nLF, DWORD nStrays, DWORD nSub, BOOL* bufDirty){
-	LPTSTR odst, dst, osz;
-	TCHAR cc, cp = _T('\0');
-	DWORD len;
-	if (lfmt == FC_LFMT_MIXED || !sz || !*sz || !nStrays) return;
-	len = (chars && *chars) ? *chars : lstrlen(*sz);
-	osz = *sz;
-	odst = dst = (LPTSTR)HeapAlloc(globalHeap, 0, (len+nStrays+1) * sizeof(TCHAR));
-	for ( ; len--; cp = cc) {
-		if ((cc = *(*sz)++) == _T('\r') && **sz != _T('\n')) {
-			*dst++ = _T('\r'); *dst++ = _T('\n');
-			continue;
-		} else if (cc == _T('\n') && cp != _T('\r'))
-			*dst++ = _T('\r');
-		*dst++ = cc;
-	}
-	*dst = _T('\0');
-	if (chars) *chars = dst - odst;
-	if (bufDirty) {
-		if (*bufDirty) FREE(osz)
-		*bufDirty = TRUE;
-	}
-	*sz = odst;
-}
-LONG ExportLineFmtDelta(LPCTSTR sz, DWORD* chars, WORD lfmt){
-	DWORD len, olen, ct;
-	if (!sz) return (lfmt != FC_LFMT_UNIX && lfmt != FC_LFMT_MAC ? 0 : -1);
-	if (lfmt != FC_LFMT_UNIX && lfmt != FC_LFMT_MAC) return 0;
-	ct = len = olen = (chars && *chars) ? *chars : lstrlen(sz);
-	while ( len-- ) {
-		if (*sz++ == _T('\r'))
-			ct--;
-	}
-	if (chars) *chars = ct;
-	return ct - olen;
-}
-void ExportLineFmt(LPTSTR* sz, DWORD* chars, WORD lfmt, DWORD lines, BOOL* bufDirty){
-#endif
 	LPTSTR odst, dst, osz;
 	DWORD len;
 	len = (chars && *chars) ? *chars : lstrlen(*sz);

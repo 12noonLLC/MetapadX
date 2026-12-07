@@ -28,11 +28,9 @@
 #include <stdio.h>
 #endif
 
-#ifdef USE_RICH_EDIT
 #include <richedit.h>
 #include <commdlg.h>
 #define STR_RICHDLL "RICHED20.DLL"
-#endif
 #if !defined(UNICODE) && !defined(__MINGW64_VERSION_MAJOR)
 extern long _ttol(const TCHAR*);
 extern int _ttoi(const TCHAR*);
@@ -67,13 +65,6 @@ typedef struct DLGTEMPLATEEX
 } DLGTEMPLATEEX, *LPDLGTEMPLATEEX;
 #include <poppack.h>
 
-#ifndef USE_RICH_EDIT
-typedef struct _charrange
-{
-	LONG	cpMin;
-	LONG	cpMax;
-} CHARRANGE;
-#endif
 
 typedef BOOL (WINAPI *SLWA)(HWND hwnd, COLORREF crKey, BYTE bAlpha, DWORD dwFlags);
 typedef BOOL (WINAPI *SWT)(HWND hwnd, LPTSTR textSubAppName, LPTSTR textSubIdList);
@@ -119,14 +110,9 @@ typedef struct tag_options {
 	BOOL bNoAutoSaveExt;
 	BOOL bContextCursor;
 	BOOL bCurrentFindFont;
-#ifndef USE_RICH_EDIT
-	BOOL bDefaultPrintFont;
-	BOOL bAlwaysLaunch;
-#else
 	BOOL bSuppressUndoBufferPrompt;
 	BOOL bLinkDoubleClick;
 	BOOL bHideScrollbars;
-#endif
 	BOOL bNoFaves;
 	BOOL bPrintWithSecondaryFont;
 	BOOL bNoSaveHistory;

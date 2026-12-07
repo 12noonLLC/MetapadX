@@ -112,12 +112,8 @@ void CleanUp(void)
 	if (hthread) CloseHandle(hthread);
 	UnloadLanguagePlugin();
 
-#ifdef USE_RICH_EDIT
 	DestroyWindow(client);
 	FreeLibrary(GetModuleHandleA(STR_RICHDLL));
-#else
-	if (BackBrush) DeleteObject(BackBrush);
-#endif
 }
 
 /**
@@ -183,9 +179,7 @@ void CreateToolbar(void)
 {STD_PASTE, ID_MYEDIT_PASTE, TBSTATE_ENABLED, TBSTYLE_BUTTON},
 {0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
 {STD_UNDO, ID_MYEDIT_UNDO, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-#ifdef USE_RICH_EDIT
 {STD_REDOW, ID_MYEDIT_REDO, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-#endif
 {0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
 {CUSTOMBMPBASE, ID_EDIT_WORDWRAP, TBSTATE_ENABLED, TBSTYLE_CHECK},
 {CUSTOMBMPBASE+4, ID_FONT_PRIMARY, TBSTATE_ENABLED, TBSTYLE_BUTTON},
@@ -234,7 +228,6 @@ void CreateStatusbar(void)
 
 void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 {
-#ifdef USE_RICH_EDIT
 	LRESULT lres;
 	DWORD dwStyle =
 					ES_AUTOHSCROLL |
@@ -281,34 +274,8 @@ void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 	}
 
 	wpOrigEditProc = (WNDPROC) SetWindowLongPtr(client, GWLP_WNDPROC, (LONG_PTR) EditProc);
-#else
-	DWORD dwStyle = ES_NOHIDESEL | WS_VSCROLL | ES_MULTILINE | WS_CHILD;
-
-	if (!bWrap)
-		dwStyle |= WS_HSCROLL;
-	/** @fixme Commented out code. */
-	/*
-	if (bReadOnly)
-		dwStyle |= ES_READONLY;
-	*/
-
-	client = CreateWindowEx(
-		WS_EX_CLIENTEDGE,
-		_T("EDIT"),
-		szText,
-		dwStyle,
-		0, 0, 0, 0,
-		hParent,
-		(HMENU)ID_CLIENT,
-		hinstThis,
-		NULL);
-
-	SendMessage(client, EM_LIMITTEXT, 0, 0);
-	wpOrigEditProc = (WNDPROC) SetWindowLongPtr(client, GWLP_WNDPROC, (LONG_PTR) EditProc);
-#endif
 }
 
-#ifdef USE_RICH_EDIT
 void UpdateWindowText(void) {
 	LPCTSTR szBuffer = GetShadowBuffer(NULL);
 	bLoading = TRUE;
@@ -321,7 +288,6 @@ void UpdateWindowText(void) {
 	RestoreClientView(0, TRUE, TRUE, TRUE);
 	InvalidateRect(client, NULL, TRUE);
 }
-#endif
 
 /**
  * Updates window title to reflect current working file's name and state.
@@ -451,22 +417,16 @@ void UpdateStatus(BOOL refresh) {
 				SendMessage(toolbar, TB_CHECKBUTTON, (WPARAM)ID_ALWAYSONTOP, MAKELONG(bAlwaysOnTop, 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_RELOAD_CURRENT, MAKELONG(SCNUL(szFile)[0] != _T('\0'), 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_UNDO, MAKELONG(SendMessage(client, EM_CANUNDO, 0, 0), 0));
-#ifdef USE_RICH_EDIT
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_REDO, MAKELONG(SendMessage(client, EM_CANREDO, 0, 0), 0));
-#endif
 			}
 		}
 	}
 	if (bDirtyStatus) {
 		//printf("D");
-#ifdef USE_RICH_EDIT
 		if (bInsertMode) 	lstrcpy(szPane, GetString(IDS_STATFMT_INS));
 		else 				lstrcpy(szPane, GetString(IDS_STATFMT_OVR));
 		nPaneSizes[SBPANE_INS] = 4 * txtScale + 7;
 		SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_INS, (LPARAM)(LPTSTR)szPane);
-#else
-		nPaneSizes[SBPANE_INS] = 0;
-#endif
 		statup = TRUE;
 	}
 
@@ -823,9 +783,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 			case 'H': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_REPLACE, 0); return TRUE;
 			case 'S': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYFILE_SAVE, 0); return TRUE;
 			case 'Z': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYEDIT_UNDO, 0); return TRUE;
-#ifdef USE_RICH_EDIT
 			case 'Y': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYEDIT_REDO, 0); return TRUE;
-#endif
 			case VK_F3: SendMessage(hwnd, WM_COMMAND, (WPARAM)(GetKeyState(VK_SHIFT) & 0x8000 ? ID_FIND_PREV : ID_FIND_NEXT), 0); return TRUE;
 			case SC_KEYMENU:
 			case VK_F10: SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_INSERT_TEXT, 0); return TRUE;
@@ -846,7 +804,6 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 
 	//printf("\n%X %X %X  ", uMsg, wParam, lParam);
 	switch (uMsg) {
-#ifdef USE_RICH_EDIT
 	case WM_VSCROLL:
 	case WM_HSCROLL:
 		if ((uMsg == WM_HSCROLL && (LOWORD(wParam) == SB_LINERIGHT || LOWORD(wParam) == SB_PAGERIGHT)) ||
@@ -896,7 +853,6 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 		return 0;
 	case WM_PASTE:
 		return 0;
-#endif
 
 #ifdef USE_BOOKMARKS
 	case WM_PAINT:
@@ -937,18 +893,6 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 			QueueUpdateStatus();
 			return lRes;
 	case WM_LBUTTONDBLCLK:
-#ifndef USE_RICH_EDIT
-		if (bSmartSelect) {
-			SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-			CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
-			SendMessage(client, EM_SETSEL, (WPARAM)cr.cpMin, (LPARAM)cr.cpMax);
-			SelectWord(NULL, TRUE, TRUE);
-			return 0;
-		}
-		else {
-			return CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
-		}
-#else
 		{
 			SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
 			CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
@@ -962,7 +906,6 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 		else {
 			return CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
 		}*/
-#endif
 	case WM_RBUTTONUP:
 		{
 			HMENU hmenu = LocalizeMenu(IDR_POPUP);
@@ -978,15 +921,11 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 			cr = GetSelection();
 			if (options.bContextCursor) {
 				if (cr.cpMin == cr.cpMax) {
-#ifdef USE_RICH_EDIT
 					BOOL bOld = options.bLinkDoubleClick;
 					options.bLinkDoubleClick = TRUE;
-#endif
 					SendMessage(hwndEdit, WM_LBUTTONDOWN, wParam, lParam);
 					SendMessage(hwndEdit, WM_LBUTTONUP, wParam, lParam);
-#ifdef USE_RICH_EDIT
 					options.bLinkDoubleClick = bOld;
-#endif
 				}
 			}
 			SendMessage(hwnd, WM_INITMENUPOPUP, (WPARAM)hsub, MAKELPARAM(1, FALSE));
@@ -1004,18 +943,12 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 	case WM_CHAR:
 		if (options.bAutoIndent && (TCHAR)wParam == _T('\r')) {
 			cr = GetSelection();
-#ifdef USE_RICH_EDIT
 			cr.cpMin--; cr.cpMax--;
-#endif
 			sz = (szBuf = ((LPTSTR)GetShadowLine(-1, cr.cpMin, NULL, NULL, &cr2))) - 1;
 			if (!*szBuf) break;
 			while (*++sz == _T('\t') || *sz == _T(' ')) ;
 			*sz = _T('\0');
 			szBuf[MAX(0,cr.cpMin - cr2.cpMin)] = _T('\0');
-#ifndef USE_RICH_EDIT
-			*--szBuf = _T('\n');
-			*--szBuf = _T('\r');
-#endif
 			CallWindowProc(wpOrigEditProc, client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)szBuf);
 			return 0;
 		}
@@ -1026,15 +959,9 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 			LONG lStartLine, lEndLine;
 			break;
 
-#ifdef USE_RICH_EDIT
 			SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
 			lStartLine = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin);
 			lEndLine = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax);
-#else
-			SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-			lStartLine = SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMin, 0);
-			lEndLine = SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMax, 0);
-#endif
 
 			if (cr.cpMin == cr.cpMax || lStartLine == lEndLine) break;
 
@@ -1082,210 +1009,6 @@ LRESULT CALLBACK AbortPrintJob(HWND hwndDlg, UINT message, WPARAM wParam, LPARAM
 	}
 }
 
-#ifndef USE_RICH_EDIT
-void PrintContents()
-{
-	PRINTDLG pd;
-	DOCINFO di;
-	RECT rectdev, rect;
-	int nHeight, nError;
-	LPCTSTR startAt;
-	LONG lStringLen;
-	int totalDone = 0;
-	UINT page;
-	HFONT hprintfont = NULL, *oldfont = NULL;
-	LOGFONT storefont;
-	HDC clientDC;
-	LONG lHeight;
-	CHARRANGE cr;
-	LPCTSTR szBuffer;
-	BOOL bUseDefault;
-	DWORD l;
-
-	ZeroMemory(&pd, sizeof(PRINTDLG));
-	pd.lStructSize = sizeof(PRINTDLG);
-	pd.hDevMode = (HANDLE) NULL;
-	pd.hDevNames = (HANDLE) NULL;
-	pd.Flags = PD_RETURNDC | PD_NOPAGENUMS;
-	pd.hwndOwner = hwnd;
-	pd.hDC = (HDC) NULL;
-	pd.nCopies = 1;
-
-	SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-
-	if (cr.cpMin != cr.cpMax) {
-		pd.Flags |= PD_SELECTION;
-	}
-	else {
-		pd.Flags |= PD_NOSELECTION;
-	}
-
-	if (!PrintDlg(&pd)) {
-		DWORD x = CommDlgExtendedError();
-
-		if (x && pd.hDC == NULL) {
-			ERROROUT(GetString(IDS_PRINTER_NOT_FOUND));
-			return;
-		}
-
-		if (x) {
-			TCHAR szBuff[50];
-			wsprintf(szBuff, GetString(IDS_PRINT_INIT_ERROR), x);
-			ERROROUT(szBuff);
-		}
-		return;
-	}
-
-	if (pd.Flags & PD_SELECTION)
-		szBuffer = GetShadowSelection(&l, NULL);
-	else
-		szBuffer = GetShadowBuffer(&l);
-	lStringLen = (LONG)l;
-	bPrint = TRUE;
-
-	if (SetAbortProc(pd.hDC, AbortDlgProc) == SP_ERROR) {
-		ERROROUT(GetString(IDS_PRINT_ABORT_ERROR));
-		return;
-	}
-
-	hdlgCancel = CreateDialog(hinstThis, MAKEINTRESOURCE(IDD_ABORT_PRINT), hwnd, (DLGPROC) AbortPrintJob);
-	ShowWindow(hdlgCancel, SW_SHOW);
-
-	EnableWindow(hwnd, FALSE);
-
-	bUseDefault = options.bDefaultPrintFont;
-
-	if (bPrimaryFont)
-		bUseDefault |= (options.nPrimaryFont == 0);
-	else
-		bUseDefault |= (options.nSecondaryFont == 0);
-
-	if (!bUseDefault) {
-		long lScale = 1;
-		int nPrinter, nScreen;
-
-		clientDC = GetDC(client);
-		nPrinter = GetDeviceCaps(pd.hDC, LOGPIXELSY);
-		nScreen = GetDeviceCaps(clientDC, LOGPIXELSY);
-
-		//if (nPrinter > nScreen)
-			lScale = (long)(nPrinter / nScreen);
-		//else
-		//	lScale = (long)(nScreen / nPrinter);
-
-		if (bPrimaryFont) {
-			storefont = options.PrimaryFont;
-			lHeight = options.PrimaryFont.lfHeight * lScale;
-			options.PrimaryFont.lfHeight = lHeight;
-			SetFont(&hprintfont, bPrimaryFont);
-			options.PrimaryFont = storefont;
-		}
-		else {
-			storefont = options.SecondaryFont;
-			lHeight = options.SecondaryFont.lfHeight * lScale;
-			options.SecondaryFont.lfHeight = lHeight;
-			SetFont(&hprintfont, bPrimaryFont);
-			options.SecondaryFont = storefont;
-		}
-		ReleaseDC(client, clientDC);
-		oldfont = SelectObject(pd.hDC, hprintfont);
-	}
-
-	ZeroMemory(&di, sizeof(DOCINFO));
-	di.cbSize = sizeof(DOCINFO);
-	di.lpszDocName = SCNUL8(szCaptionFile)+8;
-
-	nError = StartDoc(pd.hDC, &di);
-	if (nError <= 0) {
-		ReportLastError();
-		ERROROUT(GetString(IDS_PRINT_START_ERROR));
-		goto Error;
-	}
-	/** @fixme Several blocks of code commented out. */
-	/*
-	rectdev.left = rectdev.top = 0;
-	rectdev.right = GetDeviceCaps(pd.hDC, HORZRES);
-	rectdev.bottom = GetDeviceCaps(pd.hDC, VERTRES);
-	*/
-/*
-	rectdev.left = (long)(options.rMargins.left / 1000. * 1440);
-	rectdev.top = (long)(options.rMargins.top / 1000. * 1440);
-	rectdev.right = GetDeviceCaps(pd.hDC, HORZRES) - (long)(options.rMargins.right / 1000. * 1440);
-	rectdev.bottom = GetDeviceCaps(pd.hDC, VERTRES) - (long)(options.rMargins.bottom / 1000. * 1440);
-*/
-	{
-		int nDPIx = GetDeviceCaps(pd.hDC, LOGPIXELSX);
-		int nDPIy = GetDeviceCaps(pd.hDC, LOGPIXELSY);
-		//int nMarginX = GetDeviceCaps(pd.hDC, PHYSICALOFFSETX);
-		//int nMarginY = GetDeviceCaps(pd.hDC, PHYSICALOFFSETY);
-
-		rectdev.left = (long)(options.rMargins.left / 1000. * nDPIx);
-		rectdev.top = (long)(options.rMargins.top / 1000. * nDPIy);
-		rectdev.right = GetDeviceCaps(pd.hDC, HORZRES) - (long)(options.rMargins.right / 1000. * nDPIx);
-		rectdev.bottom = GetDeviceCaps(pd.hDC, VERTRES) - (long)(options.rMargins.bottom / 1000. * nDPIy);
-	}
-
-	startAt = szBuffer;
-
-	for (page = pd.nMinPage; (nError > 0) && (totalDone < lStringLen); page++)
-	{
-		int nLo = 0;
-		int nHi = lStringLen - totalDone;
-		int nCount = nHi;
-		int nRet = 0;
-
-		nError = StartPage(pd.hDC);
-		if (nError <= 0) break;
-
-		SetMapMode(pd.hDC, MM_TEXT);
-		if (hprintfont != NULL)
-			SelectObject(pd.hDC, hprintfont);
-
-		rect = rectdev;
-		while (nLo < nHi) {
-			rect.right = rectdev.right;
-			nHeight = DrawText(pd.hDC, startAt, nCount, &rect, DT_CALCRECT|DT_WORDBREAK|DT_NOCLIP|DT_EXPANDTABS|DT_NOPREFIX);
-			if (nHeight < rectdev.bottom)
-				nLo = nCount;
-			if (nHeight > rectdev.bottom)
-				nHi = nCount;
-			if (nLo == nHi - 1)
-				nLo = nHi;
-			if (nLo < nHi)
-				nCount = nLo + (nHi - nLo)/2;
-		}
-		nRet = DrawText(pd.hDC, startAt, nCount, &rect, DT_WORDBREAK|DT_NOCLIP|DT_EXPANDTABS|DT_NOPREFIX);
-		if (nRet == 0) {
-			ERROROUT(GetString(IDS_DRAWTEXT_ERROR));
-			break;
-		}
-		startAt += nCount;
-		totalDone += nCount;
-
-		nError = EndPage(pd.hDC);
-	}
-
-	if (nError > 0) {
-		EndDoc(pd.hDC);
-	}
-	else {
-		AbortDoc(pd.hDC);
-		ReportLastError();
-		ERROROUT(GetString(IDS_PRINT_ERROR));
-	}
-
-Error:
-	if (!options.bDefaultPrintFont) {
-		SelectObject(pd.hDC, oldfont);
-		DeleteObject(hprintfont);
-	}
-
-	EnableWindow(hwnd, TRUE);
-	DestroyWindow(hdlgCancel);
-	DeleteDC(pd.hDC);
-}
-
-#else // USE_RICH_EDIT
 
 void PrintContents(void)
 {
@@ -1421,7 +1144,6 @@ Error:
 	DestroyWindow(hdlgCancel);
 	DeleteDC(pd.hDC);
 }
-#endif
 
 void ReportError(UINT err) {
 	UINT i;
@@ -1610,15 +1332,9 @@ void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect)
 	LPCTSTR szBuf;
 	CHARRANGE cr, cr2;
 
-#ifdef USE_RICH_EDIT
 	SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
 	lLine = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin);
 	if (lLine == SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax)) {
-#else
-	SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-	lLine = SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMin, 0);
-	if (lLine == SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMax, 0)) {
-#endif
 		if (!*(szBuf = GetShadowLine(lLine, -1, &lLineLen, NULL, &cr2))) return;
 		cr.cpMin -= cr2.cpMin;
 		cr.cpMax -= cr2.cpMin;
@@ -1720,7 +1436,6 @@ void SetFont(HFONT* phfnt, BOOL bPrimary) {
 }
 
 BOOL SetClientFont(BOOL bPrimary) {
-#ifdef USE_RICH_EDIT
 	HDC clientDC;
 	CHARFORMAT cf;
 	TCHAR szFace[MAXFONT];
@@ -1785,17 +1500,9 @@ BOOL SetClientFont(BOOL bPrimary) {
 	SendMessage(client, WM_SETREDRAW, (WPARAM)TRUE, 0);
 	InvalidateRect(hwnd, NULL, TRUE);
 	return TRUE;
-#else
-	SetFont(&hfontmain, bPrimary);
-	SendMessage(client, WM_SETFONT, (WPARAM)hfontmain, 0);
-	SendMessage(client, EM_SETMARGINS, (WPARAM)EC_LEFTMARGIN, MAKELPARAM(options.nSelectionMarginWidth, 0));
-	SetTabStops();
-	return TRUE;
-#endif
 }
 
 void SetTabStops(void) {
-#ifdef USE_RICH_EDIT
 	INT nWidth, nTmp, ct;
 	PARAFORMAT pf;
 	HDC clientDC;
@@ -1836,10 +1543,6 @@ void SetTabStops(void) {
 	SendMessage(client, WM_SETREDRAW, (WPARAM)TRUE, 0);
 	InvalidateRect(hwnd, NULL, TRUE);
 	bDirtyFile = bOldDirty;
-#else
-	UINT nTmp = options.nTabStops * 4;
-	SendMessage(client, EM_SETTABSTOPS, (WPARAM)1, (LPARAM)&nTmp);
-#endif
 }
 
 
@@ -1922,10 +1625,8 @@ BOOL CreateMainMenu(HWND hwnd) {
 	SetMenuItemInfo(hmenu, ID_EDIT_WORDWRAP, 0, &mio);
 	mio.fState = bSmartSelect ? MFS_CHECKED : MFS_UNCHECKED;
 	SetMenuItemInfo(hmenu, ID_SMARTSELECT, 0, &mio);
-#ifdef USE_RICH_EDIT
 	mio.fState = bHyperlinks ? MFS_CHECKED : MFS_UNCHECKED;
 	SetMenuItemInfo(hmenu, ID_SHOWHYPERLINKS, 0, &mio);
-#endif
 	if (SetLWA) {
 		if (bTransparent) SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_TRANSPARENT, 0);
 	} else {
@@ -2181,15 +1882,9 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 		SendDlgItemMessage(hwndDlg, IDC_PROMPT_BINARY, BM_SETCHECK, (WPARAM) options.bNoWarningPrompt, 0);
 		SendDlgItemMessage(hwndDlg, IDC_STICKY_WINDOW, BM_SETCHECK, (WPARAM) options.bStickyWindow, 0);
 		SendDlgItemMessage(hwndDlg, IDC_READONLY_MENU, BM_SETCHECK, (WPARAM) options.bReadOnlyMenu, 0);
-#ifdef USE_RICH_EDIT
 		SendDlgItemMessage(hwndDlg, IDC_LINK_DC, BM_SETCHECK, (WPARAM) options.bLinkDoubleClick, 0);
 		SendDlgItemMessage(hwndDlg, IDC_HIDE_SCROLLBARS, BM_SETCHECK, (WPARAM) options.bHideScrollbars, 0);
 		SendDlgItemMessage(hwndDlg, IDC_SUPPRESS_UNDO_PROMPT, BM_SETCHECK, (WPARAM) options.bSuppressUndoBufferPrompt, 0);
-#else
-		SendDlgItemMessage(hwndDlg, IDC_DEFAULT_PRINT, BM_SETCHECK, (WPARAM) options.bDefaultPrintFont, 0);
-		SendDlgItemMessage(hwndDlg, IDC_ALWAYS_LAUNCH, BM_SETCHECK, (WPARAM) options.bAlwaysLaunch, 0);
-		SendMessage(hwndDlg, WM_COMMAND, MAKEWPARAM(IDC_DEFAULT_PRINT, 0), 0);
-#endif
 		SendMessage(hwndDlg, WM_COMMAND, MAKEWPARAM(IDC_STICKY_WINDOW, 0), 0);
 
 		wsprintf(szInt, _T("%d"), options.nMaxMRU);
@@ -2230,14 +1925,9 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			options.bNoWarningPrompt = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_PROMPT_BINARY, BM_GETCHECK, 0, 0));
 			options.bStickyWindow = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_STICKY_WINDOW, BM_GETCHECK, 0, 0));
 			options.bReadOnlyMenu = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_READONLY_MENU, BM_GETCHECK, 0, 0));
-#ifndef USE_RICH_EDIT
-			options.bDefaultPrintFont = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_DEFAULT_PRINT, BM_GETCHECK, 0, 0));
-			options.bAlwaysLaunch = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_ALWAYS_LAUNCH, BM_GETCHECK, 0, 0));
-#else
 			options.bLinkDoubleClick = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_LINK_DC, BM_GETCHECK, 0, 0));
 			options.bHideScrollbars = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_HIDE_SCROLLBARS, BM_GETCHECK, 0, 0));
 			options.bSuppressUndoBufferPrompt = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_SUPPRESS_UNDO_PROMPT, BM_GETCHECK, 0, 0));
-#endif
 			options.nFormat = newFormat;
 			return TRUE;
 		}
@@ -2253,14 +1943,6 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			else
 				EnableWindow(GetDlgItem(hwndDlg, IDC_BUTTON_STICK), FALSE);
 			break;
-#ifndef USE_RICH_EDIT
-		case IDC_DEFAULT_PRINT:
-			if (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_DEFAULT_PRINT, BM_GETCHECK, 0, 0))
-				EnableWindow(GetDlgItem(hwndDlg, IDC_SECONDARY_PRINT_FONT), FALSE);
-			else
-				EnableWindow(GetDlgItem(hwndDlg, IDC_SECONDARY_PRINT_FONT), TRUE);
-			break;
-#endif
 		case IDC_BUTTON_STICK:
 			SaveWindowPlacement(hwnd);
 			MessageBox(hwndDlg, GetString(IDS_STICKY_MESSAGE), GetString(STR_METAPAD), MB_ICONINFORMATION);
@@ -2865,10 +2547,8 @@ int CALLBACK SheetInitProc(HWND hwndDlg, UINT uMsg, LPARAM lParam) {
 
 LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam)
 {
-#ifdef USE_RICH_EDIT
 	static TEXTRANGE tr;
 	static BYTE keys[256];
-#endif
 	static CHARRANGE cr, cr2;
 	static PAGESETUPDLG psd;
 	static PROPSHEETHEADER psh;
@@ -2878,10 +2558,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	static option_struct tmpOptions;
 	static TCHAR gDummyBuf[1], gDummyBuf2[1];
 
-#ifdef USE_RICH_EDIT
 	ENLINK* pLink;
 	POINT pt;
-#endif
 	HBITMAP hb;
 	HCURSOR hCur;
 	HDROP hDrop;
@@ -2942,27 +2620,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			SendMessage(toolbar, WM_SIZE, 0, 0);
 
 		break;
-#ifndef USE_RICH_EDIT
-	case WM_CTLCOLOREDIT:
-		if ((HWND)lParam == client) {
-			/*
-			if (!bPrimaryFont && options.bSecondarySystemColour) {
-				SetBkColor((HDC)wParam, GetSysColor(COLOR_WINDOW));
-				SetTextColor((HDC)wParam, GetSysColor(COLOR_WINDOWTEXT));
-				if (BackBrush)
-					DeleteObject(BackBrush);
-				BackBrush = CreateSolidBrush(GetSysColor(COLOR_WINDOW));
-			}
-			*/
-			SetBkColor((HDC)wParam, bPrimaryFont ? options.BackColour : options.BackColour2);
-			SetTextColor((HDC)wParam, bPrimaryFont ? options.FontColour : options.FontColour2);
-			if (BackBrush)
-				DeleteObject(BackBrush);
-			BackBrush = CreateSolidBrush(bPrimaryFont ? options.BackColour : options.BackColour2);
-			return (LONG_PTR)BackBrush;
-		}
-		break;
-#endif
 	case WM_CLOSE:
 		if (!SaveIfDirty())
 			break;
@@ -2994,9 +2651,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			EnableMenuItem(hMenu, ID_COPY_B64, MF_BYCOMMAND | ena);
 			EnableMenuItem(hMenu, ID_COPY_HEX, MF_BYCOMMAND | ena);
 			EnableMenuItem(hMenu, ID_MYEDIT_UNDO, MF_BYCOMMAND | (SendMessage(client, EM_CANUNDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
-#ifdef USE_RICH_EDIT
 			EnableMenuItem(hMenu, ID_MYEDIT_REDO, MF_BYCOMMAND | (SendMessage(client, EM_CANREDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
-#endif
 		} else if (nPos == 0) {
 			ena = SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED;
 			EnableMenuItem(hMenu, ID_RELOAD_CURRENT, MF_BYCOMMAND | ena);
@@ -3024,9 +2679,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_MYEDIT_COPY: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_COPY); break;
 					case ID_MYEDIT_PASTE: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_PASTE); break;
 					case ID_MYEDIT_UNDO: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_UNDO); break;
-#ifdef USE_RICH_EDIT
 					case ID_MYEDIT_REDO: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_REDO); break;
-#endif
 					case ID_VIEW_OPTIONS: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_SETTINGS); break;
 					case ID_RELOAD_CURRENT: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_REFRESH); break;
 					case ID_EDIT_WORDWRAP: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_WORDWRAP); break;
@@ -3036,7 +2689,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_LAUNCH_SECONDARY_VIEWER: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_SECONDARYVIEWER); break;
 				}
 				break;
-#ifdef USE_RICH_EDIT
 			case EN_LINK:
 				pLink = (ENLINK *) lParam;
 				if (pLink->msg != WM_SETCURSOR && pLink->msg != WM_LBUTTONUP && pLink->msg != WM_LBUTTONDBLCLK) break;
@@ -3081,7 +2733,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (!bLoading)
 					QueueUpdateStatus();
 				break;
-#endif
 		}
 		break;
 	case WM_COMMAND:
@@ -3093,34 +2744,13 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						bDirtyShadow = bDirtyStatus = TRUE;
 						QueueUpdateStatus();
 						break;
-#ifdef USE_RICH_EDIT
 					case EN_STOPNOUNDO:
 						ERROROUT(GetString(IDS_CANT_UNDO_WARNING));
 						break;
-#endif
 					case EN_ERRSPACE:
 					case EN_MAXTEXT:
-#ifdef USE_RICH_EDIT
 						wsprintf(szTmp, GetString(IDS_MEMORY_LIMIT), FormatNumber(GetTextChars(NULL), options.bDigitGrp, 0, 0));
 						ERROROUT(szTmp);
-#else
-						if (bLoading) {
-							bLoading = FALSE;
-							if (options.bAlwaysLaunch || MessageBox(hwnd, GetString(IDS_QUERY_LAUNCH_VIEWER), GetString(STR_METAPAD), MB_ICONQUESTION | MB_YESNO) == IDYES) {
-								if (!SCNUL(options.szBrowser)[0]) {
-									MessageBox(hwnd, GetString(IDS_VIEWER_MISSING), GetString(STR_METAPAD), MB_OK|MB_ICONEXCLAMATION);
-									SendMessage(hwnd, WM_COMMAND, MAKEWPARAM(ID_VIEW_OPTIONS, 0), 0);
-									FREE(szFile);
-									break;
-								}
-								LaunchExternalViewer(0);
-							}
-							if (!IsWindowVisible(hwnd))
-								bQuit = TRUE;
-						} else {
-							MessageBox(hwnd, GetString(IDS_LE_MEMORY_LIMIT), GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_OK);
-						}
-#endif
 				}
 				break;
 			case ID_SAVE_AND_QUIT:
@@ -3256,11 +2886,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 							if (SCNUL(ReplaceArray[i])[0])
 								SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_ADDSTRING, 0, (LPARAM)ReplaceArray[i]);
 						if (options.bCurrentFindFont) SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, WM_SETFONT, (WPARAM)hfontfind, 0);
-#ifdef USE_RICH_EDIT
 						if (SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin) == SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax))
-#else
-						if (SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMin, 0) == SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMax, 0))
-#endif
 							SendDlgItemMessage(hdlgFind, IDC_RADIO_WHOLE, BM_SETCHECK, (WPARAM)BST_CHECKED, 0);
 						else
 							SendDlgItemMessage(hdlgFind, IDC_RADIO_SELECTION, BM_SETCHECK, (WPARAM)BST_CHECKED, 0);
@@ -3322,7 +2948,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				SendMessage(client, WM_CLEAR, 0, 0);
 				QueueUpdateStatus();
 				break;
-#ifdef USE_RICH_EDIT
 			case ID_MYEDIT_REDO:
 				RestoreClientView(0, FALSE, FALSE, TRUE);
 				SendMessage(client, EM_REDO, 0, 0);
@@ -3332,7 +2957,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					RestoreClientView(1, TRUE, FALSE, TRUE);
 				QueueUpdateStatus();
 				break;
-#endif
 			case ID_MYEDIT_UNDO:
 				RestoreClientView(0, FALSE, FALSE, TRUE);
 				SendMessage(client, EM_UNDO, 0, 0);
@@ -3508,7 +3132,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				SendMessage(client, EM_SCROLLCARET, 0, 0);
 				SendMessage(client, EM_SCROLL, SB_LINEDOWN, 0);
 				break;
-#ifdef USE_RICH_EDIT
 			case ID_SHOWHYPERLINKS:
 				if (SendMessage(client, EM_CANUNDO, 0, 0)) {
 					if (!options.bSuppressUndoBufferPrompt && MessageBox(hwnd, GetString(IDS_UNDO_HYPERLINKS_WARNING), GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_OKCANCEL) == IDCANCEL)
@@ -3525,7 +3148,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				SendMessage(client, WM_SETREDRAW, (WPARAM)TRUE, 0);
 				SetCursor(hCur);
 				break;
-#endif
 			case ID_SMARTSELECT:
 				bSmartSelect = !GetCheckedState(GetMenu(hwndMain), ID_SMARTSELECT, TRUE);
 				break;
@@ -3600,9 +3222,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					GetCheckedState(GetMenu(hwndMain), ID_FONT_PRIMARY, TRUE);
 					bPrimaryFont = !bPrimaryFont;
 				}
-#ifndef USE_RICH_EDIT
-				UpdateStatus(TRUE);
-#endif
 				break;
 			case ID_VIEW_OPTIONS:
 				ZeroMemory(&pages[0], sizeof(pages[0]));
@@ -3695,10 +3314,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					if (bTransparent) {
 						SetLWA(hwnd, 0, (BYTE)((255 * (100 - options.nTransparentPct)) / 100), LWA_ALPHA);
 					}
-#ifdef USE_RICH_EDIT
 					if (tmpOptions.bHideScrollbars != options.bHideScrollbars)
 						ERROROUT(GetString(IDS_RESTART_HIDE_SB));
-#endif
 					if (tmpOptions.bNoFaves != options.bNoFaves || lstrcmp(SCNUL(tmpOptions.szLangPlugin), SCNUL(options.szLangPlugin))) {
 						FindAndLoadLanguagePlugin();
 						CreateMainMenu(hwnd);
@@ -3741,7 +3358,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_EDIT_WORDWRAP:
 				hCur = SetCursor(LoadCursor(NULL, IDC_WAIT));
 				RestoreClientView(0, FALSE, TRUE, TRUE);
-#ifdef USE_RICH_EDIT
 				bWordWrap = !GetCheckedState(GetMenu(hwndMain), ID_EDIT_WORDWRAP, TRUE);
 				SendMessage(client, EM_SETTARGETDEVICE, (WPARAM)0, (LPARAM)(LONG) !bWordWrap);
 
@@ -3754,18 +3370,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					SetWindowLongPtr(client, GWL_STYLE, GetWindowLongPtr(client, GWL_STYLE) | WS_HSCROLL);
 
 				SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
-#else
-				szOld = GetShadowBuffer(NULL);
-				bWordWrap = !GetCheckedState(GetMenu(hwnd), ID_EDIT_WORDWRAP, TRUE);
-				if (!DestroyWindow(client))
-					ReportLastError();
-				CreateClient(hwnd, NULL, bWordWrap);
-				SetWindowText(client, szOld);
-				SetClientFont(bPrimaryFont);
-				GetClientRect(hwnd, &rect);
-				SetWindowPos(client, 0, 0, bShowToolbar ? GetToolbarHeight() : rect.top - GetToolbarHeight(), rect.right - rect.left, rect.bottom - rect.top - GetStatusHeight() - GetToolbarHeight(), SWP_NOZORDER | SWP_SHOWWINDOW);
-				SetFocus(client);
-#endif
 				RestoreClientView(0, TRUE, TRUE, TRUE);
 				SetCursor(hCur);
 				UpdateStatus(TRUE);
@@ -3805,15 +3409,9 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_STRIPCHAR:
 			case ID_STRIP_TRAILING_WS:
 			case ID_QUOTE:
-#ifdef USE_RICH_EDIT
 				SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
 				i = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin);
 				j = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax);
-#else
-				SendMessage(client, EM_GETSEL, (WPARAM)&cr.cpMin, (LPARAM)&cr.cpMax);
-				i = SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMin, 0);
-				j = SendMessage(client, EM_LINEFROMCHAR, (WPARAM)cr.cpMax, 0);
-#endif
 				if (i < j || LOWORD(wParam) != ID_INDENT) {
 					szOld = GetShadowBuffer(&l);
 					if (cr.cpMin == cr.cpMax){ cr.cpMin--; cr.cpMax++; }
@@ -3828,11 +3426,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					else if(cr.cpMax > cr.cpMin)
 						SetSelection(cr);
 				}
-#ifdef USE_RICH_EDIT
 				sz = _T("\r");
-#else
-				sz = _T("\r\n");
-#endif
 			case ID_UNTABIFY:
 			case ID_TABIFY:
 				switch (LOWORD(wParam)){
@@ -3872,9 +3466,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_INDENT:
 					case ID_QUOTE:
 						szTmp += 2;
-#ifdef USE_RICH_EDIT
 						*(++szTmp) = _T('\r');
-#endif
 						break;
 					case ID_UNTABIFY:
 					case ID_TABIFY:
@@ -3898,43 +3490,22 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						break;
 					case ID_UNINDENT:
 						if (options.nTabStops < 2) {
-#ifdef USE_RICH_EDIT
 							static LPCTSTR usf[] = {_T("\r\t"), _T("\r ")};
 							static LPCTSTR usr[] = {_T("\r "), _T("\r")};
 							ReplaceAll(hwnd, 2, 0, usf, usr, NULL, NULL, NULL, TRUE, TRUE, FALSE, 0, 0, FALSE, sz, NULL);
-#else
-							static LPCTSTR usf[] = {_T("\r\n\t"), _T("\r\n ")};
-							static LPCTSTR usr[] = {_T("\r\n "), _T("\r\n")};
-							ReplaceAll(hwnd, 2, 0, usf, usr, NULL, NULL, NULL, TRUE, TRUE, FALSE, 0, 0, FALSE, sz, NULL);
-#endif
 						} else {
-#ifdef USE_RICH_EDIT
 							static LPCTSTR usf[] = {_T("\r  \t"), _T("\r   "), _T("\r\t")};
 							static LPCTSTR usr[] = {_T("\r   \t"), _T("\r "), _T("\r")};
 							static LPBYTE usfs[] = {(LPBYTE)"\0\0\4\0", (LPBYTE)"\0\0\4\1", NULL};
 							static LPBYTE usrs[] = {(LPBYTE)"\0\0\0\4\0", (LPBYTE)"\0\1", NULL};
 							ReplaceAll(hwnd, 3, 0, usf, usr, usfs, usrs, NULL, TRUE, TRUE, FALSE, 0, options.nTabStops+1, TRUE, sz, NULL);
-#else
-							static LPCTSTR usf[] = {_T("\r\n  \t"), _T("\r\n   "), _T("\r\n\t")};
-							static LPCTSTR usr[] = {_T("\r\n   \t"), _T("\r\n "), _T("\r\n")};
-							static LPBYTE usfs[] = {(LPBYTE)"\0\0\0\4\0", (LPBYTE)"\0\0\0\4\1", NULL};
-							static LPBYTE usrs[] = {(LPBYTE)"\0\0\0\0\4\0", (LPBYTE)"\0\0\1", NULL};
-							ReplaceAll(hwnd, 3, 0, usf, usr, usfs, usrs, NULL, TRUE, TRUE, FALSE, 0, options.nTabStops+2, TRUE, sz, NULL);
-#endif
 						}
 						break;
 					case ID_STRIPCHAR: {
-#ifdef USE_RICH_EDIT
 						static LPCTSTR usf[] = {_T("\r\r"), _T("\r\r"), _T("\r ")};
 						static LPCTSTR usr[] = {_T("\r \r"), _T("\r \r"), _T("\r")};
 						static LPBYTE usfs[] = {NULL, NULL, (LPBYTE)"\0\1"};
 						ReplaceAll(hwnd, 3, 0, usf, usr, usfs, NULL, NULL, TRUE, TRUE, FALSE, 0, 0, FALSE, sz, NULL);
-#else
-						static LPCTSTR usf[] = {_T("\r\n\r"), _T("\r\n\r"), _T("\r\n ")};
-						static LPCTSTR usr[] = {_T("\r\n \r"), _T("\r\n \r"), _T("\r\n")};
-						static LPBYTE usfs[] = {NULL, NULL, (LPBYTE)"\0\0\1"};
-						ReplaceAll(hwnd, 3, 0, usf, usr, usfs, NULL, NULL, TRUE, TRUE, FALSE, 0, 0, FALSE, sz, NULL);
-#endif
 						}
 						break;
 					case ID_STRIP_TRAILING_WS: {
@@ -3944,19 +3515,15 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						}
 						break;
 				}
-#ifdef USE_RICH_EDIT
 				InvalidateRect(client, NULL, TRUE);
-#endif
 				QueueUpdateStatus();
 				break;
-#ifdef USE_RICH_EDIT
 			case ID_INSERT_MODE:
 				bInsertMode = !bInsertMode;
 				SendMessage(client, WM_KEYDOWN, (WPARAM)VK_INSERT, (LPARAM)0x510001);
 				SendMessage(client, WM_KEYUP, (WPARAM)VK_INSERT, (LPARAM)0xC0510001);
 				UpdateStatus(TRUE);
 				break;
-#endif
 			case ID_DATE_TIME_LONG:
 			case ID_DATE_TIME: 
 			case ID_DATE_TIME_CUSTOM:
@@ -3984,9 +3551,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (bLoading)
 					lstrcat(szTmp, _T("\r\n"));
 				SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)szTmp);
-#ifdef USE_RICH_EDIT
 				InvalidateRect(client, NULL, TRUE);
-#endif
 
 				if (bLoading)
 					UpdateSavedInfo();
@@ -4056,7 +3621,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				case ID_STRIP_CR_SPACE:
 				case ID_STRIP_CR:
 					for (i = 0, j = 0; i < k; ++i) {
-#ifdef USE_RICH_EDIT
 						if (szOld[i] != _T('\r')) {
 							szNew[j++] = szOld[i];
 						}
@@ -4067,20 +3631,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						else if (LOWORD(wParam) == ID_STRIP_CR_SPACE){
 							szNew[j++] = _T(' ');
 						}
-#else
-						if (szOld[i] != _T('\n') && szOld[i] != _T('\r')) {
-							szNew[j++] = szOld[i];
-						}
-						else if (szOld[i] == _T('\r') && szOld[i+1] == _T('\n') && szOld[i+2] == _T('\r') && szOld[i+3] == _T('\n')) {
-							szNew[j++] = szOld[i++];
-							szNew[j++] = szOld[i++];
-							szNew[j++] = szOld[i++];
-							szNew[j++] = szOld[i];
-						}
-						else if (LOWORD(wParam) == ID_STRIP_CR_SPACE && szOld[i] == _T('\n')) {
-							szNew[j++] = _T(' ');
-						}
-#endif
 					}
 					cr.cpMax -= i - j;
 					break;
@@ -4200,9 +3750,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (lstrcmp(szOld, szNew) != 0)
 					SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)szNew);
 				SetSelection(cr);
-#ifdef USE_RICH_EDIT
 				InvalidateRect(client, NULL, TRUE);
-#endif
 				FREE(szNew);
 				SetCursor(hCur);
 				break;
@@ -4310,9 +3858,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				lstrcpy(szTmp, sz);
 				if (!ParseForEscapeSeqs(szTmp, NULL, GetString(IDS_ESCAPE_CTX_MACRO))) break;
 				SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)szTmp);
-#ifdef USE_RICH_EDIT
 				InvalidateRect(client, NULL, TRUE);
-#endif
 				break;
 			case ID_COMMIT_WORDWRAP:
 				if (bWordWrap) {
@@ -4326,9 +3872,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						sz += sl;
 						if (i < nPos - 1) {
 							*sz++ = _T('\r');
-#ifndef USE_RICH_EDIT
-							*sz++ = _T('\n');
-#endif
 						}
 					}
 					*sz = _T('\0');
@@ -4349,16 +3892,12 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case ID_SHIFT_ENTER:
 			case ID_CONTROL_SHIFT_ENTER:
-#ifdef USE_RICH_EDIT
 				GetKeyboardState(keys);
 				keys[VK_SHIFT] &= 0x7F;
 				SetKeyboardState(keys);
 				SendMessage(client, WM_KEYDOWN, (WPARAM)VK_RETURN, 0);
 				keys[VK_SHIFT] |= 0x80;
 				SetKeyboardState(keys);
-#else
-				SendMessage(client, WM_CHAR, (WPARAM)_T('\r'), 0);
-#endif
 				break;
 			case ID_CONTEXTMENU:
 				SendMessage(client, WM_RBUTTONUP, 0, 0);
@@ -4410,13 +3949,11 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 
 DWORD WINAPI LoadThread(LPVOID lpParameter) {
 	if (LoadFile(SCNUL(szFile), TRUE, TRUE, FALSE, 0, NULL)) {
-#ifdef USE_RICH_EDIT
 		if (lpParameter != NULL) {
 			GotoLine(((CHARRANGE*)lpParameter)->cpMin, ((CHARRANGE*)lpParameter)->cpMax);
 		} else {
 			SendMessage(client, EM_SCROLLCARET, 0, 0);
 		}
-#endif
 	} else {
 		bQuit = TRUE;
 		return 1;
@@ -4555,9 +4092,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	bWordWrap = FALSE;
 	bPrimaryFont = TRUE;
 	bSmartSelect = TRUE;
-#ifdef USE_RICH_EDIT
 	bHyperlinks = TRUE;
-#endif
 	bShowStatus = TRUE;
 	bShowToolbar = TRUE;
 	bAlwaysOnTop = FALSE;
@@ -4607,13 +4142,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	if (!CreateMainMenu(hwnd))
 		return FALSE;
 
-#ifdef USE_RICH_EDIT
 	if (LoadLibraryA(STR_RICHDLL) == NULL) {
 		ReportLastError();
 		ERROROUT(GetString(IDS_RICHED_MISSING_ERROR));
 		return FALSE;
 	}
-#endif
 	CreateClient(hwnd, NULL, bWordWrap);
 	if (!client) {
 		ReportLastError();
@@ -4697,7 +4230,6 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		if (bufFn[0])
 			SSTRCPY(szFile, bufFn);
 		
-#ifdef USE_RICH_EDIT
 		{
 			DWORD dwID;
 			UpdateCaption();
@@ -4705,11 +4237,6 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 			EnableWindow(hwnd, FALSE);
 			hthread = CreateThread(NULL, 0, LoadThread, (LPVOID)&(crLineCol), 0, &dwID);
 		}
-#else
-		LoadThread(NULL);
-		SendMessage(client, EM_SCROLLCARET, 0, 0);
-		GotoLine(crLineCol.cpMin, crLineCol.cpMax);
-#endif
 	} 
 	
 	if (bQuit)

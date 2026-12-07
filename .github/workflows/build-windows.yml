@@ -43,7 +43,7 @@ jobs:
       - name: Build all configurations
         shell: pwsh
         run: |
-          $configs = 'Release', 'Release_LE', 'Debug', 'Debug_LE'
+          $configs = 'Release', 'Debug'
           foreach ($c in $configs) {
             Write-Host "::group::$c|$env:PLATFORM"
             $out = & $env:MSBUILD metapad-master.sln -m -nologo -verbosity:minimal "-p:Configuration=$c" "-p:Platform=$env:PLATFORM" 2>&1

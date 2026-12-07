@@ -20,15 +20,14 @@ The C runtime is linked statically, so the executable runs without the Visual C+
 
 ## Configurations
 
-| Configuration | Edition                              | Subsystem |
-|---------------|--------------------------------------|-----------|
-| `Release`     | Regular (RichEdit control)           | Windows   |
-| `Release_LE`  | Light Edition (plain Edit control)   | Windows   |
-| `Debug`       | Regular, debug                       | Console (debug output) |
-| `Debug_LE`    | Light Edition, debug                 | Console (debug output) |
+| Configuration | Subsystem |
+|---------------|-----------|
+| `Release`     | Windows   |
+| `Debug`       | Console (shows debug output) |
 
-All builds are Unicode. They open and save ANSI and other code-page files through
-the Encoding menu; the old ANSI builds existed only for Windows 9x/Me.
+There is one edition, built on the RichEdit control. (The former Light Edition, built on
+the plain Edit control, and the ANSI builds were removed.) All builds are Unicode and open
+and save ANSI and other code-page files through the Encoding menu.
 
 Platforms: `x64` and `ARM64`.
 
@@ -51,5 +50,5 @@ without Windows. It covers x64 only (MinGW has no ARM64 target here). MSVC remai
 the release compiler.
 
 ```bash
-unix/mingw-build.sh rich
+unix/mingw-build.sh
 ```

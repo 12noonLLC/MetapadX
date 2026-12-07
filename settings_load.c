@@ -123,14 +123,9 @@ void LoadOptions(void) {
 	options.BackColour2 = GetSysColor(COLOR_WINDOW);
 	options.FontColour2 = GetSysColor(COLOR_WINDOWTEXT);
 
-#ifndef USE_RICH_EDIT
-	options.bDefaultPrintFont = FALSE;
-	options.bAlwaysLaunch = FALSE;
-#else
 	options.bHideScrollbars = FALSE;
 	options.bLinkDoubleClick = FALSE;
 	options.bSuppressUndoBufferPrompt = FALSE;
-#endif
 
 	if (!g_bIniMode) {
 		if (RegOpenKeyEx(HKEY_CURRENT_USER, GetString(STR_REGKEY), 0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS) {
@@ -172,14 +167,9 @@ void LoadOptions(void) {
 	LoadOptionNumeric(key, GetString(IDSS_SAVEDIRECTORY), (LPBYTE)&options.bSaveDirectory, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_LAUNCHCLOSE), (LPBYTE)&options.bLaunchClose, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_NOFAVES), (LPBYTE)&options.bNoFaves, dwBufferSize);
-#ifndef USE_RICH_EDIT
-	LoadOptionNumeric(key, GetString(IDSS_DEFAULTPRINTFONT), (LPBYTE)&options.bDefaultPrintFont, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_ALWAYSLAUNCH), (LPBYTE)&options.bAlwaysLaunch, dwBufferSize);
-#else
 	LoadOptionNumeric(key, GetString(IDSS_LINKDOUBLECLICK), (LPBYTE)&options.bLinkDoubleClick, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_HIDESCROLLBARS), (LPBYTE)&options.bHideScrollbars, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_SUPPRESSUNDOBUFFERPROMPT), (LPBYTE)&options.bSuppressUndoBufferPrompt, dwBufferSize);
-#endif
 	LoadOptionNumeric(key, GetString(IDSS_LAUNCHSAVE), (LPBYTE)&options.nLaunchSave, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_TABSTOPS), (LPBYTE)&options.nTabStops, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_NPRIMARYFONT), (LPBYTE)&options.nPrimaryFont, dwBufferSize);
@@ -219,16 +209,6 @@ void LoadOptions(void) {
 
 	if (key) RegCloseKey(key);
 
-#ifndef USE_RICH_EDIT
-	if (options.bSystemColours) {
-		options.BackColour = GetSysColor(COLOR_WINDOW);
-		options.FontColour = GetSysColor(COLOR_WINDOWTEXT);
-	}
-	if (options.bSystemColours2) {
-		options.BackColour2 = GetSysColor(COLOR_WINDOW);
-		options.FontColour2 = GetSysColor(COLOR_WINDOWTEXT);
-	}
-#endif
 	if (options.nFormat < (1<<16))
 		options.nFormat = FC_ENC_ANSI | (FC_LFMT_DOS << 16);
 }
@@ -342,9 +322,7 @@ void LoadMenusAndData(void) {
 		LoadOptionNumeric(key, GetString(IDSS_WORDWRAP), (LPBYTE)&bWordWrap, sizeof(BOOL));
 		LoadOptionNumeric(key, GetString(IDSS_FONTIDX), (LPBYTE)&bPrimaryFont, sizeof(BOOL));
 		LoadOptionNumeric(key, GetString(IDSS_SMARTSELECT), (LPBYTE)&bSmartSelect, sizeof(BOOL));
-#ifdef USE_RICH_EDIT
 		LoadOptionNumeric(key, GetString(IDSS_HYPERLINKS), (LPBYTE)&bHyperlinks, sizeof(BOOL));
-#endif
 		LoadOptionNumeric(key, GetString(IDSS_SHOWSTATUS), (LPBYTE)&bShowStatus, sizeof(BOOL));
 		LoadOptionNumeric(key, GetString(IDSS_SHOWTOOLBAR), (LPBYTE)&bShowToolbar, sizeof(BOOL));
 		LoadOptionNumeric(key, GetString(IDSS_ALWAYSONTOP), (LPBYTE)&bAlwaysOnTop, sizeof(BOOL));

@@ -78,11 +78,7 @@ DWORD nFormat, newFormat, randVal;
 BOOL g_bDisablePluginVersionChecking;
 BOOL g_bIniMode;
 
-#ifdef USE_RICH_EDIT
 BOOL bHyperlinks;
-#else
-HBRUSH BackBrush;
-#endif
 
 int _fltused; // see CMISCDAT.C for more info on this
 
