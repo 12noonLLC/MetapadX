@@ -23,10 +23,23 @@
 
 #include "metapad_api.h"
 
+#if defined(_MSC_VER) && defined(_DEBUG)
+#include <crtdbg.h>
+#endif
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 TEST_MODULE_INITIALIZE(InitializeMetapadGlobals)
 {
+#if defined(_MSC_VER) && defined(_DEBUG)
+	// The Debug C runtime reports asserts and run-time check failures (such as a stack
+	// buffer overrun) in a dialog. Nobody is there to close it in CI, so write them to the
+	// test output instead.
+	for (int type : { _CRT_WARN, _CRT_ERROR, _CRT_ASSERT }) {
+		_CrtSetReportMode(type, _CRTDBG_MODE_FILE | _CRTDBG_MODE_DEBUG);
+		_CrtSetReportFile(type, _CRTDBG_FILE_STDERR);
+	}
+#endif
 	// As metapad's startup does; test classes that change the globals reset them per test.
 	TestResetGlobals();
 }

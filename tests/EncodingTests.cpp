@@ -57,11 +57,11 @@ namespace metapad_tests
 	{
 		std::vector<BYTE> in(bytes);
 		in.push_back(0);
-		wchar_t code[2048];
-		wmemset(code, L'#', ARRAYSIZE(code));
-		INT r = EncodeBase(base, in.data(), code, (INT)bytes.size(), nullptr);
+		// Base 2 is the longest: 8 digits per byte, and the terminator.
+		std::vector<wchar_t> code(bytes.size() * 8 + 16, L'#');
+		INT r = EncodeBase(base, in.data(), code.data(), (INT)bytes.size(), nullptr);
 		if (result) *result = r;
-		return r >= 0 ? std::wstring(code) : std::wstring();
+		return r >= 0 ? std::wstring(code.data()) : std::wstring();
 	}
 
 	TEST_CLASS(DecodeBaseTests)
