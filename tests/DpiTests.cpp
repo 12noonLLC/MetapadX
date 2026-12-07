@@ -249,6 +249,17 @@ namespace metapad_tests
 			ImageList_Destroy(list);
 		}
 
+		TEST_METHOD(AGlyphThatDrawsNothingIsNotAnOpaqueSquare)
+		{
+			// As a glyph missing from the icon font: version 6 image lists draw an image with
+			// no alpha anywhere as opaque.
+			const WCHAR glyphs[] = { 0x0020 };
+			HIMAGELIST list = CreateGlyphImageList(glyphs, 1, 24, RGB(0, 0, 0));
+			Assert::IsNotNull(list);
+			Assert::IsTrue(PaintedPixels(list, 0, 24) <= 1, L"nothing that can be seen");
+			ImageList_Destroy(list);
+		}
+
 		TEST_METHOD(GlyphsAreDrawnWhenTheIconFontIsInstalled)
 		{
 			if (!IsFontInstalled(L"Segoe Fluent Icons") && !IsFontInstalled(L"Segoe MDL2 Assets")) {
@@ -260,7 +271,9 @@ namespace metapad_tests
 			Assert::IsNotNull(list);
 			int save = PaintedPixels(list, 0, 32), space = PaintedPixels(list, 1, 32);
 			Assert::IsTrue(save > 32, L"the Save glyph covers some pixels");
-			Assert::AreEqual(0, space, L"a space covers none: the background is transparent");
+			Assert::IsTrue(save < 32 * 32, L"but not all: the glyph is drawn with its alpha channel");
+			// An image with no alpha anywhere would be drawn as an opaque square.
+			Assert::IsTrue(space <= 1, L"a space draws nothing that can be seen");
 			ImageList_Destroy(list);
 		}
 	};

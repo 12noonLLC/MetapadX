@@ -263,6 +263,18 @@ HIMAGELIST CreateGlyphImageList(const WCHAR* glyphs, int count, int size, COLORR
 		pBits[i] = ((DWORD)a << 24) | ((DWORD)(r * a / 255) << 16) | ((DWORD)(g * a / 255) << 8) | (DWORD)(b * a / 255);
 	}
 
+	// Image lists take an image whose alpha is zero everywhere to have no alpha channel, and
+	// draw it as an opaque square. So a glyph that draws nothing (one the font lacks) keeps
+	// one pixel at the lowest alpha, which cannot be seen.
+	for (i = 0; i < count; i++) {
+		int x, y;
+		BOOL blank = TRUE;
+		for (y = 0; blank && y < size; y++)
+			for (x = i * size; blank && x < (i + 1) * size; x++)
+				if (pBits[y * size * count + x] >> 24) blank = FALSE;
+		if (blank) pBits[i * size] = 0x01000000;
+	}
+
 	SelectObject(dc, hfontOld);
 	if (hfont) DeleteObject(hfont);
 	SelectObject(dc, hbmOld);
