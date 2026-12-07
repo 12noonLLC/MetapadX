@@ -6,7 +6,7 @@
 # produces is not the shipping build.
 #
 # Usage: unix/mingw-build.sh
-# Output: obj/mingw/MetapadX.exe
+# Output: obj/mingw/metapadX.exe
 set -euo pipefail
 
 defs=(-DUNICODE -D_UNICODE -DBUILD_METAPAD_UNICODE)
@@ -28,6 +28,6 @@ for src in "$root"/*.c; do
 done
 python3 -I "$root/unix/strings-index.py" --check
 x86_64-w64-mingw32-windres -I"$root" "${defs[@]}" -DBUILD_ICON_SMALL "$root/metapad.rc" -O coff -o "$out/metapad.res.o"
-"$cc" -municode -mwindows -o "$out/MetapadX.exe" "${objs[@]}" "$out/metapad.res.o" -lcomctl32 -lcomdlg32
+"$cc" -municode -mwindows -o "$out/metapadX.exe" "${objs[@]}" "$out/metapad.res.o" -lcomctl32 -lcomdlg32
 
-echo "OK: $out/MetapadX.exe"
+echo "OK: $out/metapadX.exe"
