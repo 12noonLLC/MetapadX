@@ -101,11 +101,17 @@ jobs:
             $code = $LASTEXITCODE
             $out | ForEach-Object { Write-Host $_ }
             Write-Host "::endgroup::"
-            ($out | Select-String -Pattern '^\s*(Total tests|Passed|Failed|Skipped):').Line | ForEach-Object { Write-Host $_.Trim() }
+            $lines = @($out | ForEach-Object { "$_" })
+            $summary = ($lines | Where-Object { $_ -match '^\s*(Total tests|Passed|Failed|Skipped):' } | ForEach-Object { $_.Trim() }) -join ' | '
+            if ($summary) { Write-Host "::notice title=Unit tests $c|x64::$summary" }
             if ($code -ne 0) {
               $failed = $true
+              # The end of the output says why a run failed without a failed test (the DLL did not
+              # load, no tests found, the test host crashed...).
+              $tail = ($lines | Where-Object { $_.Trim() } | Select-Object -Last 25) -join "`n"
+              $tail = $tail -replace '%', '%25' -replace "`r", '%0D' -replace "`n", '%0A'
+              Write-Host "::error title=vstest $c|x64 exit code $code::$tail"
               # Each failed test, with the line after it (the assertion message), as an annotation.
-              $lines = @($out | ForEach-Object { "$_" })
               for ($i = 0; $i -lt $lines.Count; $i++) {
                 if ($lines[$i] -match '^\s*Failed\s+(\S+)') {
                   $detail = ($lines[($i + 1)..([Math]::Min($i + 3, $lines.Count - 1))] -join ' ').Trim()
