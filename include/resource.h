@@ -251,6 +251,9 @@ ID mapping:
 #define STR_METAPAD						500
 #define STR_CAPTION_FILE				501
 #define STR_ABOUT						502
+#define STR_ABOUT_TITLE					503
+#define STR_ABOUT_OWNER					504
+#define STR_URL_COMPANY					505
 #define STR_FAV_FILE					506
 #define STR_INI_FILE					507
 #define STR_URL							508
@@ -260,6 +263,7 @@ ID mapping:
 #define STR_COPYRIGHT					512
 #define IDS_PLUGIN_ERRFIND				513
 #define IDS_PLUGIN_ERR					514
+#define STR_ABOUT_LICENSE				515
 #define IDS_FILTER_EXEC					518
 #define IDS_FILTER_PLUGIN				519
 #define IDS_LOADLNG_ERROR				520
@@ -431,13 +435,17 @@ ID mapping:
 #define IDC_DLGICON						1400	//3.7: moved from 1009. non-textual
 #define IDC_NUM							1401	//3.7: moved from 1088. unintialized
 #define IDC_DATA						1402	//3.7: moved from 1077. unintialized
+#define IDC_ABOUT_VERSION				1403	//About box
+#define IDC_ABOUT_LOGO					1404	//About box: 12noon logo
 #define IDC_STATICX						1405	//3.7: moved from 1005. unintialized
-#define IDC_EDIT_URL					1407	//3.7: moved from 1007. unintialized
+#define IDC_ABOUT_OWNER					1406	//About box
+#define IDC_LINK_PROJECT				1407	//About box (was IDC_EDIT_URL)
 #define IDC_EDIT_PLUGIN_RELEASE			1408	//3.7: moved from 1008. unintialized
 #define IDC_EDIT_PLUGIN_EMAIL			1409	//3.7: moved from 1009. unintialized
 #define IDC_EDIT_PLUGIN_TRANSLATOR		1410	//3.7: moved from 1010. unintialized
 #define IDC_EDIT_PLUGIN_LANG			1411	//3.7: moved from 1083. unintialized
 #define IDC_EDIT_BROWSER				1412	//3.7: moved from 1012. unintialized
+#define IDC_LINK_COMPANY				1413	//About box
 #define IDC_EDIT_BROWSER2				1414	//3.7: moved from 1014. unintialized
 #define IDC_TAB_STOP					1425	//3.7: moved from 1025. unintialized
 #define IDC_LINE						1435	//3.7: moved from 1035. unintialized
@@ -454,7 +462,7 @@ ID mapping:
 #define IDC_ESCAPE2						1081	//3.7: moved from 1081. non-textual
 #define IDC_EDIT_LANG_PLUGIN			1482	//3.7: moved from 1082. unintialized
 #define IDC_STATIC_COPYRIGHT			1484	//3.7: moved from 1084. unintialized
-#define IDC_STATIC_COPYRIGHT2			1485	//3.7: moved from 1085. unintialized
+#define IDC_LINK_LICENSE				1485	//About box (was IDC_STATIC_COPYRIGHT2)
 #define IDC_CUSTOMDATE					1486	//3.7: moved from 1086. unintialized
 #define IDC_CUSTOMDATE2					1487	//3.7: moved from 1087. unintialized
 #define IDC_DROP_FIND					1491	//3.7: moved from 1154. unintialized
@@ -697,6 +705,7 @@ ID mapping:
 #define IDR_ACCELERATOR					8000	//3.7: moved from 104. Starting 3.7+ accelerators are not localized!
 #define IDI_PAD							8109	//3.7: moved from 109. Graphics are not localized
 #define IDI_EYE							8110	//3.7: moved from 110. Graphics are not localized
+#define IDI_12NOON						8111	//12noon logo (About box)
 #define IDC_MYHAND						8122	//3.7: moved from 122. Graphics are not localized
 #define IDB_TOOLBAR						8126	//3.7: moved from 126. Graphics are not localized
 #define IDB_DROP_ARROW					8131	//3.7: moved from 131. Graphics are not localized

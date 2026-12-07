@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
 <assemblyIdentity
-    version="1.0.0.0"
-    name="metapad"
+    version="4.0.0.0"
+    name="12noon.MetapadX"
     type="win32"
 />
-<description>metapad</description>
+<description>Metapad X</description>
 <dependency>
     <dependentAssembly>
         <assemblyIdentity

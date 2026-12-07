@@ -1698,25 +1698,61 @@ void GotoLine(LONG lLine, LONG lOffset) {
 
 BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	static BOOL bIcon = FALSE;
+	static HFONT hfontTitle = NULL;
 	switch (uMsg) {
-		case WM_INITDIALOG:
+		case WM_INITDIALOG: {
+			LOGFONT lf;
+			HFONT hfontDlg = (HFONT)SendMessage(hwndDlg, WM_GETFONT, 0, 0);
 			if (bIcon)
 				SendDlgItemMessage(hwndDlg, IDC_DLGICON, STM_SETICON, (WPARAM)LoadIcon(hinstThis, MAKEINTRESOURCE(IDI_EYE)), 0);
 			CenterWindow(hwndDlg);
 			SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED); // hack for icon jitter
-			SetDlgItemText(hwndDlg, IDC_STATICX, GetString(STR_ABOUT));
-			SetDlgItemText(hwndDlg, IDC_EDIT_URL, GetString(STR_URL));
-			SetDlgItemText(hwndDlg, IDOK, GetString(IDC_OK));
+			// The product name, in a larger semibold version of the dialog font.
+			if (hfontDlg && GetObject(hfontDlg, sizeof(lf), &lf)) {
+				lf.lfHeight = lf.lfHeight * 3 / 2;
+				lf.lfWeight = FW_SEMIBOLD;
+				if ((hfontTitle = CreateFontIndirect(&lf)) != NULL)
+					SendDlgItemMessage(hwndDlg, IDC_STATICX, WM_SETFONT, (WPARAM)hfontTitle, FALSE);
+			}
+			// The About box is not passed to LocalizeDialog: that would replace the dialog font
+			// with DEFAULT_GUI_FONT. Its texts are product names, notices and links.
+			SetWindowText(hwndDlg, GetString(STR_ABOUT_TITLE));
+			SetDlgItemText(hwndDlg, IDC_STATICX, GetString(STR_METAPAD));
+			SetDlgItemText(hwndDlg, IDC_ABOUT_VERSION, GetString(STR_ABOUT));
+			SetDlgItemText(hwndDlg, IDC_LINK_PROJECT, GetString(STR_URL));
+			SetDlgItemText(hwndDlg, IDC_ABOUT_OWNER, GetString(STR_ABOUT_OWNER));
+			SetDlgItemText(hwndDlg, IDC_LINK_COMPANY, GetString(STR_URL_COMPANY));
 			SetDlgItemText(hwndDlg, IDC_STATIC_COPYRIGHT, GetString(STR_COPYRIGHT));
-			SetDlgItemText(hwndDlg, IDC_STATIC_COPYRIGHT2, GetString(IDS_ALLRIGHTS));
-			SetWindowText(hwndDlg, GetString(STR_METAPAD));
-			LocalizeDialog(0, hwndDlg);
-			break;
+			SetDlgItemText(hwndDlg, IDC_LINK_LICENSE, GetString(STR_ABOUT_LICENSE));
+			SetDlgItemText(hwndDlg, IDOK, GetString(IDC_OK));
+			// Start on OK rather than on the first link.
+			SetFocus(GetDlgItem(hwndDlg, IDOK));
+			return FALSE;
+		}
+		case WM_DESTROY:
+			if (hfontTitle) {
+				DeleteObject(hfontTitle);
+				hfontTitle = NULL;
+			}
+			return FALSE;
+		case WM_NOTIFY: {
+			const NMLINK* pnml = (const NMLINK*)lParam;
+			if ((pnml->hdr.code == NM_CLICK || pnml->hdr.code == NM_RETURN) &&
+				(pnml->hdr.idFrom == IDC_LINK_PROJECT || pnml->hdr.idFrom == IDC_LINK_COMPANY || pnml->hdr.idFrom == IDC_LINK_LICENSE)) {
+				ShellExecute(hwndDlg, _T("open"), pnml->item.szUrl, NULL, NULL, SW_SHOWNORMAL);
+				return TRUE;
+			}
+			return FALSE;
+		}
 		case WM_COMMAND:
 			switch (LOWORD(wParam)) {
 				case IDOK:
 				case IDCANCEL:
 					EndDialog(hwndDlg, wParam);
+					break;
+				case IDC_ABOUT_LOGO:
+					if (HIWORD(wParam) == STN_CLICKED)
+						ShellExecute(hwndDlg, _T("open"), _T(VI_URL_COMPANY), NULL, NULL, SW_SHOWNORMAL);
 					break;
 				case IDC_DLGICON:
 					if (HIWORD(wParam) == STN_DBLCLK) {
@@ -3984,6 +4020,36 @@ static BOOL IsRunningPackaged(void)
 	return GetCurrentPackageFullName(&len, NULL) != APPMODEL_ERROR_NO_PACKAGE;
 }
 
+/**
+ * The first time Metapad X runs with registry settings, copies the original metapad's settings
+ * (HKCU\SOFTWARE\metapad) to its own key, so people who used metapad keep their preferences.
+ * Does nothing once Metapad X has a key of its own, or in portable (INI) mode.
+ */
+static void ImportLegacySettings(void)
+{
+	HKEY hkeyOld, hkeyNew;
+	DWORD disp, type, cb;
+	LOGFONT lf;
+
+	if (g_bIniMode || RegOpenKeyEx(HKEY_CURRENT_USER, REGKEY_LEGACY, 0, KEY_READ, &hkeyOld) != ERROR_SUCCESS)
+		return;
+	if (RegCreateKeyEx(HKEY_CURRENT_USER, GetString(STR_REGKEY), 0, NULL, 0, KEY_ALL_ACCESS, NULL, &hkeyNew, &disp) == ERROR_SUCCESS) {
+		if (disp == REG_CREATED_NEW_KEY && RegCopyTree(hkeyOld, NULL, hkeyNew) == ERROR_SUCCESS) {
+			// metapad 3.7 saved the secondary font under "PrimaryFont" (a mix-up in its string table,
+			// fixed here), while metapad 3.6 and earlier saved an ANSI LOGFONT there. Keep only a
+			// value the size of this build's LOGFONT, under the right name.
+			cb = sizeof(lf);
+			if (RegQueryValueEx(hkeyNew, GetString(IDSS_SECONDARYFONT), NULL, NULL, NULL, NULL) == ERROR_FILE_NOT_FOUND &&
+				RegQueryValueEx(hkeyNew, _T("PrimaryFont"), NULL, &type, (LPBYTE)&lf, &cb) == ERROR_SUCCESS &&
+				type == REG_BINARY && cb == sizeof(lf))
+				RegSetValueEx(hkeyNew, GetString(IDSS_SECONDARYFONT), 0, REG_BINARY, (const BYTE*)&lf, sizeof(lf));
+			RegDeleteValue(hkeyNew, _T("PrimaryFont"));
+		}
+		RegCloseKey(hkeyNew);
+	}
+	RegCloseKey(hkeyOld);
+}
+
 #if defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)
 #include "mingw-unicode-gui.c"
 #endif
@@ -4039,6 +4105,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	nFormat = 0;
 	g_bIniMode = FALSE;
 	g_bPackaged = IsRunningPackaged();
+	{
+		INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_WIN95_CLASSES | ICC_LINK_CLASS };	//ICC_LINK_CLASS: SysLink, in the About box
+		InitCommonControlsEx(&icc);
+	}
 	gbNT = (LOBYTE(LOWORD(GetVersion())) >= 5);
 	updateThrottle = updateTime = 0;
 	savedFormat = 0;
@@ -4051,7 +4121,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	randVal = GetTickCount();
 
 	GetModuleFileName(hinstThis, bufFn, MAXFN);
-	SSTRCPYA(szMetapadIni, bufFn, 12);
+	SSTRCPYA(szMetapadIni, bufFn, lstrlen(GetString(STR_INI_FILE)) + 1);	//room for the INI name in place of the .exe name
 
 	pch = lstrrchr(szMetapadIni, _T('\\'));
 	++pch;
@@ -4077,6 +4147,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 				break;
 			case _T('m'):
 				if (g_bPackaged) break;	//migrating settings to an INI file needs a writable program folder
+				ImportLegacySettings();
 				LoadOptions();
 				if( options.bSaveWindowPlacement || options.bStickyWindow ) {
 					int left, top, width, height, nShow;
@@ -4108,6 +4179,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	}
 	GetCurrentDirectory(MAXFN, bufFn);
 	SSTRCPY(szDir, bufFn);
+	ImportLegacySettings();
 	LoadOptions();
 	
 //	options.nStatusFontWidth = LOWORD(GetDialogBaseUnits());

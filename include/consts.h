@@ -31,17 +31,30 @@
 #else
 #define VI_BUILD	"-ANSI"
 #endif
-#define VI_NAME		"metapad"
+#define VI_NAME		"Metapad X"			//product name, as users see it
+#define VI_FILENAME	"MetapadX"			//base name of the .exe and its INI file (no spaces)
 #define VI_FULLNAME	VI_NAME VI_KIND
-#define VI_VER		"3.71" VI_BUILD
+#define VI_VER		"4.0" VI_BUILD
+#define VI_VERVI	4,0,0,0
+//Language plugins built for metapad 3.7 still fit this string table, so keep accepting them.
 #define VI_VERSYNC	"3.7"
-#define VI_VERVI	3,7,1,0
-#define VI_COPY		"\xa9 1999-2011 Alexander Davidson\n\xa9 2013 Mario Rugiero\n\xa9 2021 SoBiT Corp"
-#define VI_BUILDER	"SoBiT Corp"
+#define VI_BUILDER	"12noon LLC"
+#define VI_COPY_OWNER	"\xa9 2026 12noon LLC"
+#define VI_URL_COMPANY	"https://12noon.com"
+//The original authors' copyright notices (GPLv3: keep intact).
+#define VI_COPY_ORIGINAL	"\xa9 1999-2011 Alexander Davidson\n\xa9 2013 Mario Rugiero\n\xa9 2021 SoBiT Corp"
+#define VI_COPY_LINE	VI_COPY_OWNER ". Based on metapad, \xa9 1999-2011 Alexander Davidson, \xa9 2013 Mario Rugiero, \xa9 2021 SoBiT Corp."
 
+#if defined(_M_ARM64) || defined(__aarch64__)
+#define VI_ARCH		"ARM64"
+#elif defined(_M_X64) || defined(__x86_64__)
+#define VI_ARCH		"x64"
+#else
+#define VI_ARCH		"x86"
+#endif
 
-
-#define APPDATA_FOLDER_NAME _T("Metapad X")	//per-user data folder under %APPDATA% (packaged builds)
+#define REGKEY_LEGACY	_T("SOFTWARE\\metapad")	//original metapad's settings, imported once on first run
+#define APPDATA_FOLDER_NAME _T(VI_NAME)	//per-user data folder under %APPDATA% (packaged builds)
 #define MAXFN 4096
 #define MAXFONT 32
 #define MAXARGS 4096

@@ -3,7 +3,7 @@ name: Windows build
 # Builds Debug and Release with Visual Studio 2026 (MSVC v145 toolset) and the
 # newest installed Windows SDK, for x64 and ARM64.
 #
-# - Every push to dev: the Release metapad.exe (with its .pdb) for each platform is
+# - Every push to dev: the Release MetapadX.exe (with its .pdb) for each platform is
 #   uploaded as a workflow artifact. Open the run and download it under "Artifacts".
 # - A pushed tag v*: additionally creates a DRAFT GitHub release with the portable
 #   edition and symbols for each platform. Review it and publish it on GitHub.
@@ -76,20 +76,22 @@ jobs:
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $dumpbin = & $vswhere -latest -products * -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
-          $exe = "bin\$env:PLATFORM\Release\metapad.exe"
+          $exe = "bin\$env:PLATFORM\Release\MetapadX.exe"
           & $dumpbin /nologo /headers $exe | Select-String -Pattern ' machine \(', 'subsystem \(', 'subsystem version', 'Dynamic base', 'NX compatible' | ForEach-Object { $_.Line.Trim() }
           $deps = & $dumpbin /nologo /dependents $exe | Where-Object { $_ -match '\.dll' } | ForEach-Object { $_.Trim() }
           "Imports: " + ($deps -join ', ')
           # The C runtime is linked statically, so the exe must not need the VC++ Redistributable.
           $crt = $deps | Where-Object { $_ -match '^(vcruntime|msvcp|ucrtbase|api-ms-win-crt-)' }
-          if ($crt) { Write-Host "::error::metapad.exe depends on CRT DLLs: $($crt -join ', ')"; exit 1 }
+          if ($crt) { Write-Host "::error::MetapadX.exe depends on CRT DLLs: $($crt -join ', ')"; exit 1 }
+          $vi = (Get-Item $exe).VersionInfo
+          Write-Host "::notice title=Version resource $env:PLATFORM::$($vi.FileDescription) | $($vi.ProductName) $($vi.ProductVersion) | file $($vi.FileVersion) | $($vi.CompanyName) | $($vi.OriginalFilename) | $($vi.LegalCopyright)"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: metapad-${{ matrix.arch }}
+          name: MetapadX-${{ matrix.arch }}
           path: |
-            bin/${{ matrix.platform }}/Release/metapad.exe
-            bin/${{ matrix.platform }}/Release/metapad.pdb
+            bin/${{ matrix.platform }}/Release/MetapadX.exe
+            bin/${{ matrix.platform }}/Release/MetapadX.pdb
           if-no-files-found: error
 
   release:
@@ -113,13 +115,13 @@ jobs:
           for arch in x64 arm64; do
             stage="stage-$arch"
             mkdir -p "$stage"
-            cp "artifacts/metapad-$arch/metapad.exe" LICENSE.txt "$stage/"
-            # An INI file next to the .exe switches metapad to portable mode (settings in the
+            cp "artifacts/MetapadX-$arch/MetapadX.exe" LICENSE.txt "$stage/"
+            # An INI file next to the .exe switches Metapad X to portable mode (settings in the
             # INI file, not the registry). A UTF-16LE byte-order mark makes Windows write the
             # settings as Unicode.
-            printf '\xff\xfe' > "$stage/metapad.ini"
-            (cd "$stage" && zip -q -X "../dist/MetapadX-$GITHUB_REF_NAME-portable-$arch.zip" metapad.exe metapad.ini LICENSE.txt)
-            (cd "artifacts/metapad-$arch" && zip -q -X "../../dist/MetapadX-$GITHUB_REF_NAME-symbols-$arch.zip" metapad.pdb)
+            printf '\xff\xfe' > "$stage/MetapadX.ini"
+            (cd "$stage" && zip -q -X "../dist/MetapadX-$GITHUB_REF_NAME-portable-$arch.zip" MetapadX.exe MetapadX.ini LICENSE.txt)
+            (cd "artifacts/MetapadX-$arch" && zip -q -X "../../dist/MetapadX-$GITHUB_REF_NAME-symbols-$arch.zip" MetapadX.pdb)
           done
           ls -l dist
 

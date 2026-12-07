@@ -55,7 +55,7 @@ static const CHAR strings[] = ""
 /*		9		IDS_DIRTYFILE					*/	"\0Save changes to %s?"
 /*		10		IDS_ERROR_LOCKED				*/	"\0Error writing to file - it may be locked or read only."
 /*		11		IDS_ERROR_SEARCH				*/	"\0Search string not found."
-/*		12		IDS_LAUNCH_WARNING				*/	"\0Warning - you have chosen not to save AND to close metapad on external launch.\n\nThis could cause you to lose data!"
+/*		12		IDS_LAUNCH_WARNING				*/	"\0Warning - you have chosen not to save AND to close " VI_NAME " on external launch.\n\nThis could cause you to lose data!"
 /*		13		IDS_READONLY_INDICATOR			*/	"\0(read only)"
 /*		15		IDS_ERROR_FAVOURITES			*/	"\0Error in favorites file. It may have been modified and is not synchronized."
 /*		16		IDS_FILE_LOADING				*/	"\0Loading file..."
@@ -129,7 +129,7 @@ static const CHAR strings[] = ""
 /*		86		IDS_ITEMS_REPLACED				*/	"\0Replaced %s item(s)."
 /*		87		IDS_MENU_LANGUAGE_PLUGIN		*/	"\0&Language Plugin..."
 /*	R	88		IDS_RICHED_MISSING_ERROR		*/	"\0metapad requires RICHED20.DLL to be installed on your system.\n\nSee the FAQ on the website for further information."
-/*		89		IDS_COMMAND_LINE_OPTIONS		*/	"\0Usage: metapad [/i | /m | /v | /s] [/p | /g row:col | /e] [filename]\n\nOption descriptions:\n\n\t/i - force INI mode for settings\n\t/m - migrate all registry settings to INI file\n\t/g row:col - goto position at row and column\n\t/e - goto end of file\n\t/p - print file\n\t/v - disable plugin version checking\n\t/s - skip loading language plugin"
+/*		89		IDS_COMMAND_LINE_OPTIONS		*/	"\0Usage: " VI_FILENAME " [/i | /m | /v | /s] [/p | /g row:col | /e] [filename]\n\nOption descriptions:\n\n\t/i - force INI mode for settings\n\t/m - migrate all registry settings to INI file\n\t/g row:col - goto position at row and column\n\t/e - goto end of file\n\t/p - print file\n\t/v - disable plugin version checking\n\t/s - skip loading language plugin"
 /*		90		IDS_GLOBALLOCK_ERROR			*/	"\0GlobalLock failed"
 /*		91		IDS_CLIPBOARD_UNLOCK_ERROR		*/	"\0Error unlocking clipboard memory."
 /*		92		IDS_CLIPBOARD_OPEN_ERROR		*/	"\0Error opening clipboard."
@@ -138,7 +138,7 @@ static const CHAR strings[] = ""
 "\0\0"
 /*		97		IDS_INVALID_PLUGIN_ERROR		*/	"\0Error loading language plugin. It is probably not a valid metapad language plugin."
 /*		98		IDS_BAD_STRING_PLUGIN_ERROR		*/	"\0Error fetching version string resource from plugin. It is probably not a valid metapad language plugin."
-/*		99		IDS_PLUGIN_MISMATCH_ERROR		*/	"\0Your language plugin is for metapad %s, but you are running metapad %s.\n\nSome menu or dialog texts may not be translated."
+/*		99		IDS_PLUGIN_MISMATCH_ERROR		*/	"\0Your language plugin is for metapad %s, but this version of " VI_NAME " needs a plugin for metapad %s.\n\nSome menu or dialog texts may not be translated."
 /*		100		IDS_ALLRIGHTS					*/	"\0All Rights Reserved"
 /*		102		IDS_DEFAULT_FILTER_TEXT			*/	"\0Text (*.*)|*.*|"
 /*		103		IDS_NEW_FILE					*/	"\0new file"
@@ -187,16 +187,20 @@ static const CHAR strings[] = ""
 /*	R	499		IDS_STATFMT_OVR					*/	"\0OVR"
 /*		500		STR_METAPAD						*/	"\0" VI_NAME
 /*		501		STR_CAPTION_FILE				*/	"\0 - " VI_NAME " "
-/*	!	502		STR_ABOUT						*/	"\0" VI_FULLNAME " " VI_VER
+/*	!	502		STR_ABOUT						*/	"\0Version " VI_VER " (" VI_ARCH ")"
+/*		503		STR_ABOUT_TITLE					*/	"\0About " VI_NAME
+/*		504		STR_ABOUT_OWNER					*/	"\0" VI_COPY_OWNER
+/*		505		STR_URL_COMPANY					*/	"\0<a href=\"" VI_URL_COMPANY "\">12noon.com</a>"
 /*		506		STR_FAV_FILE					*/	"\0metafav.ini"
-/*		507		STR_INI_FILE					*/	"\0" VI_NAME ".ini"
-/*		508		STR_URL							*/	"\0http://liquidninja.com/metapad"
-/*		509		STR_REGKEY						*/	"\0SOFTWARE\\" VI_NAME
+/*		507		STR_INI_FILE					*/	"\0" VI_FILENAME ".ini"
+/*		508		STR_URL							*/	"\0<a href=\"https://github.com/12noonLLC/metapadX\">github.com/12noonLLC/metapadX</a>"
+/*		509		STR_REGKEY						*/	"\0SOFTWARE\\12noon\\" VI_NAME
 /*		510		STR_FAV_APPNAME					*/	"\0Favourites"
 /*		511		STR_OPTIONS						*/	"\0Options"
-/*		512		STR_COPYRIGHT					*/	"\0" VI_COPY
+/*		512		STR_COPYRIGHT					*/	"\0Based on metapad\n" VI_COPY_ORIGINAL
 /*		513		IDS_PLUGIN_ERRFIND				*/	"\0Could not find the language plugin."
 /*		514		IDS_PLUGIN_ERR					*/	"\0Temporarily reverting language to Default (English)\n\nCheck the language plugin setting."
+/*		515		STR_ABOUT_LICENSE				*/	"\0" VI_NAME " is free software: you can redistribute it and/or modify it under the terms of the <a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GNU General Public License</a>, version 3 or later. It comes with ABSOLUTELY NO WARRANTY."
 /*		518		IDS_FILTER_EXEC					*/	"\0Executable Files (*.exe)|*.exe|All Files (*.*)|*.*|"
 /*		519		IDS_FILTER_PLUGIN				*/	"\0metapad language plugins (*.lng, *.dll)|*.lng;*.dll|All Files (*.*)|*.*|"
 /*		520		IDS_LOADLNG_ERROR				*/	"\0Error loading language plugin on line %s: ID number missing or out of range or invalid escape sequence"
@@ -247,9 +251,9 @@ static const CHAR strings[] = ""
 /*		645		IDSS_NSECONDARYFONT				*/	"\0nSecondaryFont"
 #ifdef UNICODE
 /*	!	648		IDSS_PRIMARYFONT				*/	"\0PrimaryFontU"
-/*	!	648		IDSS_PRIMARYFONT				*/	"\0PrimaryFont"
-#else
 /*	!	649		IDSS_SECONDARYFONT				*/	"\0SecondaryFontU"
+#else
+/*	!	648		IDSS_PRIMARYFONT				*/	"\0PrimaryFont"
 /*	!	649		IDSS_SECONDARYFONT				*/	"\0SecondaryFont"
 #endif
 /*		650		IDSS_BROWSER					*/	"\0szBrowser"
@@ -326,7 +330,7 @@ static const CHAR strings[] = ""
 /*		2118	FC_ENC_CODEPAGE					*/	"\0CP%d"
 /*		21210	IDDC_PROPPAGE_GENERAL_BASE+IDC_CHECK_QUICKEXIT%100				*/	"\0&Enable quick exit (Esc key)"
 /*		21211	IDDC_PROPPAGE_GENERAL_BASE+IDC_CHECK_SAVEWINDOWPLACEMENT%100	*/	"\0Save &window placement"
-/*		21216	IDDC_PROPPAGE_GENERAL_BASE+IDC_CHECK_LAUNCH_CLOSE%100			*/	"\0E&xit metapad after viewer is launched"
+/*		21216	IDDC_PROPPAGE_GENERAL_BASE+IDC_CHECK_LAUNCH_CLOSE%100			*/	"\0E&xit " VI_NAME " after viewer is launched"
 /*		21230	IDDC_PROPPAGE_GENERAL_BASE+IDC_LAUNCH_SAVE0%100					*/	"\0Prompt to sa&ve"
 /*		21231	IDDC_PROPPAGE_GENERAL_BASE+IDC_LAUNCH_SAVE1%100					*/	"\0Automatica&lly save"
 /*		21232	IDDC_PROPPAGE_GENERAL_BASE+IDC_LAUNCH_SAVE2%100					*/	"\0Do&n't save"
@@ -378,7 +382,7 @@ static const CHAR strings[] = ""
 /*		24749	IDDC_PROPPAGE_A1_BASE+IDC_SECONDARY_PRINT_FONT%100	*/	"\0Pri&nt using secondary font"
 /*		24759	IDDC_PROPPAGE_A1_BASE+IDC_SMARTHOME%100				*/	"\0Disable smart &home"
 /*		24760	IDDC_PROPPAGE_A1_BASE+IDC_READONLY_MENU%100			*/	"\0&Enable read only menu item"
-"\0"
+/*		24767	(unused)											*/	"\0"
 /*	R	24768	IDDC_PROPPAGE_A1_BASE+IDC_LINK_DC%100				*/	"\0H&yperlinks require doubleclick"
 /*		24769	IDDC_PROPPAGE_A1_BASE+IDC_NO_SAVE_EXTENSIONS%100	*/	"\0Don't a&uto-save extensions"
 /*		24770	IDDC_PROPPAGE_A1_BASE+IDC_CONTEXT_CURSOR%100		*/	"\0&Context menu moves cursor"
@@ -539,7 +543,7 @@ static const CHAR strings[] = ""
 	Import:	\n->\n/*\t		(~A->\t~A)		~A\t->		~B\t->\t\t\t*\/\t"\\0		\n->"\n		`->		(*\/->\t*\/)	(\t*\/->*\/)
 	Export:
 */
-static WORD stringsidx[] = {0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,7,1,9,3,70,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,214,0,47,0,0,0,0,0,2,0,0,0,0,3,0,0,0,0,0,0,0,0,3,0,0,79,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,73,0,243,0,10,1,21,2,0,1,1,0,29,1,7,0,0,0,0,0,0,447,0,4,0,1,0,0,0,486,0,7,0,39,0,18,1,0,5,19091,0,4,13,0,0,0,0,0,0,1,2,1176,0,0,0,1,0,25,2,2,0,0,0,6,0,13,1519,0,53,0,14,28,0,21,0,0,475,0,0,0,69,60,4,0,0,0,0,0,0,0,0,9,0,6,0,0,0,0,0,0,0,0,0,0,0,322,0,6105,1,1,2,1,2,1,78,98,999,8,8,0,1689,790,20,4,0,1,71,1,1,1,92,2,1,4896,0,0,4,1,0,0,3,2,0,1,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,4,0,1,0,0,0,0,1,0,0,2,0,0,0,1,3,0,0,0,0,2,0,1,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,0,0,0,5,0,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,879,0,0,0,6,0,0,0,0,5,9,9,60,0,2987};
+static WORD stringsidx[] = {0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,7,1,9,3,70,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,214,0,47,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,79,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,73,0,243,0,10,1,21,2,0,1,1,0,29,1,7,0,0,0,0,0,0,447,0,4,0,1,0,0,0,486,0,7,0,39,0,18,1,0,5,19091,0,4,13,0,0,0,0,0,0,1,2,1176,0,0,0,1,0,25,2,2,0,0,0,6,0,13,1519,0,53,0,14,28,0,21,0,0,475,0,0,0,69,60,4,0,0,0,0,0,0,0,0,9,0,6,0,0,0,0,0,0,0,0,0,0,0,322,0,6105,1,1,2,1,2,1,78,98,999,8,8,0,1689,790,20,4,0,1,71,1,1,1,92,2,1,4896,0,0,4,1,0,0,3,2,0,1,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,4,0,1,0,0,0,0,1,0,0,2,0,0,0,1,3,0,0,0,0,2,0,1,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,0,0,0,5,0,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,879,0,0,0,6,0,0,0,0,5,9,9,60,0,2987};
 
 static LPTSTR pstrings = NULL;
 static WORD *pstringsidx = NULL, *pstringsofs = NULL;

@@ -1,4 +1,7 @@
-# Building metapad
+# Building Metapad X
+
+Metapad X is 12noon's continuation of [metapad](https://github.com/sobitcorp/metapad)
+(GPLv3), forked from metapad 3.71.
 
 ## Requirements
 
@@ -14,7 +17,7 @@ Open `metapad-master.sln`, pick a configuration and platform, and build. Or from
 msbuild metapad-master.sln -p:Configuration=Release -p:Platform=x64
 ```
 
-Output: `bin\<Platform>\<Configuration>\metapad.exe` (plus `metapad.pdb`).
+Output: `bin\<Platform>\<Configuration>\MetapadX.exe` (plus `MetapadX.pdb`).
 
 The C runtime is linked statically, so the executable runs without the Visual C++ Redistributable.
 
@@ -39,30 +42,49 @@ and Windows 95 to 8.1 are not supported.
 
 ## Editions: Microsoft Store and portable
 
-The same `metapad.exe` serves both. At startup it checks whether it runs from an MSIX
+The same `MetapadX.exe` serves both. At startup it checks whether it runs from an MSIX
 package (`GetCurrentPackageFullName`):
 
 - **Microsoft Store (packaged).** The install folder is read-only, so portable mode is
-  off: a `metapad.ini` next to the .exe is ignored, and the `/i` and `/m` switches do
+  off: a `MetapadX.ini` next to the .exe is ignored, and the `/i` and `/m` switches do
   nothing. Settings live in the registry (which Windows keeps per package), and the
   favourites file defaults to `%APPDATA%\Metapad X\metafav.ini`.
-- **Portable (not packaged).** As before: if `metapad.ini` sits next to the .exe, or with
+- **Portable (not packaged).** As before: if `MetapadX.ini` sits next to the .exe, or with
   `/i`, settings are kept in that INI file instead of the registry, and favourites are
   kept next to the .exe.
+
+## Settings
+
+| | Metapad X | original metapad |
+|---|---|---|
+| Registry key | `HKCU\SOFTWARE\12noon\Metapad X` | `HKCU\SOFTWARE\metapad` |
+| Portable INI file | `MetapadX.ini` | `metapad.ini` |
+| Favourites file | `metafav.ini` (unchanged) | `metafav.ini` |
+
+The first time Metapad X runs with registry settings, it copies the original metapad's
+registry settings to its own key, so metapad users keep their preferences. It does this only
+while Metapad X has no key of its own. Portable users rename `metapad.ini` to
+`MetapadX.ini` to keep theirs.
+
+metapad 3.7 saved the secondary font under the registry value `PrimaryFont` (its string
+table paired the names wrongly). Metapad X uses `PrimaryFontU` and `SecondaryFontU`, and
+the import moves a 3.7 secondary font to the right name. A 3.7 portable INI file keeps the
+secondary font under `PrimaryFont`, so after renaming it the secondary font resets to the
+default once.
 
 ## Continuous integration and releases
 
 `.github/workflows/build-windows.yml` builds Debug and Release for both platforms on every
 push to `dev` (and on demand from the **Actions** tab). To test a build, open the run and
-download the `metapad-x64` or `metapad-arm64` artifact.
+download the `MetapadX-x64` or `MetapadX-arm64` artifact.
 
-To publish a release, push a tag such as `v3.8.0`. The workflow then also creates a
+To publish a release, push a tag such as `v4.0.0`. The workflow then also creates a
 **draft** GitHub release containing, for each platform:
 
-- `MetapadX-<tag>-portable-<arch>.zip`: `metapad.exe`, `LICENSE.txt` and an empty
-  `metapad.ini` (UTF-16 byte-order mark only, so settings are written as Unicode), which
-  puts metapad in portable mode.
-- `MetapadX-<tag>-symbols-<arch>.zip`: `metapad.pdb`, for debugging crash dumps.
+- `MetapadX-<tag>-portable-<arch>.zip`: `MetapadX.exe`, `LICENSE.txt` and an empty
+  `MetapadX.ini` (UTF-16 byte-order mark only, so settings are written as Unicode), which
+  puts Metapad X in portable mode.
+- `MetapadX-<tag>-symbols-<arch>.zip`: `MetapadX.pdb`, for debugging crash dumps.
 
 Review the draft on GitHub and publish it.
 
@@ -74,4 +96,35 @@ the release compiler.
 
 ```bash
 unix/mingw-build.sh
+```
+
+## Version and name
+
+The product name, version and copyright notices are defined once, in `include/consts.h`
+(`VI_NAME`, `VI_FILENAME`, `VI_VER`, `VI_VERVI`, ...). The version resource, window
+titles and About box use them. The release tag should match `VI_VER`.
+
+`VI_VERSYNC` stays `3.7`: it is the string-table version that metapad language plugins are
+checked against, and plugins built for metapad 3.7 still fit.
+
+## String table
+
+The built-in strings live in `strings.c`, in one array, with a delta-encoded list of their
+IDs (`stringsidx`) beside it. The two must stay in step. After adding, removing or
+renumbering a string, regenerate the list:
+
+```bash
+unix/strings-index.py
+```
+
+`unix/mingw-build.sh` runs `unix/strings-index.py --check` and fails if the list is out of date.
+
+## About box logo
+
+`12noon.ico` is rendered from `12noon.svg` (the 12noon logo) at 32, 40, 48, 64 and 96
+pixels, with 32-bit BMP frames (PNG frames are only documented for 256-pixel images):
+
+```bash
+for z in 32 40 48 64 96; do rsvg-convert -w $z -h $z 12noon.svg -o /tmp/l$z.png; done
+python3 -c "from PIL import Image; s=[32,40,48,64,96]; i=[Image.open(f'/tmp/l{z}.png') for z in s]; i[-1].save('12noon.ico', sizes=[(z,z) for z in s], append_images=i[:-1], bitmap_format='bmp')"
 ```

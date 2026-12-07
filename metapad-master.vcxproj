@@ -42,7 +42,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <TargetName>metapad</TargetName>
+    <TargetName>MetapadX</TargetName>
     <OutDir>$(MSBuildProjectDirectory)\bin\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\obj\$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>$(MetapadDebug)</LinkIncremental>
@@ -95,6 +95,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="12noon.ico" />
     <None Include="drop_arrow.bmp" />
     <None Include="eye3.ico" />
     <None Include="linkhand.cur" />
