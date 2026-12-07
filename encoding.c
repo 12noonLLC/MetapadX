@@ -649,6 +649,9 @@ LPTSTR FormatNumber(LONGLONG num, BOOL group, TCHAR sep, WORD buffer){
 	if (!sep) sep = _T('\'');
 	_i64tot_s(num, bp, 28, 10);
 	if (!group || (num >= -9999 && num <= 9999)) return bp;
+	// The grouped number is written backwards to end at bp[26] (at most 20 characters and 6
+	// separators). Terminate it: the Debug C runtime fills all of bp past the digits.
+	bp[27] = 0;
 	for (i=lstrlen(bp), j=26, c=0; i--; ) {
 		bp[j--] = bp[i];
 		if (!(++c % 3) && i && (i > 1 || bp[i-1] != _T('-')))
