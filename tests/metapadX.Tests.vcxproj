@@ -51,7 +51,10 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <!-- The C++ test files include metapad_api.h first; TestModule.cpp compiles it once for the
+           others. The C files are compiled as they are (a C++ precompiled header does not serve C). -->
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>metapad_api.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>$(UnitTestDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -92,12 +95,24 @@
     <ClCompile Include="EncodingTests.cpp" />
     <ClCompile Include="FileUtilsTests.cpp" />
     <ClCompile Include="StringsTests.cpp" />
-    <ClCompile Include="TestModule.cpp" />
-    <ClCompile Include="stubs.c" />
-    <ClCompile Include="..\dpi.c" />
-    <ClCompile Include="..\encoding.c" />
-    <ClCompile Include="..\file_utils.c" />
-    <ClCompile Include="..\strings.c" />
+    <ClCompile Include="TestModule.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="stubs.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\dpi.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\encoding.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\file_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\strings.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="metapad_api.h" />

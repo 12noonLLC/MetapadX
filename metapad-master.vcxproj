@@ -49,7 +49,9 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <!-- Every source file includes pch.h first; pch.c compiles it once for the others. -->
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <!-- Static CRT: a single self-contained .exe with no Visual C++ Redistributable dependency. -->
@@ -114,7 +116,9 @@
     <ClCompile Include="find_dialog.c" />
     <ClCompile Include="menus.c" />
     <ClCompile Include="metapad.c" />
-    <ClCompile Include="pch.c" />
+    <ClCompile Include="pch.c">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="print.c" />
     <ClCompile Include="settings_dialog.c" />
     <ClCompile Include="settings_load.c" />

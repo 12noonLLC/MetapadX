@@ -44,6 +44,11 @@ The C runtime is linked statically, so the executable runs without the Visual C+
 A function used by another source file is declared in `include/metapad.h`, under its file's
 name. Global variables are declared in `include/globals.h`.
 
+Every source file includes `pch.h` first. The Visual Studio project precompiles it (`pch.c`
+creates the precompiled header, the other files use it), so add a header there only if most
+files need it: a change to `pch.h` compiles every file again. The test project precompiles
+`tests/metapad_api.h` for its C++ files in the same way (`TestModule.cpp` creates it).
+
 ## Configurations
 
 | Configuration | Subsystem |
