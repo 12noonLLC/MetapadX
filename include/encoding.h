@@ -43,7 +43,7 @@ WORD GetBOM(LPBYTE* bom, WORD enc);
 WORD GetNumKnownCPs();
 WORD GetKnownCP(INT idx);
 LPCTSTR GetCPName(WORD cp);
-void PrintCPName(WORD cp, LPTSTR buf, LPCTSTR format);
+void PrintCPName(WORD cp, LPTSTR buf, DWORD cch, LPCTSTR format);
 BOOL IsTextUTF8(LPBYTE buf);
 
 WORD GetLineFmt(LPCTSTR sz, DWORD len, WORD preferred, DWORD* nCR, DWORD* nLF, DWORD* nStrays, DWORD* nSub, BOOL* binary);

@@ -57,7 +57,7 @@ void SaveMRUInfo(LPCTSTR szFullPath)
 		ReportLastError();
 		return;
 	}
-	wsprintf(szKey, GetString(IDSS_MRU), nMRUTop);
+	StringCchPrintf(szKey, ARRLEN(szKey), GetString(IDSS_MRU), nMRUTop);
 	LoadOptionString(key, szKey, &szBuffer, MAXFN);
 
 	if (lstrcmp(SCNUL(szFullPath), SCNUL(szBuffer)) != 0) {
@@ -65,12 +65,12 @@ void SaveMRUInfo(LPCTSTR szFullPath)
 			nMRUTop = 1;
 		}
 		SaveOption(key, GetString(IDSS_MRUTOP), REG_DWORD, (LPBYTE)&nMRUTop, sizeof(int));
-		wsprintf(szKey, GetString(IDSS_MRU), nMRUTop);
+		StringCchPrintf(szKey, ARRLEN(szKey), GetString(IDSS_MRU), nMRUTop);
 		LoadOptionString(key, szKey, &szTopVal, MAXFN);
 		SaveOption(key, szKey, REG_SZ, (LPBYTE)szFullPath, MAXFN);
 		for (i = 1; i <= options.nMaxMRU; ++i) {
 			if (i == nMRUTop) continue;
-			wsprintf(szKey,GetString(IDSS_MRU), i);
+			StringCchPrintf(szKey, ARRLEN(szKey), GetString(IDSS_MRU), i);
 			LoadOptionString(key, szKey, &szBuffer, MAXFN);
 			if (lstrcmpi(szBuffer, szFullPath) == 0) {
 				SaveOption(key, szKey, REG_SZ, (LPBYTE)szTopVal, MAXFN);
@@ -113,9 +113,9 @@ void PopulateFavourites(void) {
 					j = -1;
 				} else {
 					mio.fType = MFT_STRING;
-					wsprintf(szMenu, (accel < 10 ? _T("&%d ") : _T("%d ")), accel);
+					StringCchPrintf(szMenu, GTMPBUF_LEN - MAXFN, (accel < 10 ? _T("&%d ") : _T("%d ")), accel);
 					++accel;
-					lstrcat(szMenu, szName);
+					StringCchCat(szMenu, GTMPBUF_LEN - MAXFN, szName);
 					j = -1;
 					mio.dwTypeData = szMenu;
 					mio.wID = ID_FAV_RANGE_BASE + cnt;
@@ -174,12 +174,12 @@ void PopulateMRUList(void)
 
 		i = nMRUTop;
 		while (cnt < options.nMaxMRU) {
-			wsprintf(szKey, GetString(IDSS_MRU), i);
-			wsprintf(szBuffer, (num < 10 ? _T("&%d ") : _T("%d ")), num);
+			StringCchPrintf(szKey, ARRLEN(szKey), GetString(IDSS_MRU), i);
+			StringCchPrintf(szBuffer, GTMPBUF_LEN, (num < 10 ? _T("&%d ") : _T("%d ")), num);
 			LoadOptionString(key, szKey, &szBuff2, MAXFN);
 
 			if (szBuff2 && lstrlen(szBuff2)) {
-				lstrcat(szBuffer, szBuff2);
+				StringCchCat(szBuffer, GTMPBUF_LEN, szBuff2);
 				mio.dwTypeData = szBuffer;
 				mio.wID = ID_MRU_BASE + i;
 				InsertMenuItem(hsub, num, TRUE, &mio);
@@ -303,18 +303,21 @@ BOOL CreateMainMenu(HWND hwnd) {
 	} else {
 		WIN32_FIND_DATA FindFileData;
 		HANDLE handle;
+		size_t cchFav;	//szFav's room: the folder, a backslash and the favorites file name
 		if (SCNUL(options.szFavDir)[0] == _T('\0') || (handle = FindFirstFile(options.szFavDir, &FindFileData)) == INVALID_HANDLE_VALUE) {
 			TCHAR* pch;
 			DWORD len;
 			if (g_bPackaged && (len = GetEnvironmentVariable(_T("APPDATA"), bufFn, MAXFN)) > 0 && len < MAXFN - 64) {
 				//Store edition: the program folder is read-only, so keep favourites in %APPDATA%
-				lstrcat(bufFn, _T("\\") APPDATA_FOLDER_NAME);
+				StringCchCat(bufFn, MAXFN, _T("\\") APPDATA_FOLDER_NAME);
 				CreateDirectory(bufFn, NULL);
 				SSTRCPYA(szFav, bufFn, lstrlen(GetString(STR_FAV_FILE))+4);
-				lstrcat(szFav, _T("\\"));
+				cchFav = lstrlen(bufFn) + lstrlen(GetString(STR_FAV_FILE)) + 4;
+				StringCchCat(szFav, cchFav, _T("\\"));
 			} else {
 				GetModuleFileName(hinstThis, bufFn, MAXFN);
 				SSTRCPYA(szFav, bufFn, lstrlen(GetString(STR_FAV_FILE))+4);
+				cchFav = lstrlen(bufFn) + lstrlen(GetString(STR_FAV_FILE)) + 4;
 				pch = lstrrchr(szFav, _T('\\'));
 				++pch;
 				*pch = _T('\0');
@@ -322,9 +325,10 @@ BOOL CreateMainMenu(HWND hwnd) {
 		} else {
 			FindClose(handle);
 			SSTRCPYA(szFav, options.szFavDir, lstrlen(GetString(STR_FAV_FILE))+4);
-			lstrcat(szFav, _T("\\"));
+			cchFav = lstrlen(options.szFavDir) + lstrlen(GetString(STR_FAV_FILE)) + 4;
+			StringCchCat(szFav, cchFav, _T("\\"));
 		}
-		lstrcat(szFav, GetString(STR_FAV_FILE));
+		StringCchCat(szFav, cchFav, GetString(STR_FAV_FILE));
 		PopulateFavourites();
 	}
 	if (hmold) DestroyMenu(hmold);

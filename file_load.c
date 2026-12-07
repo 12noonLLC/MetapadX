@@ -86,7 +86,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 	HCURSOR hcur = SetCursor(LoadCursor(NULL, IDC_WAIT));
 
 	bLoading = TRUE;
-	lstrcpy(szStatusMessage, GetString(IDS_FILE_LOADING));
+	StringCchCopy(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_FILE_LOADING));
 	UpdateStatus(TRUE);
 	*szStatusMessage = 0;
 	FixShortFilename(szFilename, &lfn);
@@ -106,10 +106,10 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 				return LoadFile(szFilename, bCreate, bMRU, insert, format, textOut);
 			} else if (dwError == ERROR_FILE_NOT_FOUND && bCreate) {
 				if (lstrchr(lfn, _T('.')) == NULL) {
-					lstrcat(lfn, _T(".txt"));
+					StringCchCat(lfn, lstrlen(lfn) + 9, _T(".txt"));	//FixShortFilename left room for 8 more characters
 					continue;
 				}
-				wsprintf(msgbuf, GetString(IDS_CREATE_FILE_MESSAGE), rfn);
+				StringCchPrintf(msgbuf, ARRLEN(msgbuf), GetString(IDS_CREATE_FILE_MESSAGE), rfn);
 				switch (MessageBox(hwnd, msgbuf, GetString(STR_METAPAD), MB_YESNOCANCEL | MB_ICONEXCLAMATION)) {
 				case IDYES:
 					hFile = (HANDLE)CreateFile(lfn, GENERIC_READ, FILE_SHARE_WRITE | FILE_SHARE_READ, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);

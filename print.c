@@ -112,7 +112,7 @@ void PrintContents(void)
 
 		if (x) {
 			TCHAR szBuff[50];
-			wsprintf(szBuff, GetString(IDS_PRINT_INIT_ERROR), x);
+			StringCchPrintf(szBuff, ARRLEN(szBuff), GetString(IDS_PRINT_INIT_ERROR), x);
 			ERROROUT(szBuff);
 		}
 		return;

@@ -826,10 +826,19 @@ namespace metapad_tests
 		TEST_METHOD(PrintIncludesTheNumberAndTheName)
 		{
 			wchar_t buf[128];
-			PrintCPName(1252, buf, L"%d");
+			PrintCPName(1252, buf, ARRAYSIZE(buf), L"%d");
 			Assert::AreEqual(L"1252 - Latin1 / Western European", (LPCWSTR)buf);
-			PrintCPName(12345, buf, L"CP %d");
+			PrintCPName(12345, buf, ARRAYSIZE(buf), L"CP %d");
 			Assert::AreEqual(L"CP 12345", (LPCWSTR)buf);
+		}
+
+		TEST_METHOD(PrintStaysWithinTheBufferSize)
+		{
+			const wchar_t zeros[8] = {};
+			GuardedBuffer guarded(zeros, sizeof(zeros));	// a write past these 8 characters faults
+			wchar_t* buf = reinterpret_cast<wchar_t*>(guarded.data());
+			PrintCPName(1252, buf, 8, L"%d");
+			Assert::AreEqual(L"1252 - ", (LPCWSTR)buf);
 		}
 	};
 

@@ -53,13 +53,13 @@ BOOL SaveOption(HKEY hKey, LPCTSTR name, DWORD dwType, CONST LPBYTE lpData, DWOR
 		BOOLEAN writeSucceeded = TRUE;
 		switch (dwType) {
 			case REG_DWORD: {
-				TCHAR val[10];
+				TCHAR val[12];	//"-2147483648"
 				int int32 = 0;
 				int32 = (int32 << 8) + lpData[3];
 				int32 = (int32 << 8) + lpData[2];
 				int32 = (int32 << 8) + lpData[1];
 				int32 = (int32 << 8) + lpData[0];
-				wsprintf(val, _T("%d"), int32);
+				StringCchPrintf(val, ARRLEN(val), _T("%d"), int32);
 				writeSucceeded = WritePrivateProfileString(GetString(STR_OPTIONS), name, val, SCNUL(szMetapadIni));
 				break;
 			}
@@ -150,7 +150,7 @@ void SaveOptions(void)
 	writeSucceeded &= SaveOption(key, GetString(IDSS_CUSTOMDATE), REG_SZ, (LPBYTE)options.szCustomDate, MAXDATEFORMAT);
 	writeSucceeded &= SaveOption(key, GetString(IDSS_CUSTOMDATE2), REG_SZ, (LPBYTE)options.szCustomDate2, MAXDATEFORMAT);
 	for (i = 0; i < 10; ++i) {
-		wsprintf(keyname, GetString(IDSS_MACROARRAY), i);
+		StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_MACROARRAY), i);
 		writeSucceeded &= SaveOption(key, keyname, REG_SZ, (LPBYTE)options.MacroArray[i], MAXMACRO);
 	}
 
@@ -257,17 +257,17 @@ void SaveMenusAndData(void)
 	if (!options.bNoSaveHistory) {
 		for (i = 0; i < NUMFINDS; ++i) {
 			if (!FindArray[i]) continue;
-			wsprintf(keyname, GetString(IDSS_FINDARRAY), i);
+			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_FINDARRAY), i);
 			SaveOption(key, keyname, REG_SZ, (LPBYTE)FindArray[i], MAXFIND);
 		}
 		for (i = 0; i < NUMFINDS; ++i) {
 			if (!ReplaceArray[i]) continue;
-			wsprintf(keyname, GetString(IDSS_REPLACEARRAY), i);
+			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_REPLACEARRAY), i);
 			SaveOption(key, keyname, REG_SZ, (LPBYTE)ReplaceArray[i], MAXFIND);
 		}
 		for (i = 0; i < NUMINSERTS; ++i) {
 			if (!InsertArray[i]) continue;
-			wsprintf(keyname, GetString(IDSS_INSERTARRAY), i);
+			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_INSERTARRAY), i);
 			SaveOption(key, keyname, REG_SZ, (LPBYTE)InsertArray[i], MAXINSERT);
 		}
 	}

@@ -39,7 +39,17 @@
 #define MIN(x,y)		((x)<(y)?(x):(y))
 #define WIDTH(x)		(x.right - x.left + 1)
 #define HEIGHT(x)		(x.bottom - x.top + 1)
-#define ARRLEN(x)		(sizeof(x)/sizeof(*(x)))
+//The number of elements of an array. The MinGW build fails to compile when x is a pointer
+//(see unix/mingw-build.sh): sizeof would give the size of the pointer.
+#if defined(__GNUC__) && !defined(__cplusplus)
+#define ARRLEN_IS_ARRAY(x)	(0 * sizeof(struct { int not_an_array : 1 - 2 * __builtin_types_compatible_p(__typeof__(x), __typeof__(&(x)[0])); }))
+#else
+#define ARRLEN_IS_ARRAY(x)	0
+#endif
+#define ARRLEN(x)		(sizeof(x)/sizeof(*(x)) + ARRLEN_IS_ARRAY(x))
+
+//The length of gTmpBuf, scratch space for the UI code (declared in globals.h)
+#define GTMPBUF_LEN		MAX(MAX(MAXFN*2+MAXSTRING*2,MAXMACRO),MAX(MAXFIND,MAXINSERT))
 
 #ifdef _DEBUG
 #define FREE(x) {\
@@ -61,7 +71,7 @@
 	if (tgt) HeapFree(globalHeap, 0, (HGLOBAL)tgt);\
 	if (src && *src) {\
 		tgt = (LPTSTR)HeapAlloc(globalHeap, 0, (lstrlen(src)+add+ofs) * sizeof(TCHAR));\
-		lstrcpy(tgt+ofs, src);\
+		if (tgt) StringCchCopy(tgt+ofs, lstrlen(src)+add, src);\
 	} else tgt = NULL; }
 #define SCNUL(x)		SCNULD(x, _T(""))
 #define SCNUL8(x)		SCNULD(x, _T("        "))
@@ -82,7 +92,7 @@
 			ReportLastError();\
 			return 0;\
 		}\
-		lstrcpyn(new, old, pos - old + 1);\
+		StringCchCopyN(new, (alen)+1, old, pos - old);\
 		pos = new + (pos - old);\
 		FREE(old);\
 		old = new;\

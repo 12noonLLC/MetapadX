@@ -53,7 +53,10 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- Unbounded string functions are errors: C4995 for those strsafe.h marks (lstrcpy, wsprintf...),
+           C4996 for deprecated C runtime and Windows functions. -->
+      <TreatSpecificWarningsAsErrors>4995;4996;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <!-- Static CRT: a single self-contained .exe with no Visual C++ Redistributable dependency. -->
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>

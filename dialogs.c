@@ -164,7 +164,7 @@ BOOL CALLBACK GotoDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 		case WM_INITDIALOG:
 			CenterWindow(hwndDlg);
 			lCol = GetColNum(-1, -1, NULL, &lLine, NULL);
-			wsprintf(szLine, _T("%d"), lLine+1);
+			StringCchPrintf(szLine, ARRLEN(szLine), _T("%d"), lLine+1);
 			SetDlgItemText(hwndDlg, IDC_LINE, szLine);
 			if (options.bHideGotoOffset) {
 				HWND hwndItem = GetDlgItem(hwndDlg, IDC_OFFSET);
@@ -172,7 +172,7 @@ BOOL CALLBACK GotoDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 				hwndItem = GetDlgItem(hwndDlg, IDC_OFFSET_TEXT);
 				ShowWindow(hwndItem, SW_HIDE);
 			} else {
-				wsprintf(szLine, _T("%d"), lCol);
+				StringCchPrintf(szLine, ARRLEN(szLine), _T("%d"), lCol);
 				SetDlgItemText(hwndDlg, IDC_OFFSET, szLine);
 				SendDlgItemMessage(hwndDlg, IDC_LINE, EM_SETSEL, 0, (LPARAM)-1);
 			}
@@ -228,7 +228,7 @@ BOOL CALLBACK CPDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 		case WM_INITDIALOG:
 			CenterWindow(hwndDlg);
 			for (i=0, j=GetNumKnownCPs(); i < j; i++) {
-				PrintCPName(GetKnownCP(i), buf, _T("%d"));
+				PrintCPName(GetKnownCP(i), buf, ARRLEN(buf), _T("%d"));
 				SendDlgItemMessage(hwndDlg, IDC_DATA, CB_ADDSTRING, 0, (LPARAM)buf);
 			}
 			LocalizeDialog(IDD_CP, hwndDlg);
@@ -245,8 +245,8 @@ BOOL CALLBACK CPDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 					}
 					if (newFormat) {
 						newFormat = (1<<31) | (newFormat & 0xfff0000) | (WORD)i;
-						PrintCPName((WORD)i, buf, GetString(ID_ENC_CODEPAGE));
-						wsprintf(buf2, GetString(IDS_SETDEF_FORMAT_WARN), buf);
+						PrintCPName((WORD)i, buf, ARRLEN(buf), GetString(ID_ENC_CODEPAGE));
+						StringCchPrintf(buf2, ARRLEN(buf2), GetString(IDS_SETDEF_FORMAT_WARN), buf);
 						MSGOUT(buf2);
 					} else SetFileFormat((WORD)i | (1<<31), 1);
 				case IDCANCEL:

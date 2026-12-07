@@ -38,7 +38,8 @@
 BOOL ExecuteProgram(LPCTSTR lpExecutable, LPCTSTR lpCommandLine)
 {
 	LPTSTR lpFormat;
-	LPTSTR szCmdLine = (LPTSTR)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, (lstrlen(lpExecutable)+lstrlen(lpCommandLine)+5) * sizeof(TCHAR));
+	size_t cchCmdLine = lstrlen(lpExecutable)+lstrlen(lpCommandLine)+5;
+	LPTSTR szCmdLine = (LPTSTR)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, cchCmdLine * sizeof(TCHAR));
 
 	if (lpExecutable[0] == _T('"') && lpExecutable[lstrlen(lpExecutable) - 1] == _T('"')) {
 		// quotes already present
@@ -49,7 +50,7 @@ BOOL ExecuteProgram(LPCTSTR lpExecutable, LPCTSTR lpCommandLine)
 		lpFormat = _T("\"%s\" %s");
 	}
 
-	wsprintf(szCmdLine, lpFormat, lpExecutable, lpCommandLine);
+	StringCchPrintf(szCmdLine, cchCmdLine, lpFormat, lpExecutable, lpCommandLine);
 
 	if (lstrcmpi(lpExecutable + (lstrlen(lpExecutable) - 4), _T(".exe")) != 0) {
 		/// @todo Should this inform about which error happened?
@@ -85,10 +86,10 @@ void LaunchExternalViewer(int id)
 {
 	TCHAR szLaunch[MAXFN+MAXARGS+8] = {_T('\0')};
 	LPTSTR args = id ? options.szArgs2 : options.szArgs;
-	lstrcat(szLaunch, SCNUL(args));
-	lstrcat(szLaunch, _T(" \""));
-	lstrcat(szLaunch, SCNUL(szFile));
-	lstrcat(szLaunch, _T("\""));
+	StringCchCat(szLaunch, ARRLEN(szLaunch), SCNUL(args));
+	StringCchCat(szLaunch, ARRLEN(szLaunch), _T(" \""));
+	StringCchCat(szLaunch, ARRLEN(szLaunch), SCNUL(szFile));
+	StringCchCat(szLaunch, ARRLEN(szLaunch), _T("\""));
 	if (!ExecuteProgram(SCNUL(id ? options.szBrowser2 : options.szBrowser), szLaunch))
 	ERROROUT(GetString(IDS_VIEWER_ERROR));
 }
@@ -113,7 +114,7 @@ void LaunchInViewer(BOOL bCustom, BOOL bSecondary)
 		int res = IDYES;
 		if (options.nLaunchSave == 0) {
 			TCHAR szBuffer[MAXFN + MAXSTRING];
-			wsprintf(szBuffer, GetString(IDS_DIRTYFILE), SCNUL8(szCaptionFile)+8);
+			StringCchPrintf(szBuffer, ARRLEN(szBuffer), GetString(IDS_DIRTYFILE), SCNUL8(szCaptionFile)+8);
 			res = MessageBox(hwnd, szBuffer, GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_YESNOCANCEL);
 		}
 		if (res == IDCANCEL)

@@ -60,7 +60,7 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 		SendDlgItemMessage(hwndDlg, IDC_SUPPRESS_UNDO_PROMPT, BM_SETCHECK, (WPARAM) options.bSuppressUndoBufferPrompt, 0);
 		SendMessage(hwndDlg, WM_COMMAND, MAKEWPARAM(IDC_STICKY_WINDOW, 0), 0);
 
-		wsprintf(szInt, _T("%d"), options.nMaxMRU);
+		StringCchPrintf(szInt, ARRLEN(szInt), _T("%d"), options.nMaxMRU);
 		SetDlgItemText(hwndDlg, IDC_EDIT_MAX_MRU, szInt);
 
 		if (SetWindowTheme) SetWindowTheme(GetDlgItem(hwndDlg, IDC_BUTTON_FORMAT),_T(""),_T(""));
@@ -141,7 +141,7 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 					break;
 				}
 				for (v = 1; v <= options.nMaxMRU; ++v) {
-					wsprintf(szInt, GetString(IDSS_MRU), v);
+					StringCchPrintf(szInt, ARRLEN(szInt), GetString(IDSS_MRU), v);
 					SaveOption(key, szInt, REG_SZ, NULL, 1);
 				}
 				if (key != NULL)
@@ -167,11 +167,11 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				mio.cch = sizeof(szInt)/sizeof(TCHAR);
 				mio.dwTypeData = szInt;
 				GetMenuItemInfo(hsub, u, TRUE, &mio);
-				AlterMenuAccelText(szInt, NULL, szInt);
+				AlterMenuAccelText(szInt, NULL, szInt, ARRLEN(szInt));
 				SetMenuItemInfo(hsub, u, TRUE, &mio);
 			}
 			if (enc == FC_ENC_CODEPAGE){
-				PrintCPName(cp, szInt, GetString(ID_ENC_CODEPAGE));
+				PrintCPName(cp, szInt, ARRLEN(szInt), GetString(ID_ENC_CODEPAGE));
 				mio.fType = MFT_STRING;
 				mio.dwTypeData = szInt;
 				mio.wID = ID_ENC_CODEPAGE;
@@ -217,7 +217,7 @@ BOOL CALLBACK Advanced2PageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM l
 		for (i = 0; i < 10; i++) {
 			SendDlgItemMessage(hwndDlg, IDC_MACRO_1+i, EM_LIMITTEXT, (WPARAM)MAXMACRO-1, 0);
 			SetDlgItemText(hwndDlg, IDC_MACRO_1+i, SCNUL(options.MacroArray[i]));
-			wsprintf(buf, GetString(IDC_TEXT_MACRO), (i+1)%10);
+			StringCchPrintf(buf, GTMPBUF_LEN, GetString(IDC_TEXT_MACRO), (i+1)%10);
 			SetDlgItemText(hwndDlg, IDC_TEXT_MACRO+i, buf);
 		}
 		if (!SCNUL(options.szLangPlugin)[0]) {
@@ -328,15 +328,15 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				SendDlgItemMessage(hwndDlg, IDC_FONT_SECONDARY_2, BM_SETCHECK, (WPARAM)BST_CHECKED, 0);
 
 			/*
-			wsprintf(szInt, _T("%d"), options.nStatusFontWidth);
+			StringCchPrintf(szInt, ARRLEN(szInt), _T("%d"), options.nStatusFontWidth);
 			SetDlgItemText(hwndDlg, IDC_EDIT_SB_FONT_WIDTH, szInt);
 			*/
 
-			wsprintf(szInt, _T("%d"), options.nSelectionMarginWidth);
+			StringCchPrintf(szInt, ARRLEN(szInt), _T("%d"), options.nSelectionMarginWidth);
 			SetDlgItemText(hwndDlg, IDC_EDIT_SM_WIDTH, szInt);
 
 			if (SetLWA) {
-				wsprintf(szInt, _T("%d"), options.nTransparentPct);
+				StringCchPrintf(szInt, ARRLEN(szInt), _T("%d"), options.nTransparentPct);
 				SetDlgItemText(hwndDlg, IDC_EDIT_TRANSPARENT, szInt);
 			}
 			else {
@@ -654,7 +654,7 @@ BOOL CALLBACK GeneralPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 		SendDlgItemMessage(hwndDlg, IDC_INSERT_SPACES, BM_SETCHECK, (WPARAM)options.bInsertSpaces, 0);
 		SendDlgItemMessage(hwndDlg, IDC_NO_CAPTION_DIR, BM_SETCHECK, (WPARAM)options.bNoCaptionDir, 0);
 
-		wsprintf(szInt, _T("%d"), options.nTabStops);
+		StringCchPrintf(szInt, ARRLEN(szInt), _T("%d"), options.nTabStops);
 		SetDlgItemText(hwndDlg, IDC_TAB_STOP, szInt);
 
 		if (options.nLaunchSave == 0)

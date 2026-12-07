@@ -48,7 +48,7 @@ WNDPROC wpOrigEditProc;
 WNDPROC wpOrigFindProc;
 FINDREPLACE gfr;
 UINT_PTR tmrUpdate;
-extern TCHAR gTmpBuf[];	//scratch space shared by the UI code; defined (with its size) in metapad.c
+extern TCHAR gTmpBuf[];	//scratch space shared by the UI code, of GTMPBUF_LEN characters (see macros.h)
 LPTSTR szCaptionFile, szFile, szDir;
 LPTSTR szFav, szMetapadIni;
 LPTSTR szFindText, szReplaceText, szInsert;

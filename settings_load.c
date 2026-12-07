@@ -181,7 +181,7 @@ void LoadOptions(void) {
 	LoadOptionString(key, GetString(IDSS_CUSTOMDATE2), &options.szCustomDate2, MAXDATEFORMAT);
 
 	for (i = 0; i < 10; ++i) {
-		wsprintf(keyname, GetString(IDSS_MACROARRAY), i);
+		StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_MACROARRAY), i);
 		LoadOptionString(key, keyname, &options.MacroArray[i], MAXMACRO);
 	}
 
@@ -323,16 +323,16 @@ void LoadMenusAndData(void) {
 
 	if (!options.bNoSaveHistory) {
 		for (i = 0; i < NUMFINDS; ++i) {
-			wsprintf(keyname, GetString(IDSS_FINDARRAY), i);
+			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_FINDARRAY), i);
 			LoadOptionString(key, keyname, &FindArray[i], MAXFIND);
 		}
 		for (i = 0; i < NUMFINDS; ++i) {
-			wsprintf(keyname, GetString(IDSS_REPLACEARRAY), i);
+			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_REPLACEARRAY), i);
 			LoadOptionString(key, keyname, &ReplaceArray[i], MAXFIND);
 			if (i == 0) LoadOptionString(key, keyname, &szReplaceText, MAXFIND);
 		}
 		for (i = 0; i < NUMINSERTS; ++i) {
-			wsprintf(keyname, GetString(IDSS_INSERTARRAY), i);
+			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_INSERTARRAY), i);
 			LoadOptionString(key, keyname, &InsertArray[i], MAXINSERT);
 		}
 	}

@@ -99,24 +99,24 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 #endif
 			}
 			switch (TrackPopupMenuEx(hsub, TPM_RETURNCMD | TPM_TOPALIGN | TPM_LEFTALIGN | TPM_RIGHTBUTTON, rc.left, rc.bottom, hwnd, NULL)) {
-				case ID_ESCAPE_NEWLINE:		lstrcat(szTmp, _T("\\n")); break;
-				case ID_ESCAPE_TAB:			lstrcat(szTmp, _T("\\t")); break;
-				case ID_ESCAPE_BACKSLASH:	lstrcat(szTmp, _T("\\\\")); break;
-				case ID_ESCAPE_ANY:			lstrcat(szTmp, _T("\\_")); break;
-				case ID_ESCAPE_WILD0:		lstrcat(szTmp, _T("\\?")); break;
-				case ID_ESCAPE_WILD1:		lstrcat(szTmp, _T("\\*")); break;
-				case ID_ESCAPE_REP0:		lstrcat(szTmp, _T("\\-")); break;
-				case ID_ESCAPE_REP1:		lstrcat(szTmp, _T("\\+")); break;
-				case ID_ESCAPE_RAND:		lstrcat(szTmp, _T("\\$")); break;
-				case ID_ESCAPE_HEX: 		lstrcat(szTmp, _T("\\x")); break;
-				case ID_ESCAPE_DEC: 		lstrcat(szTmp, _T("\\d")); break;
-				case ID_ESCAPE_OCT: 		lstrcat(szTmp, _T("\\")); break;
-				case ID_ESCAPE_BIN: 		lstrcat(szTmp, _T("\\b")); break;
-				case ID_ESCAPE_HEXU: 		lstrcat(szTmp, _T("\\u")); break;
-				case ID_ESCAPE_HEXS: 		lstrcat(szTmp, _T("\\X\\")); j = 1; break;
-				case ID_ESCAPE_HEXSU: 		lstrcat(szTmp, _T("\\U\\")); j = 1; break;
-				case ID_ESCAPE_B64S: 		lstrcat(szTmp, _T("\\S\\")); j = 1; break;
-				case ID_ESCAPE_B64SU: 		lstrcat(szTmp, _T("\\W\\")); j = 1; break;
+				case ID_ESCAPE_NEWLINE:		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\n")); break;
+				case ID_ESCAPE_TAB:			StringCchCat(szTmp, GTMPBUF_LEN, _T("\\t")); break;
+				case ID_ESCAPE_BACKSLASH:	StringCchCat(szTmp, GTMPBUF_LEN, _T("\\\\")); break;
+				case ID_ESCAPE_ANY:			StringCchCat(szTmp, GTMPBUF_LEN, _T("\\_")); break;
+				case ID_ESCAPE_WILD0:		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\?")); break;
+				case ID_ESCAPE_WILD1:		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\*")); break;
+				case ID_ESCAPE_REP0:		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\-")); break;
+				case ID_ESCAPE_REP1:		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\+")); break;
+				case ID_ESCAPE_RAND:		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\$")); break;
+				case ID_ESCAPE_HEX: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\x")); break;
+				case ID_ESCAPE_DEC: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\d")); break;
+				case ID_ESCAPE_OCT: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\")); break;
+				case ID_ESCAPE_BIN: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\b")); break;
+				case ID_ESCAPE_HEXU: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\u")); break;
+				case ID_ESCAPE_HEXS: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\X\\")); j = 1; break;
+				case ID_ESCAPE_HEXSU: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\U\\")); j = 1; break;
+				case ID_ESCAPE_B64S: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\S\\")); j = 1; break;
+				case ID_ESCAPE_B64SU: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\W\\")); j = 1; break;
 				case ID_ESCAPE_DISABLE:
 					bNoFindHidden = !GetCheckedState(hsub, ID_ESCAPE_DISABLE, TRUE);
 					break;
@@ -221,7 +221,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 						return FALSE;
 					SSTRCPY(szInsert, szTmp);
 					if (!options.bNoWarningPrompt && (LONGLONG)i * j > LARGEPASTEWARN) {
-						wsprintf(szTmp, GetString(IDS_LARGE_PASTE_WARNING), FormatNumber((LONGLONG)i * j, options.bDigitGrp, 0, 0));
+						StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDS_LARGE_PASTE_WARNING), FormatNumber((LONGLONG)i * j, options.bDigitGrp, 0, 0));
 						nPos = MessageBox(hdlgFind, szTmp, GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL);
 						if (nPos == IDCANCEL)
 							return FALSE;
@@ -235,7 +235,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 						return FALSE;
 					}
 					for (sz = szNew, i = lstrlen(szInsert); j; j--, sz += i)
-						lstrcpy(sz, szInsert);
+						StringCchCopy(sz, (size_t)j * i + 1, szInsert);	//j copies left, in i * j + 1
 					*sz = _T('\0');
 					SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)szNew);
 					bCloseAfterInsert = (BST_CHECKED == SendDlgItemMessage(hdlgFind, IDC_CLOSE_AFTER_INSERT, BM_GETCHECK, 0, 0));

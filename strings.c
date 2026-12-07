@@ -564,7 +564,7 @@ BOOL EncodeWithEscapeSeqs(TCHAR* szText) {
 		}
 	}
 	szStore[j] = _T('\0');
-	lstrcpy(szText, szStore);
+	StringCchCopy(szText, MAXMACRO, szStore);
 	return TRUE;
 }
 
@@ -683,7 +683,7 @@ BOOL ParseForEscapeSeqs(LPTSTR buf, LPBYTE* specials, LPCTSTR errContext) {
 				if (!errContext) return FALSE;
 				szErr2 = (LPTSTR)HeapAlloc(globalHeap, 0, (MAXSTRING * 2 + 32) * sizeof(TCHAR));
 				szErr3 = szErr2 + MAXSTRING * 2;
-				lstrcpy(szErr3, errContext);
+				StringCchCopy(szErr3, 32, errContext);
 				switch(l) {
 					case 0: szErr = (LPTSTR)GetString(IDS_ESCAPE_EXPECTED); break;
 					case -1: szErr = (LPTSTR)GetString(IDS_ESCAPE_BADCHARS); break;
@@ -691,16 +691,16 @@ BOOL ParseForEscapeSeqs(LPTSTR buf, LPBYTE* specials, LPCTSTR errContext) {
 					case -3: szErr = (LPTSTR)GetString(IDS_UNICODE_CONV_ERROR); break;
 					default: szErr = (LPTSTR)GetString(IDS_ERROR); break;
 				}
-				wsprintf(szErr2, szErr, base, mul);
+				StringCchPrintf(szErr2, MAXSTRING, szErr, base, mul);
 				szErr = szErr2 + MAXSTRING;
-				wsprintf(szErr, GetString(IDS_ESCAPE_ERROR), szErr2, szErr3);
-				lstrcat(szErr, _T("\n'"));
-				lstrcpyn(szErr3, &op[MAX(0, end-op-15)], MIN(end-op, 15)+1);
-				lstrcat(szErr, szErr3);
-				lstrcat(szErr, _T(" *** "));
-				lstrcpyn(szErr3, end, 16);
-				lstrcat(szErr, szErr3);
-				lstrcat(szErr, _T("'"));
+				StringCchPrintf(szErr, MAXSTRING, GetString(IDS_ESCAPE_ERROR), szErr2, szErr3);
+				StringCchCat(szErr, MAXSTRING, _T("\n'"));
+				StringCchCopyN(szErr3, 32, &op[MAX(0, end-op-15)], MIN(end-op, 15));
+				StringCchCat(szErr, MAXSTRING, szErr3);
+				StringCchCat(szErr, MAXSTRING, _T(" *** "));
+				StringCchCopyN(szErr3, 32, end, 15);
+				StringCchCat(szErr, MAXSTRING, szErr3);
+				StringCchCat(szErr, MAXSTRING, _T("'"));
 				ERROROUT(szErr);
 				FREE(szErr2);
 				if (dbufalloc) FREE(dbuf);
@@ -734,7 +734,7 @@ BOOL LoadLng(LPTSTR filename, LPTSTR* str, WORD** stridx, WORD** strofs){
 	*strofs = (WORD*)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, smax * sizeof(WORD));
 	for (st=0, os=ds=*str; *os && ct < smax; os++, pc=c) {
 		if (st == 9) {
-			wsprintf(err, GetString(IDS_LOADLNG_ERROR), FormatNumber(lin, options.bDigitGrp, 0, 0));
+			StringCchPrintf(err, ARRLEN(err), GetString(IDS_LOADLNG_ERROR), FormatNumber(lin, options.bDigitGrp, 0, 0));
 			ERROROUT(err);
 			return FALSE;
 		}
@@ -827,7 +827,7 @@ BOOL LoadAndVerifyLanguagePlugin(LPCTSTR szPlugin, BOOL checkver, HINSTANCE* hin
 		return FALSE;
 	}
 	if (checkver && !g_bDisablePluginVersionChecking && lstrcmpi((thisVer = GetString(IDS_VERSION_SYNCH)), pplugVer) != 0) {
-		wsprintf(szErr, GetString(IDS_PLUGIN_MISMATCH_ERROR), plugVer, thisVer);
+		StringCchPrintf(szErr, ARRLEN(szErr), GetString(IDS_PLUGIN_MISMATCH_ERROR), plugVer, thisVer);
 		ERROROUT(szErr);
 	}
 	if (!dll) {
@@ -878,22 +878,22 @@ badplugin:
 	LONG i, l;
 	SSTRCPYA(buf, _T(" "), 1024*1024);
 	for (i=l=0; i <   ; i++){
-		wsprintf(s, _T("\n%d"),  );
-		lstrcpy(buf+l, s);
+		StringCchPrintf(s, ARRLEN(s), _T("\n%d"),  );
+		StringCchCopy(buf+l, 1024*1024+1-l, s);
 		l += lstrlen(s);
 	}
 	DUMP(buf, 1024*1024, NULL);
 }*/
 #endif
 
-LPTSTR AlterMenuAccelText(LPCTSTR src, LPCTSTR tgt, LPTSTR buf){
+LPTSTR AlterMenuAccelText(LPCTSTR src, LPCTSTR tgt, LPTSTR buf, DWORD cch){
 	BOOL dif=FALSE;
 	LPTSTR pch;
-	if (src != buf) lstrcpy(buf, src);
+	if (src != buf) StringCchCopy(buf, cch, src);
 	pch = lstrchr(buf, _T('\t'));
 	if (pch) { *pch = '\0'; dif = TRUE; }
 	if (tgt && *tgt) pch = lstrchr(tgt, _T('\t'));
-	if (pch) { lstrcat(buf, pch); dif = TRUE; }
+	if (pch) { StringCchCat(buf, cch, pch); dif = TRUE; }
 	if (dif) return buf;
 	return (LPTSTR)src;
 }
@@ -942,7 +942,7 @@ LPCTSTR GetString(WORD uID) {
 	if (pstringsidx && uID > IDS_VERSION_SYNCH && (uID < NONLOCALIZED_BASE || uID > NONLOCALIZED_END) && (sz = (LPTSTR)GetStringEx(uID, l, NULL, pstringsidx, pstringsofs, pstrings, &l, NULL)) && *sz) {
 		if (uID < IDC_BASE) return sz;
 		if (!szRsrc) szRsrc = (LPTSTR)HeapAlloc(globalHeap, 0, MAXSTRING * sizeof(TCHAR));
-		return AlterMenuAccelText(sz, GetStringEx(uID, l, (LPSTR)strings, stringsidx, ofs, strcache, &ofspop, _T("")), szRsrc);
+		return AlterMenuAccelText(sz, GetStringEx(uID, l, (LPSTR)strings, stringsidx, ofs, strcache, &ofspop, _T("")), szRsrc, MAXSTRING);
 	}
 	return GetStringEx(uID, l, (LPSTR)strings, stringsidx, ofs, strcache, &ofspop, _T(""));
 }
@@ -1010,7 +1010,7 @@ void LocalizeMenuItems(HMENU m, HMENU pm, WORD pos, WORD depth, LPTSTR tpbuf){
 			}
 			if (ts && *ts) {
 				if (pts) {
-					AlterMenuAccelText(pts, ts, tpbuf);
+					AlterMenuAccelText(pts, ts, tpbuf, MAXSTRING);
 					ts = pts;
 				}
 				mio.fMask = MIIM_TYPE | MIIM_STATE;

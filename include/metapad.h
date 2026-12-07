@@ -285,7 +285,7 @@ void FindAndLoadLanguagePlugin(void);
 
 LPCTSTR GetString(WORD uID);
 LPCTSTR GetStringEx(WORD uID, WORD total, const LPSTR dict, WORD* dictidx, WORD* dictofs, LPTSTR dictcache, WORD* ofspop, LPCTSTR def);
-LPTSTR AlterMenuAccelText(LPCTSTR src, LPCTSTR tgt, LPTSTR buf);
+LPTSTR AlterMenuAccelText(LPCTSTR src, LPCTSTR tgt, LPTSTR buf, DWORD cch);
 HMENU LocalizeMenu(WORD mID);
 void LocalizeDialog(WORD dID, HWND dlg);
 

@@ -307,22 +307,26 @@ void UpdateWindowText(void) {
 void UpdateCaption(void) {
 	USHORT u;
 	LPTSTR sz = NULL;
+	size_t cch;	//the room for the caption after szCaptionFile's first 8 characters
 	if (!szCaptionFile) {
 		if (szFile && *szFile){
 			GetReadableFilename(szFile, &sz);
 			SSTRCPYAO(szCaptionFile, sz, 32, 8);
 			FREE(sz);
+			cch = lstrlen(szCaptionFile+8) + 32;
 			if (options.bNoCaptionDir && (sz = lstrrchr(szCaptionFile+8, _T('\\'))))
-				lstrcpy(szCaptionFile+8, sz+1);
-		} else
+				StringCchCopy(szCaptionFile+8, cch, sz+1);
+		} else {
 			SSTRCPYAO(szCaptionFile, GetString(IDS_NEW_FILE), 32, 8);
+			cch = lstrlen(szCaptionFile+8) + 32;
+		}
 		szCaptionFile[5] = szCaptionFile[7] = _T(' ');
 		szCaptionFile[6] = _T('*');
 		u = (USHORT)lstrlen(szCaptionFile+8);
 		*((LPWORD)szCaptionFile+1) = u;
-		lstrcat(szCaptionFile+8, GetString(STR_CAPTION_FILE));
+		StringCchCat(szCaptionFile+8, cch, GetString(STR_CAPTION_FILE));
 		*((LPWORD)szCaptionFile) = (USHORT)lstrlen(szCaptionFile+8) - u - 1;
-		lstrcat(szCaptionFile+8, GetString(IDS_READONLY_INDICATOR));
+		StringCchCat(szCaptionFile+8, cch, GetString(IDS_READONLY_INDICATOR));
 		szCaptionFile[u + 8 + *((LPWORD)szCaptionFile)] = _T('\0');
 	}
 	u = *((LPWORD)szCaptionFile+1) + 8;
@@ -374,13 +378,13 @@ void UpdateStatus(BOOL refresh) {
 			if (status && bShowStatus){
 				//printf("F");
 				if (!((nFormat >> 30) & 1)) {
-					lstrcpy(szPane, _T("  "));
+					StringCchCopy(szPane, ARRLEN(szPane), _T("  "));
 					if (nFormat >> 31)
-						wsprintf(szPane+2, GetString(FC_ENC_CODEPAGE), (WORD)nFormat);
+						StringCchPrintf(szPane+2, ARRLEN(szPane)-2, GetString(FC_ENC_CODEPAGE), (WORD)nFormat);
 					else
-						lstrcpy(szPane+2, GetString((WORD)nFormat));
-					lstrcat(szPane+3, _T(" "));
-					lstrcat(szPane+4, GetString((nFormat >> 16) & 0xfff));
+						StringCchCopy(szPane+2, ARRLEN(szPane)-2, GetString((WORD)nFormat));
+					StringCchCat(szPane+3, ARRLEN(szPane)-3, _T(" "));
+					StringCchCat(szPane+4, ARRLEN(szPane)-4, GetString((nFormat >> 16) & 0xfff));
 					dc = GetDC(status);
 					hfontOld = (HFONT)SelectObject(dc, hfontStatus);
 					GetTextExtentPoint32(dc, szPane, lstrlen(szPane), &sz);
@@ -391,7 +395,7 @@ void UpdateStatus(BOOL refresh) {
 					nFormat |= (1<<30);
 				}
 				if (!bLoading) {
-					wsprintf(szPane, GetString(IDS_STATFMT_BYTES), FormatNumber(bytes = CalcTextSize(NULL, NULL, 0, nFormat, TRUE, &chars), options.bDigitGrp, 0, 0));
+					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(bytes = CalcTextSize(NULL, NULL, 0, nFormat, TRUE, &chars), options.bDigitGrp, 0, 0));
 					nPaneSizes[SBPANE_SIZE] = txtScale * (lstrlen(szPane) - 1);
 					SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_SIZE, (LPARAM)(LPTSTR)szPane);
 				}
@@ -437,8 +441,8 @@ void UpdateStatus(BOOL refresh) {
 	}
 	if (bDirtyStatus) {
 		//printf("D");
-		if (bInsertMode) 	lstrcpy(szPane, GetString(IDS_STATFMT_INS));
-		else 				lstrcpy(szPane, GetString(IDS_STATFMT_OVR));
+		if (bInsertMode) 	StringCchCopy(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_INS));
+		else 				StringCchCopy(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_OVR));
 		nPaneSizes[SBPANE_INS] = 4 * txtScale + ScaleForDpi(7, DpiForWindow(hwnd));
 		SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_INS, (LPARAM)(LPTSTR)szPane);
 		statup = TRUE;
@@ -457,21 +461,21 @@ void UpdateStatus(BOOL refresh) {
 			//printf("s");
 			oldcr = full ? cr : ecr;
 			lLines = SendMessage(client, EM_GETLINECOUNT, 0, 0);
-			wsprintf(szPane, GetString(IDS_STATFMT_LINE), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), FormatNumber(lLines, options.bDigitGrp, 0, 1));
+			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_LINE), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), FormatNumber(lLines, options.bDigitGrp, 0, 1));
 			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_LINE, (LPARAM)(LPTSTR)szPane);
 			nPaneSizes[SBPANE_LINE] = txtScale * lstrlen(szPane);
-			wsprintf(szPane, GetString(IDS_STATFMT_COL), lCol);
+			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_COL), lCol);
 			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_COL, (LPARAM)(LPTSTR)szPane);
 			nPaneSizes[SBPANE_COL] = txtScale * lstrlen(szPane) + ScaleForDpi(2, DpiForWindow(hwnd));
 
 			if (cr.cpMax > cr.cpMin) {
 				*szPane = 0;
 				if (full)
-					wsprintf(szPane, GetString(IDS_STATFMT_BYTES), FormatNumber(CalcTextSize(NULL, &cr, 0, nFormat, FALSE, NULL), options.bDigitGrp, 0, 0));
+					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(CalcTextSize(NULL, &cr, 0, nFormat, FALSE, NULL), options.bDigitGrp, 0, 0));
 				i = GetColNum(cr.cpMin, -1, NULL, &lLine, NULL);
 				j = GetColNum(cr.cpMax, -1, NULL, &lLines, NULL);
-				wsprintf(szPane+24, GetString(IDS_STATFMT_LINES), FormatNumber(lLines-lLine+1, options.bDigitGrp, 0, 0));
-				wsprintf(szStatusMessage, GetString(IDS_STATFMT_SEL), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), i, FormatNumber(lLines+1, options.bDigitGrp, 0, 1), j, szPane+24, szPane);
+				StringCchPrintf(szPane+24, ARRLEN(szPane)-24, GetString(IDS_STATFMT_LINES), FormatNumber(lLines-lLine+1, options.bDigitGrp, 0, 0));
+				StringCchPrintf(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_STATFMT_SEL), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), i, FormatNumber(lLines+1, options.bDigitGrp, 0, 1), j, szPane+24, szPane);
 			} else
 				*szStatusMessage = 0;
 		}

@@ -50,7 +50,7 @@ BOOL SaveFile(LPCTSTR szFilename, BOOL bMRU) {
 	szBuffer = (LPTSTR)GetShadowBuffer(&nChars);
 	nBytes = nChars;
 	bLoading = TRUE;
-	lstrcpy(szStatusMessage, GetString(IDS_FILE_SAVING));
+	StringCchCopy(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_FILE_SAVING));
 	UpdateStatus(TRUE);
 	if (nChars) {
 		ExportLineFmt(&szBuffer, &nChars, lfmt, lines, &bufDirty);
@@ -149,8 +149,8 @@ BOOL SaveCurrentFileAs(void) {
 	ofn.nFilterIndex = 1L;
 	if (szFile){
 		pch = lstrrchr(szFile, _T('\\'));
-		if (pch == NULL) 	lstrcpy(fn, szFile);
-		else 				lstrcpy(fn, pch+1);
+		if (pch == NULL) 	StringCchCopy(fn, ARRLEN(fn), szFile);
+		else 				StringCchCopy(fn, ARRLEN(fn), pch+1);
 	}
 	ofn.lpstrFile = fn;
 	ofn.nMaxFile = MAXFN;
@@ -205,7 +205,7 @@ BOOL SaveIfDirty(void) {
 			if (!GetWindowTextLength(client))
 				return TRUE;
 		}
-		wsprintf(szBuffer, GetString(IDS_DIRTYFILE), SCNUL8(szCaptionFile)+8);
+		StringCchPrintf(szBuffer, ARRLEN(szBuffer), GetString(IDS_DIRTYFILE), SCNUL8(szCaptionFile)+8);
 		switch (MessageBox(hwnd, szBuffer, GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_YESNOCANCEL)) {
 			case IDYES:
 				if (!SaveCurrentFile())

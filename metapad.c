@@ -45,7 +45,7 @@ HINSTANCE hinstThis = NULL;
 UINT_PTR tmrUpdate = 0;
 WNDPROC wpOrigFindProc = NULL;
 int _fltused = 0x9875; // see CMISCDAT.C for more info on this
-TCHAR gTmpBuf[MAX(MAX(MAXFN*2+MAXSTRING*2,MAXMACRO),MAX(MAXFIND,MAXINSERT))];
+TCHAR gTmpBuf[GTMPBUF_LEN];
 
 
 
@@ -54,7 +54,7 @@ TCHAR gTmpBuf[MAX(MAX(MAXFN*2+MAXSTRING*2,MAXMACRO),MAX(MAXFIND,MAXINSERT))];
 	void __stkchk(){
 		int x = 0;
 		TCHAR m[32];
-		wsprintf(m, _T("Stack: %d"), __stktop - (size_t)&x);
+		StringCchPrintf(m, ARRLEN(m), _T("Stack: %d"), __stktop - (size_t)&x);
 		MSGOUT(m);
 	}
 #endif
@@ -94,7 +94,7 @@ void ReportError(UINT err) {
 	TCHAR msgBuf[MAXSTRING];
 
 	i = FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), msgBuf, MAXSTRING-lstrlen(errMsg)-12, NULL);
-	wsprintf(&msgBuf[i], errMsg, err);
+	StringCchPrintf(&msgBuf[i], ARRLEN(msgBuf) - i, errMsg, err);
 	MessageBox(NULL, msgBuf, GetString(STR_METAPAD), MB_OK | MB_ICONSTOP);
 /*
 #ifndef	_DEBUG
@@ -328,7 +328,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						break;
 					case EN_ERRSPACE:
 					case EN_MAXTEXT:
-						wsprintf(szTmp, GetString(IDS_MEMORY_LIMIT), FormatNumber(GetTextChars(NULL), options.bDigitGrp, 0, 0));
+						StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDS_MEMORY_LIMIT), FormatNumber(GetTextChars(NULL), options.bDigitGrp, 0, 0));
 						ERROROUT(szTmp);
 				}
 				break;
@@ -595,7 +595,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						else {
 							if (base) EncodeBase(base, (LPBYTE)sz, szNew, sl, NULL);
 							else {
-								lstrcpy(szNew, sz);
+								StringCchCopy(szNew, l + 1, sz);
 								if (enc == FC_ENC_BIN) ExportBinary(szNew, sl);
 							}
 #ifdef UNICODE
@@ -610,7 +610,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 								ReportLastError();
 #ifdef UNICODE
 							if ((hMem2 = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, sl+1)) && (szNew = (LPTSTR)GlobalLock(hMem2))) {
-								memcpy(szNew, sz, sl+1);
+								memcpy_s(szNew, sl+1, sz, sl+1);
 								SetLastError(NO_ERROR);
 								if ((!GlobalUnlock(hMem2) && (l = GetLastError()))) {
 									ERROROUT(GetString(IDS_CLIPBOARD_UNLOCK_ERROR));
@@ -646,8 +646,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 							case ID_PASTE_B64: if (!base) { base = 64; szNew = uni ? _T("\\W") : _T("\\S"); }
 							case ID_PASTE_HEX: if (!base) { base = 16; szNew = uni ? _T("\\U") : _T("\\X"); }
 								sz = (LPTSTR)HeapAlloc(globalHeap, 0, (l+3) * sizeof(TCHAR));
-								lstrcpy(sz, szNew);
-								lstrcat(sz, szOld);
+								StringCchCopy(sz, l + 3, szNew);
+								StringCchCat(sz, l + 3, szOld);
 								if (!ParseForEscapeSeqs(sz, NULL, GetString(IDS_ESCAPE_CTX_CLIPBRD))) { FREE(sz); }
 								else {
 									b = TRUE;
@@ -662,7 +662,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 							if (uni) ImportBinary(sz, l);
 							ImportLineFmt(&sz, &l, (nFormat >> 16) & 0xfff, i, j, k, nPos, &b);
 							if (LOWORD(wParam) == ID_INT_GETCLIPBOARD)
-								lstrcpyn(szTmp, sz, MAXINSERT);
+								StringCchCopy(szTmp, MAXINSERT, sz);
 							else
 								SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)sz);
 						}
@@ -840,7 +840,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				psh.pszCaption = GetString(IDS_SETTINGS_TITLE);
 				psh.ppsp = (LPCPROPSHEETPAGE) pages;
 				psh.pfnCallback = SheetInitProc;
-				memcpy(&tmpOptions, &options, sizeof(option_struct));
+				tmpOptions = options;
 				LoadOptions();
 				i = PropertySheet(&psh);
 #ifdef UNICODE
@@ -878,10 +878,10 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 							options.nTabStops = tmpOptions.nTabStops;
 							if (bPrimaryFont) {
 								options.nPrimaryFont = tmpOptions.nPrimaryFont;
-								memcpy((LPVOID)&options.PrimaryFont, (LPVOID)&tmpOptions.PrimaryFont, sizeof(LOGFONT));
+								options.PrimaryFont = tmpOptions.PrimaryFont;
 							} else {
 								options.nSecondaryFont = tmpOptions.nSecondaryFont;
-								memcpy((LPVOID)&options.SecondaryFont, (LPVOID)&tmpOptions.SecondaryFont, sizeof(LOGFONT));
+								options.SecondaryFont = tmpOptions.SecondaryFont;
 							}
 						}
 
@@ -977,7 +977,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					++pch;
 					*pch = _T('\0');
 
-					lstrcat(buf, _T("metapad.chm"));
+					StringCchCat(buf, ARRLEN(buf), _T("metapad.chm"));
 
 					ShellExecute(NULL, NULL, buf, NULL, SCNUL(szDir), SW_SHOWNORMAL);
 				}
@@ -1013,7 +1013,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_INDENT:
 					case ID_UNTABIFY:
 					case ID_TABIFY:
-						lstrcpy(szTmp, _T("\t \r\n"));
+						StringCchCopy(szTmp, GTMPBUF_LEN, _T("\t \r\n"));
 						szTmp[1] = _T('\0');
 						if (options.bInsertSpaces || LOWORD(wParam) == ID_UNTABIFY || LOWORD(wParam) == ID_TABIFY) {
 #if UNICODE
@@ -1027,7 +1027,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 								szTmp[4 + options.nTabStops] = _T('\0');
 						}
 						else
-							lstrcpy(szTmp+4, _T("\t"));
+							StringCchCopy(szTmp+4, GTMPBUF_LEN-4, _T("\t"));
 						break;
 				}
 				switch (LOWORD(wParam)){
@@ -1038,7 +1038,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						}
 						break;
 					case ID_QUOTE:
-						lstrcpy(szTmp+4, SCNUL(options.szQuote));
+						StringCchCopy(szTmp+4, GTMPBUF_LEN-4, SCNUL(options.szQuote));
 						break;
 				}
 				switch (LOWORD(wParam)){
@@ -1122,13 +1122,13 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				} else {
 					if (!options.bDontInsertTime) {
 						GetTimeFormat(LOCALE_USER_DEFAULT, TIME_NOSECONDS, NULL, NULL, (bLoading ? szTmp + 2 : szTmp), 100);
-						lstrcat(szTmp, _T(" "));
+						StringCchCat(szTmp, 0x100, _T(" "));	//the time, then the date, before szTmp+0x100
 					}
 					GetDateFormat(LOCALE_USER_DEFAULT, (LOWORD(wParam) == ID_DATE_TIME_LONG ? DATE_LONGDATE : 0), NULL, NULL, szTmp+0x100, 100);
-					lstrcat(szTmp, szTmp+0x100);
+					StringCchCat(szTmp, 0x100, szTmp+0x100);
 				}
 				if (bLoading)
-					lstrcat(szTmp, _T("\r\n"));
+					StringCchCat(szTmp, 0x100, _T("\r\n"));
 				SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)szTmp);
 				InvalidateRect(client, NULL, TRUE);
 
@@ -1214,7 +1214,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					cr.cpMax -= i - j;
 					break;
 				case ID_HACKER:
-					lstrcpy(szNew, szOld);
+					StringCchCopy(szNew, k, szOld);
 					for (i = 0; i < k; i++) {
 						if (_istascii(szNew[i])) {
 							switch (szNew[i]) {
@@ -1251,15 +1251,15 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					}
 					break;
 				case ID_MAKE_LOWER:
-					lstrcpy(szNew, szOld);
+					StringCchCopy(szNew, k, szOld);
 					CharLowerBuff(szNew, k);
 					break;
 				case ID_MAKE_UPPER:
-					lstrcpy(szNew, szOld);
+					StringCchCopy(szNew, k, szOld);
 					CharUpperBuff(szNew, k);
 					break;
 				case ID_MAKE_INVERSE:
-					lstrcpy(szNew, szOld);
+					StringCchCopy(szNew, k, szOld);
 					for (i = 0; i < k; i++) {
 						if (IsCharAlpha(szNew[i])) {
 							if (IsCharUpper(szNew[i])) {
@@ -1276,7 +1276,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				case ID_MAKE_TITLE:
 				case ID_MAKE_SENTENCE:
 					b = TRUE;
-					lstrcpy(szNew, szOld);
+					StringCchCopy(szNew, k, szOld);
 					for (i = 0; i < k; i++) {
 						if (IsCharAlpha(szNew[i])) {
 							if (b) {
@@ -1309,19 +1309,19 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				case ID_MAKE_OEM:
 					CharToOemBuff(szOld, (LPSTR)szNew, k);
 #ifdef UNICODE
-					lstrcpy((LPTSTR)szOld, szNew);
+					StringCchCopy((LPTSTR)szOld, k, szNew);
 					MultiByteToWideChar(CP_ACP, 0, (LPSTR)szOld, k, szNew, k);
 #endif
 					break;
 				case ID_MAKE_ANSI:
 #ifdef UNICODE
-					lstrcpy(szNew, szOld);
+					StringCchCopy(szNew, k, szOld);
 					WideCharToMultiByte(CP_ACP, 0, szNew, k, (LPSTR)szOld, k, NULL, NULL);
 #endif
 					OemToCharBuffA((LPSTR)szOld, (LPSTR)szNew, k);
 #ifdef UNICODE
 					//OemToCharBuffW corrupts newlines, use original ANSI function instead and re-convert to unicode here
-					lstrcpy((LPTSTR)szOld, szNew);
+					StringCchCopy((LPTSTR)szOld, k, szNew);
 					MultiByteToWideChar(CP_ACP, 0, (LPSTR)szOld, k, szNew, k);
 #endif
 					break;
@@ -1366,7 +1366,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_SHOWFILESIZE:
 				hCur = SetCursor(LoadCursor(NULL, IDC_WAIT));
 
-				wsprintf(szStatusMessage, GetString(IDS_BYTE_LENGTH), CalculateFileSize());
+				StringCchPrintf(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_BYTE_LENGTH), CalculateFileSize());
 				UpdateStatus(TRUE);
 				if (!bShowStatus)
 					SendMessage(hwnd, WM_COMMAND, MAKEWPARAM(ID_SHOWSTATUS, 0), 0);
@@ -1404,7 +1404,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				i = LOWORD(wParam) - ID_SET_MACRO_1;
 				key = NULL;
 				sz = (LPTSTR)GetShadowSelection(&l, NULL);
-				lstrcpyn(szTmp, sz, MAXMACRO);
+				StringCchCopy(szTmp, MAXMACRO, sz);
 				if (l > MAXMACRO - 1) {
 					ERROROUT(GetString(IDS_MACRO_LENGTH_ERROR));
 					break;
@@ -1414,7 +1414,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					break;
 				}
 				SSTRCPY(options.MacroArray[i], szTmp);
-				wsprintf(szTmp, GetString(IDSS_MACROARRAY), i);
+				StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDSS_MACROARRAY), i);
 				if (!g_bIniMode)
 					RegCreateKeyEx(HKEY_CURRENT_USER, GetString(STR_REGKEY), 0, NULL, 0, KEY_ALL_ACCESS, NULL, &key, NULL);
 				if (!SaveOption(key, szTmp, REG_SZ, (LPBYTE)options.MacroArray[i], MAXMACRO))
@@ -1434,7 +1434,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_MACRO_10:
 				sz = options.MacroArray[LOWORD(wParam) - ID_MACRO_1];
 				if (!*SCNUL(sz)) break;
-				lstrcpy(szTmp, sz);
+				StringCchCopy(szTmp, GTMPBUF_LEN, sz);
 				if (!ParseForEscapeSeqs(szTmp, NULL, GetString(IDS_ESCAPE_CTX_MACRO))) break;
 				SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)szTmp);
 				InvalidateRect(client, NULL, TRUE);
@@ -1447,7 +1447,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					sz = szNew = (LPTSTR) HeapAlloc(globalHeap, 0, (l + nPos + 1) * sizeof(TCHAR));
 					for (i = 0; i < nPos; i++) {
 						szOld = GetShadowLine(i, -1, &sl, NULL, NULL);
-						lstrcpyn(sz, szOld, sl+1);
+						StringCchCopyN(sz, szNew + l + nPos + 1 - sz, szOld, sl);
 						sz += sl;
 						if (i < nPos - 1) {
 							*sz++ = _T('\r');
@@ -1607,6 +1607,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	HACCEL accel = NULL;
 	int left, top, width, height;
 	int nCmdLen;
+	size_t cchFile;	//szFile's room when it holds the command line's file name
 	HMODULE hmod;
 	CHARRANGE crLineCol = {-1, -1};
 	BOOL bSkipLanguagePlugin = FALSE;
@@ -1656,7 +1657,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_WIN95_CLASSES | ICC_LINK_CLASS };	//ICC_LINK_CLASS: SysLink, in the About box
 		InitCommonControlsEx(&icc);
 	}
-	gbNT = (LOBYTE(LOWORD(GetVersion())) >= 5);
+	gbNT = TRUE;	//Windows 10 and later (LoadFile turns it off if a long path fails)
 	updateThrottle = updateTime = 0;
 	savedFormat = 0;
 	savedChars = 0;
@@ -1673,7 +1674,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	pch = lstrrchr(szMetapadIni, _T('\\'));
 	++pch;
 	*pch = _T('\0');
-	lstrcat(szMetapadIni, GetString(STR_INI_FILE));
+	StringCchCat(szMetapadIni, lstrlen(bufFn) + lstrlen(GetString(STR_INI_FILE)) + 1, GetString(STR_INI_FILE));
 	
 	if (szCmdLine && *szCmdLine) {
 		nCmdLen = lstrlen(szCmdLine);
@@ -1805,7 +1806,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	MakeNewFile();
 	if (szCmdLine && *szCmdLine) {
 		FREE(szFile);
-		szFile = (LPTSTR)HeapAlloc(globalHeap, 0, (nCmdLen+1) * sizeof(TCHAR));
+		cchFile = nCmdLen + 1;
+		szFile = (LPTSTR)HeapAlloc(globalHeap, 0, cchFile * sizeof(TCHAR));
 		while(szCmdLine[0] == _T(' ')) { szCmdLine++; nCmdLen--; }
 		while(szCmdLine[nCmdLen - 1] == _T(' ')) nCmdLen--;
 		if (nCmdLen > 1 && szCmdLine[0] == _T('/')) {
@@ -1815,9 +1817,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 			switch (chOption){
 			case _T('p'):
 				if (szCmdLine[0] == _T('\"') && szCmdLine[nCmdLen - 1] == _T('\"'))
-					lstrcpyn(szFile, szCmdLine + 1, nCmdLen - 1);
+					StringCchCopyN(szFile, cchFile, szCmdLine + 1, MAX(nCmdLen - 2, 0));
 				else
-					lstrcpyn(szFile, szCmdLine, nCmdLen + 1);
+					StringCchCopyN(szFile, cchFile, szCmdLine, nCmdLen);
 				if (!LoadFile(szFile, FALSE, FALSE, FALSE, 0, NULL))
 					return FALSE;
 				UpdateCaption();
@@ -1825,30 +1827,30 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 				CleanUp();
 				return TRUE;
 			case _T('g'): {
-				TCHAR szNum[6];
+				TCHAR szNum[12];	//the digits of a LONG
 				int nRlen, nClen;
 
 				ZeroMemory(szNum, sizeof(szNum));
 				for (nRlen = 0; _istdigit(szCmdLine[nRlen]); nRlen++)
-					szNum[nRlen] = szCmdLine[nRlen];
+					if (nRlen < (int)ARRLEN(szNum) - 1) szNum[nRlen] = szCmdLine[nRlen];
 				crLineCol.cpMin = _ttol(szNum);
 
 				ZeroMemory(szNum, sizeof(szNum));
 				for (nClen = 0; _istdigit(szCmdLine[nClen + nRlen + 1]); nClen++)
-					szNum[nClen] = szCmdLine[nRlen + nClen + 1];
+					if (nClen < (int)ARRLEN(szNum) - 1) szNum[nClen] = szCmdLine[nRlen + nClen + 1];
 				crLineCol.cpMax = _ttol(szNum);
 
 				if (szCmdLine[2 + nClen + nRlen] == _T('\"') && szCmdLine[nCmdLen - 1] == _T('\"'))
-					lstrcpyn(szFile, szCmdLine + nClen + nRlen + 3, nCmdLen - 1);
+					StringCchCopyN(szFile, cchFile, szCmdLine + nClen + nRlen + 3, MAX(nCmdLen - nClen - nRlen - 4, 0));	//between the quotes
 				else
-					lstrcpyn(szFile, szCmdLine + nClen + nRlen + 2, nCmdLen + 1);
+					StringCchCopyN(szFile, cchFile, szCmdLine + nClen + nRlen + 2, MAX(nCmdLen - nClen - nRlen - 2, 0));
 				break;
 			}
 			case _T('e'):
 				if (szCmdLine[0] == _T('\"') && szCmdLine[nCmdLen - 1] == _T('\"'))
-					lstrcpyn(szFile, szCmdLine + 1, nCmdLen - 1);
+					StringCchCopyN(szFile, cchFile, szCmdLine + 1, MAX(nCmdLen - 2, 0));
 				else
-					lstrcpyn(szFile, szCmdLine, nCmdLen + 1);
+					StringCchCopyN(szFile, cchFile, szCmdLine, nCmdLen);
 
 				crLineCol.cpMax = crLineCol.cpMin = 0x7fffffff;
 				break;
@@ -1861,10 +1863,12 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		else {
 			//ERROROUT(szCmdLine);
 			if (szCmdLine[0] == _T('\"')) {
-				lstrcpyn(szFile, szCmdLine + 1, lstrchr(szCmdLine+1, _T('\"')) - szCmdLine);
+				LPCTSTR pchQuote = lstrchr(szCmdLine+1, _T('\"'));
+				//Up to the closing quote; with none, the rest of the line
+				StringCchCopyN(szFile, cchFile, szCmdLine + 1, pchQuote ? (size_t)(pchQuote - szCmdLine - 1) : cchFile);
 			}
 			else {
-				lstrcpyn(szFile, szCmdLine, nCmdLen + 1);
+				StringCchCopyN(szFile, cchFile, szCmdLine, nCmdLen);
 			}
 		}
 

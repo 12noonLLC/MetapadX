@@ -49,6 +49,19 @@ creates the precompiled header, the other files use it), so add a header there o
 files need it: a change to `pch.h` compiles every file again. The test project precompiles
 `tests/metapad_api.h` for its C++ files in the same way (`TestModule.cpp` creates it).
 
+## Bounded strings and copies
+
+Every string copy, concatenation and format names the size of its destination:
+
+- Strings: the `StringCch...` functions of `strsafe.h`. `pch.h` includes it last, which marks
+  the unbounded functions (`lstrcpy`, `lstrcat`, `wsprintf`, `wcscpy`, `sprintf`...) as
+  deprecated. Both projects treat warnings C4995 (a function `strsafe.h` deprecates) and C4996
+  (a deprecated C runtime or Windows function) as errors, and MinGW-w64 refuses them outright.
+- Memory: `memcpy_s`; a structure is copied by assignment.
+- Sizes: `ARRLEN(array)` gives an array's size in characters. With GCC it does not compile when
+  given a pointer, whose size is that of the pointer, not of its buffer: the MinGW-w64 check
+  catches that. A pointer's size comes from its allocation (`GTMPBUF_LEN` for `gTmpBuf`, for one).
+
 ## Configurations
 
 | Configuration | Subsystem |

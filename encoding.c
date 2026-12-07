@@ -308,13 +308,13 @@ LPCTSTR GetCPName(WORD cp){
 	static TCHAR strcache[sizeof(knownCPT)];
 	return GetStringEx(cp, ARRLEN(knownCPI), (LPSTR)knownCPT, knownCPI, ofs, strcache, &ofspop, NULL);
 }
-void PrintCPName(WORD cp, LPTSTR buf, LPCTSTR format) {
+void PrintCPName(WORD cp, LPTSTR buf, DWORD cch, LPCTSTR format) {
 	LPCTSTR asz;
 	asz = GetCPName(cp);
-	wsprintf(buf, format, cp);
+	StringCchPrintf(buf, cch, format, cp);
 	if (asz) {
-		lstrcat(buf, _T(" - "));
-		lstrcat(buf, asz);
+		StringCchCat(buf, cch, _T(" - "));
+		StringCchCat(buf, cch, asz);
 	}
 }
 WORD GetNumKnownCPs(){
@@ -647,7 +647,7 @@ LPTSTR FormatNumber(LONGLONG num, BOOL group, TCHAR sep, WORD buffer){
 	INT i, j, c;
 	LPTSTR bp = buf + buffer*28;
 	if (!sep) sep = _T('\'');
-	_i64tot(num, bp, 10);
+	_i64tot_s(num, bp, 28, 10);
 	if (!group || (num >= -9999 && num <= 9999)) return bp;
 	for (i=lstrlen(bp), j=26, c=0; i--; ) {
 		bp[j--] = bp[i];

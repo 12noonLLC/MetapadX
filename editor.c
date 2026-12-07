@@ -326,7 +326,7 @@ void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect)
 				lLineLen = MIN(cr.cpMax - cr.cpMin, MAXFIND);
 				FREE(*target);
 				*target = (LPTSTR)HeapAlloc(globalHeap, 0, (lLineLen+1) * sizeof(TCHAR));
-				lstrcpyn(*target, szBuf + cr.cpMin, lLineLen+1);
+				StringCchCopyN(*target, lLineLen+1, szBuf + cr.cpMin, lLineLen);
 				(*target)[lLineLen] = _T('\0');
 			}
 			cr.cpMin += cr2.cpMin;
@@ -344,8 +344,7 @@ DWORD CALLBACK EditStreamIn(DWORD dwCookie, LPBYTE pbBuff, LONG cb, LONG *pcb)
 	LONG lBufferLength = lstrlen(szBuffer);
 	static LONG nBytesDone = 0;
 
-	lstrcpy(szStatusMessage, _T("Loading file... %d            "));
-	wsprintf(szStatusMessage, szStatusMessage, nBytesDone);
+	StringCchPrintf(szStatusMessage, ARRLEN(szStatusMessage), _T("Loading file... %d            "), nBytesDone);
 	UpdateStatus(TRUE);
 
 	if (*pcb == 1) nBytesDone = 0;
@@ -359,7 +358,7 @@ DWORD CALLBACK EditStreamIn(DWORD dwCookie, LPBYTE pbBuff, LONG cb, LONG *pcb)
 		cb = lBufferLength - nBytesDone;
 	}
 
-	memcpy(pbBuff, szBuffer + nBytesDone, cb * sizeof(TCHAR));
+	memcpy_s(pbBuff, cb, szBuffer + nBytesDone, cb * sizeof(TCHAR));
 	nBytesDone += cb;
 	*pcb = cb;
 	return 0;
@@ -421,7 +420,7 @@ BOOL SetClientFont(BOOL bPrimary) {
 	SelectObject (clientDC, hfontmain);
 	if (!GetTextFace(clientDC, MAXFONT, szFace))
 		ReportLastError();
-	lstrcpy(cf.szFaceName, szFace);
+	StringCchCopy(cf.szFaceName, ARRLEN(cf.szFaceName), szFace);
 
 	if (bPrimary) {
 		cf.bCharSet = options.PrimaryFont.lfCharSet;

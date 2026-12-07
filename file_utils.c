@@ -58,10 +58,10 @@ void SetFileFormat(DWORD format, WORD reinterp) {
 				pmbuf2 = (LPTSTR)GetString(IDS_LFMT_NORMALIZE);
 			else {
 				if (nenc == FC_ENC_CODEPAGE)
-					PrintCPName(ncp, mbuf, GetString(ID_ENC_CODEPAGE));
+					PrintCPName(ncp, mbuf, ARRLEN(mbuf), GetString(ID_ENC_CODEPAGE));
 				else
-					lstrcpy(mbuf, GetString(nenc));
-				wsprintf(mbuf2, GetString(IDS_ENC_REINTERPRET), mbuf);
+					StringCchCopy(mbuf, ARRLEN(mbuf), GetString(nenc));
+				StringCchPrintf(mbuf2, ARRLEN(mbuf2), GetString(IDS_ENC_REINTERPRET), mbuf);
 			}
 			switch (MessageBox(hwnd, pmbuf2, GetString(STR_METAPAD), MB_YESNOCANCEL | MB_ICONQUESTION)) {
 				case IDCANCEL:
@@ -104,7 +104,7 @@ void SetFileFormat(DWORD format, WORD reinterp) {
 	}
 	DeleteMenu(hMenu, ID_ENC_CODEPAGE, MF_BYCOMMAND);
 	if (nenc == FC_ENC_CODEPAGE){
-		PrintCPName(ncp, mbuf, GetString(ID_ENC_CODEPAGE));
+		PrintCPName(ncp, mbuf, ARRLEN(mbuf), GetString(ID_ENC_CODEPAGE));
 		mio.cbSize = sizeof(MENUITEMINFO);
 		mio.fMask = MIIM_TYPE | MIIM_ID;
 		mio.fType = MFT_STRING;
@@ -161,17 +161,23 @@ BOOL FixShortFilename(LPCTSTR szSrc, LPTSTR* szTgt) {
 	if (!szSrc || !szTgt) return FALSE;
 	if (szSrc != *szTgt) alloc = TRUE;
 	if (gbNT && szSrc[0] && szSrc[1] && szSrc[2] != _T('?')) {
-		lstrcpy(pdst, _T("\\\\?\\"));
+		StringCchCopy(pdst, ARRLEN(dst), _T("\\\\?\\"));
 		pdst+=4;
 		if (szSrc[0] == _T('\\') && szSrc[1] == _T('\\')) {
-			lstrcpy(pdst, _T("UNC"));
+			StringCchCopy(pdst, ARRLEN(dst) - 4, _T("UNC"));
 			pdst+=3;
 			szSrc++;
 		}
 	}
+	*pdst = _T('\0');
 	while(*szSrc) {
-		while(*szSrc == _T('\\'))
+		while(*szSrc == _T('\\') && pdst < dst + ARRLEN(dst) - 2)
 			*pdst++ = *szSrc++;
+		*pdst = _T('\0');
+		if (pdst >= dst + ARRLEN(dst) - 2) {	//too long: keep what fits
+			bOK = FALSE;
+			break;
+		}
 		if (!*szSrc) break;
 		pdst[0] = _T('*');
 		pdst[1] = _T('\0');
@@ -182,8 +188,8 @@ BOOL FixShortFilename(LPCTSTR szSrc, LPTSTR* szTgt) {
 		bOK = (hHandle != INVALID_HANDLE_VALUE);
 		while (bOK && lstrcmpi(FindFileData.cFileName, szSrc) && lstrcmpi(FindFileData.cAlternateFileName, szSrc))
 			bOK = FindNextFile(hHandle, &FindFileData);
-		if (bOK) lstrcpy(pdst, FindFileData.cFileName);
-		else	 lstrcpy(pdst, szSrc);
+		if (bOK) StringCchCopy(pdst, dst + ARRLEN(dst) - pdst, FindFileData.cFileName);
+		else	 StringCchCopy(pdst, dst + ARRLEN(dst) - pdst, szSrc);
 		*psrc = ssto;
 		szSrc = psrc;
 		while (*++pdst) ;
@@ -193,7 +199,8 @@ BOOL FixShortFilename(LPCTSTR szSrc, LPTSTR* szTgt) {
 		FREE(*szTgt);
 		*szTgt = (LPTSTR)HeapAlloc(globalHeap, 0, (pdst-dst+9) * sizeof(TCHAR));
 	}
-	lstrcpy(*szTgt, dst);
+	//A new string has room for 8 more characters; in place, szSrc's buffer holds MAXFN.
+	StringCchCopy(*szTgt, alloc ? (size_t)(pdst-dst+9) : MAXFN, dst);
 	return bOK;
 }
 BOOL GetReadableFilename(LPCTSTR lfn, LPTSTR* dst){
@@ -463,8 +470,8 @@ void UpdateSavedInfo() {
 	savedFormat = nFormat & 0x8fffffff;
 	memset(savedHead, 0, sizeof(savedHead));
 	memset(savedFoot, 0, sizeof(savedFoot));
-	memcpy(savedHead, (LPBYTE)buf, l = MIN(m = (lChars*sizeof(TCHAR)), sizeof(savedHead)));
-	memcpy(savedFoot, ((LPBYTE)(buf + lChars)) - l, l);
+	memcpy_s(savedHead, sizeof(savedHead), buf, l = MIN(m = (lChars*sizeof(TCHAR)), sizeof(savedHead)));
+	memcpy_s(savedFoot, sizeof(savedFoot), ((LPBYTE)(buf + lChars)) - l, l);
 	if (m > 64) EvaHash(((LPBYTE)buf)+32, m-64, savedHash);
 }
 
@@ -625,7 +632,7 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 					}
 					if ((k == 2 || (lg && k == 3)) && cf+1 < lf && (*szIn == szFind[cf+1] || (!bCase && CharLowerEx(*szIn) == CharLowerEx(szFind[cf+1])))) {
 						cg = ++cf;
-						memcpy(sglob, cglob, sizeof(cglob));
+						memcpy_s(sglob, sizeof(sglob), cglob, sizeof(cglob));
 						ilen++;
 						continue;
 					} else if (k != 1) { 
@@ -657,7 +664,7 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 									lg--; cg = 0;
 								}
 								GROWBUF(odst, dst, (len + lg), alen, pd, LPTSTR, TCHAR);
-								lstrcpyn(pd, globs[k][cglob[k]++%nglob[k]], cg + 1);
+								StringCchCopyN(pd, odst + alen + 1 - pd, globs[k][cglob[k]++%nglob[k]], cg);
 								pd += cg;
 							} else if (pbReplSpec[cf] == 6) {
 #ifdef UNICODE
@@ -672,7 +679,7 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 						len += lg - lr;
 						dst = pd;
 					} else {
-						lstrcpyn(pd, szRepl, lr + 1);
+						StringCchCopyN(pd, odst + alen + 1 - pd, szRepl, lr);
 						dst = pd + lr;
 					}
 					m = 1;
@@ -721,7 +728,7 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 				} else if (cg) {
 					cf = cg-1;
 					lg = 1;
-					memcpy(cglob, sglob, sizeof(cglob));
+					memcpy_s(cglob, sizeof(cglob), sglob, sizeof(sglob));
 				} else if ((k == 4 || (lg && k == 5)) && ++cf){
 					if (gu && nglob[k] && cglob[k] <= nglob[k]) {
 						if (!lg && ++cglob[k] <= nglob[k])
@@ -805,9 +812,9 @@ DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* 
 		szIn = GetShadowBuffer(&l);
 	if (lh || lf) {
 		szTmp = (LPTSTR)HeapAlloc(globalHeap, 0, (l + lh + lf + 1) * sizeof(TCHAR));
-		if (lh) lstrcpy(szTmp, header);
-		lstrcpy(szTmp + lh, szIn);
-		if (lf) lstrcpy(szTmp+lh+l, footer);
+		if (lh) StringCchCopy(szTmp, l + lh + lf + 1, header);
+		StringCchCopy(szTmp + lh, l + lf + 1, szIn);
+		if (lf) StringCchCopy(szTmp + lh + l, lf + 1, footer);
 		szIn = (LPCTSTR)szTmp;
 	}
 	l += lh+lf;
@@ -843,7 +850,7 @@ DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* 
 	SetCursor(hCur);
 	if (owner && szMsgBuf) {
 		if(r) {
-			wsprintf(szMsgBuf, GetString(recur ? IDS_ITEMS_REPLACED_ITER : IDS_ITEMS_REPLACED), FormatNumber(r, options.bDigitGrp, 0, 0), FormatNumber(ict-1, options.bDigitGrp, 0, 1));
+			StringCchPrintf(szMsgBuf, MAXSTRING, GetString(recur ? IDS_ITEMS_REPLACED_ITER : IDS_ITEMS_REPLACED), FormatNumber(r, options.bDigitGrp, 0, 0), FormatNumber(ict-1, options.bDigitGrp, 0, 1));
 			MessageBox(owner, szMsgBuf, GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);
 		} else
 			MessageBox(owner, GetString(IDS_ERROR_SEARCH), GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);

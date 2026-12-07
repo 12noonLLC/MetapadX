@@ -151,6 +151,19 @@ namespace metapad_tests
 			Assert::IsTrue(message.find(L"Find what") != std::wstring::npos, message.c_str());
 		}
 
+		TEST_METHOD(ALongErrorContextIsCutShort)
+		{
+			// The context has room for 31 characters in the message: a longer one (as a
+			// translation could be) is cut, not written past it.
+			std::wstring context(200, L'x');
+			wchar_t buf[32] = L"\\xZZ";
+			Assert::IsFalse(ParseForEscapeSeqs(buf, nullptr, context.c_str()) != FALSE);
+			Assert::AreEqual(1, TestMessageCount());
+			std::wstring message = TestLastMessage();
+			Assert::IsTrue(message.find(std::wstring(31, L'x')) != std::wstring::npos, message.c_str());
+			Assert::IsTrue(message.find(std::wstring(32, L'x')) == std::wstring::npos, message.c_str());
+		}
+
 		TEST_METHOD(AnUnknownEscapeIsTheCharacterItself)
 		{
 			Assert::AreEqual(L"q", Parse(L"\\q").text.c_str());
@@ -242,21 +255,29 @@ namespace metapad_tests
 		TEST_METHOD(AcceleratorTextIsTakenFromTheOriginal)
 		{
 			wchar_t buf[MAXSTRING];
-			Assert::AreEqual(L"&Ouvrir\tCtrl+O", (LPCWSTR)AlterMenuAccelText(L"&Ouvrir\tCtrl+X", L"&Open\tCtrl+O", buf));
-			Assert::AreEqual(L"&Ouvrir\tCtrl+O", (LPCWSTR)AlterMenuAccelText(L"&Ouvrir", L"&Open\tCtrl+O", buf));
+			Assert::AreEqual(L"&Ouvrir\tCtrl+O", (LPCWSTR)AlterMenuAccelText(L"&Ouvrir\tCtrl+X", L"&Open\tCtrl+O", buf, ARRAYSIZE(buf)));
+			Assert::AreEqual(L"&Ouvrir\tCtrl+O", (LPCWSTR)AlterMenuAccelText(L"&Ouvrir", L"&Open\tCtrl+O", buf, ARRAYSIZE(buf)));
+		}
+
+		TEST_METHOD(AcceleratorTextStaysWithinTheBufferSize)
+		{
+			const wchar_t zeros[8] = {};
+			GuardedBuffer guarded(zeros, sizeof(zeros));	// a write past these 8 characters faults
+			wchar_t* buf = reinterpret_cast<wchar_t*>(guarded.data());
+			Assert::AreEqual(L"&Ouvrir", (LPCWSTR)AlterMenuAccelText(L"&Ouvrir le fichier\tCtrl+X", L"&Open\tCtrl+O", buf, 8));
 		}
 
 		TEST_METHOD(TextWithoutAcceleratorsIsReturnedAsItIs)
 		{
 			wchar_t buf[MAXSTRING];
 			LPCTSTR src = L"&Ouvrir";
-			Assert::IsTrue(AlterMenuAccelText(src, L"&Open", buf) == src);
+			Assert::IsTrue(AlterMenuAccelText(src, L"&Open", buf, ARRAYSIZE(buf)) == src);
 		}
 
 		TEST_METHOD(AnAcceleratorIsDroppedWhenTheOriginalHasNone)
 		{
 			wchar_t buf[MAXSTRING];
-			Assert::AreEqual(L"&Ouvrir", (LPCWSTR)AlterMenuAccelText(L"&Ouvrir\tCtrl+X", L"&Open", buf));
+			Assert::AreEqual(L"&Ouvrir", (LPCWSTR)AlterMenuAccelText(L"&Ouvrir\tCtrl+X", L"&Open", buf, ARRAYSIZE(buf)));
 		}
 	};
 }

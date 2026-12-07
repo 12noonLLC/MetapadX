@@ -25,7 +25,6 @@
  */
 
 #include "pch.h"
-#include <strsafe.h>
 
 #define BASE_DPI 96		// USER_DEFAULT_SCREEN_DPI: 100%
 #define DIALOG_FONT_POINTS 8	// the size of DEFAULT_GUI_FONT (MS Shell Dlg), which metapad's dialogs are laid out for

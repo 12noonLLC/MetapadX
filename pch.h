@@ -57,4 +57,8 @@
 #include "include/encoding.h"
 #include "include/dpi.h"
 
+// Last: it marks the unbounded string functions (lstrcpy, lstrcat, wsprintf...) as deprecated
+// in all the code that follows. Use its StringCch functions, sized with ARRLEN for arrays.
+#include <strsafe.h>
+
 #endif
