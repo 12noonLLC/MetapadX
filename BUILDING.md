@@ -38,9 +38,31 @@ Platforms: `x64` and `ARM64`.
 
 ## Supported Windows versions
 
-64-bit Windows 10 and Windows 11 (x64 and ARM64), and Windows Server 2016 and later.
-The code targets the Windows 10 API level (`_WIN32_WINNT` = `0x0A00`). 32-bit Windows
-and Windows 95 to 8.1 are not supported.
+64-bit Windows 10 version 1703 or later and Windows 11 (x64 and ARM64), and Windows
+Server 2019 and later. The code targets the Windows 10 API level (`_WIN32_WINNT` =
+`0x0A00`) and calls Per-Monitor v2 DPI functions that first shipped in Windows 10 1703,
+so it does not start on earlier versions. 32-bit Windows and Windows 95 to 8.1 are not
+supported.
+
+## High DPI
+
+metapad X is Per-Monitor v2 DPI aware (`metapad.manifest`): Windows does not stretch
+it, so it stays sharp at every display scale and rescales itself when it moves to a
+monitor with another scale (`WM_DPICHANGED`). The helpers are in `dpi.c`.
+
+- **Toolbar.** The buttons are glyphs of the Windows icon font (Segoe Fluent Icons on
+  Windows 11, Segoe MDL2 Assets on Windows 10; the code points are the same), drawn at
+  the window's DPI into 32-bit image lists in the system text colours. There is no
+  toolbar bitmap.
+- **Status bar.** The system status bar font for the window's DPI; pane widths are
+  measured in it.
+- **Dialogs.** Controls get the dialog font (MS Shell Dlg, 8 pt) at the dialog's DPI.
+  On a DPI change the dialog manager lays the dialog out again and a subclass restores
+  that font, which the dialog manager would otherwise replace with the bold System font.
+- **Editor.** Stored font heights and the selection margin are pixels at 96 DPI, as
+  metapad always saved them. The Rich Edit control lays out text at the system DPI; on a
+  monitor with another DPI, `EM_SETZOOM` makes up the difference, so the text keeps its
+  size without being reloaded (which would empty the undo buffer).
 
 ## Editions: Microsoft Store and portable
 
@@ -94,7 +116,8 @@ Review the draft on GitHub and publish it.
 
 `unix/mingw-build.sh` cross-compiles with MinGW-w64 to catch compile and link errors
 without Windows. It covers x64 only (MinGW has no ARM64 target here). MSVC remains
-the release compiler.
+the release compiler. MinGW's `libuser32.a` lacks a few Windows 10 exports, so the
+script makes a small import library for them.
 
 ```bash
 unix/mingw-build.sh

@@ -729,7 +729,6 @@ IDI_12NOON			ICON	DISCARDABLE	"12noon.ico"
 // Bitmap
 //
 
-IDB_TOOLBAR			BITMAP  DISCARDABLE	"toolbar.bmp"
 IDB_DROP_ARROW		BITMAP  DISCARDABLE	"drop_arrow.bmp"
 
 /////////////////////////////////////////////////////////////////////////////

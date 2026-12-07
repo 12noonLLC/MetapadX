@@ -707,7 +707,6 @@ ID mapping:
 #define IDI_EYE							8110	//3.7: moved from 110. Graphics are not localized
 #define IDI_12NOON						8111	//12noon logo (About box)
 #define IDC_MYHAND						8122	//3.7: moved from 122. Graphics are not localized
-#define IDB_TOOLBAR						8126	//3.7: moved from 126. Graphics are not localized
 #define IDB_DROP_ARROW					8131	//3.7: moved from 131. Graphics are not localized
 
 

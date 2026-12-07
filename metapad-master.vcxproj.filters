@@ -24,9 +24,6 @@
     <None Include="drop_arrow.bmp">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="toolbar.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
     <None Include="linkhand.cur">
       <Filter>Resource Files</Filter>
     </None>
@@ -51,6 +48,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="w32crt.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="dpi.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="encoding.c">
@@ -79,6 +79,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\macros.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\dpi.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\encoding.h">

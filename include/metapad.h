@@ -134,6 +134,13 @@ typedef struct tag_options {
 void SwitchReadOnly(BOOL bNewVal);
 BOOL GetCheckedState(HMENU hmenu, UINT nID, BOOL bToggle);
 void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap);
+void CreateToolbar(void);
+void CreateStatusbar(void);
+void SetStatusbarFont(void);
+void SetEditorMargins(void);
+void SyncEditorZoom(void);
+void RefreshChrome(void);
+void FreeChrome(void);
 void UpdateCaption(void);
 void QueueUpdateStatus(void);
 void UpdateStatus(BOOL refresh);

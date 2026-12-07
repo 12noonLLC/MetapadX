@@ -100,9 +100,9 @@
     <None Include="eye3.ico" />
     <None Include="linkhand.cur" />
     <None Include="metapad.ico" />
-    <None Include="toolbar.bmp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="dpi.c" />
     <ClCompile Include="encoding.c" />
     <ClCompile Include="external_viewers.c" />
     <ClCompile Include="file_load.c" />
@@ -119,6 +119,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\consts.h" />
+    <ClInclude Include="include\dpi.h" />
     <ClInclude Include="include\encoding.h" />
     <ClInclude Include="include\globals.h" />
     <ClInclude Include="include\macros.h" />

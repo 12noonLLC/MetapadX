@@ -69,6 +69,7 @@
 #include "include/macros.h"
 #include "include/metapad.h"
 #include "include/encoding.h"
+#include "include/dpi.h"
 
 
 
@@ -111,6 +112,7 @@ void CleanUp(void)
 	if (hfontmain) DeleteObject(hfontmain);
 	if (hfontfind) DeleteObject(hfontfind);
 	if (hthread) CloseHandle(hthread);
+	FreeChrome();
 	UnloadLanguagePlugin();
 
 	DestroyWindow(client);
@@ -157,60 +159,141 @@ BOOL GetCheckedState(HMENU hmenu, UINT nID, BOOL bToggle){
 	return mio.fState == MFS_CHECKED ? TRUE : FALSE;
 }
 
+/*
+ * Toolbar images: glyphs of the Windows icon font (Segoe Fluent Icons, or Segoe MDL2 Assets on
+ * Windows 10, which share these code points), drawn for the window's DPI so they stay sharp at
+ * any scale. See CreateGlyphImageList.
+ */
+enum {
+	TBG_NEW, TBG_OPEN, TBG_SAVE, TBG_RELOAD, TBG_VIEWER, TBG_VIEWER2, TBG_PRINT,
+	TBG_FIND, TBG_REPLACE, TBG_CUT, TBG_COPY, TBG_PASTE, TBG_UNDO, TBG_REDO,
+	TBG_WORDWRAP, TBG_FONT, TBG_ONTOP, TBG_OPTIONS, TBG_COUNT
+};
+static const WCHAR ToolbarGlyphs[TBG_COUNT] = {
+	0xE8A5,	// Document: New
+	0xE8E5,	// OpenFile: Open
+	0xE74E,	// Save
+	0xE72C,	// Refresh: Reload
+	0xE8A7,	// OpenInNewWindow: primary viewer
+	0xE7AC,	// OpenWith: secondary viewer
+	0xE749,	// Print
+	0xE721,	// Search: Find
+	0xE8AB,	// Switch: Replace
+	0xE8C6,	// Cut
+	0xE8C8,	// Copy
+	0xE77F,	// Paste
+	0xE7A7,	// Undo
+	0xE7A6,	// Redo
+	0xE751,	// ReturnKey: Word wrap
+	0xE8D2,	// Font: primary/secondary font
+	0xE718,	// Pin: Always on top
+	0xE713,	// Setting: Options
+};
+static HIMAGELIST himlToolbar = NULL, himlToolbarDisabled = NULL;
+
 void CreateToolbar(void)
 {
-	DWORD dwStyle = WS_VISIBLE | WS_CHILD | WS_CLIPSIBLINGS | TBSTYLE_TOOLTIPS;
-	TBADDBITMAP tbab = {hinstThis, IDB_TOOLBAR};
+	DWORD dwStyle = WS_CHILD | WS_CLIPSIBLINGS | TBSTYLE_TOOLTIPS;
+	UINT dpi = DpiForWindow(hwnd);
+	int i, cxGlyph = ScaleForDpi(16, dpi);
+	RECT rect;
 
 	TBBUTTON tbButtons [] = {
-	{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-//{CUSTOMBMPBASE+6, ID_NEW_INSTANCE, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{STD_FILENEW, ID_MYFILE_NEW, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{STD_FILEOPEN, ID_MYFILE_OPEN, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{STD_FILESAVE, ID_MYFILE_SAVE, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{CUSTOMBMPBASE+1, ID_RELOAD_CURRENT, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-{CUSTOMBMPBASE+2, ID_FILE_LAUNCHVIEWER, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{CUSTOMBMPBASE+3, ID_LAUNCH_SECONDARY_VIEWER, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-{STD_PRINT, ID_PRINT, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-{STD_FIND, ID_FIND, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{STD_REPLACE, ID_REPLACE, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-{STD_CUT, ID_MYEDIT_CUT, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{STD_COPY, ID_MYEDIT_COPY, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{STD_PASTE, ID_MYEDIT_PASTE, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-{STD_UNDO, ID_MYEDIT_UNDO, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{STD_REDOW, ID_MYEDIT_REDO, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-{CUSTOMBMPBASE, ID_EDIT_WORDWRAP, TBSTATE_ENABLED, TBSTYLE_CHECK},
-{CUSTOMBMPBASE+4, ID_FONT_PRIMARY, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{CUSTOMBMPBASE+5, ID_ALWAYSONTOP, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-{0, 0, TBSTATE_ENABLED, TBSTYLE_SEP},
-{STD_PROPERTIES, ID_VIEW_OPTIONS, TBSTATE_ENABLED, TBSTYLE_BUTTON},
-};
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_NEW, ID_MYFILE_NEW, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_OPEN, ID_MYFILE_OPEN, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_SAVE, ID_MYFILE_SAVE, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_RELOAD, ID_RELOAD_CURRENT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_VIEWER, ID_FILE_LAUNCHVIEWER, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_VIEWER2, ID_LAUNCH_SECONDARY_VIEWER, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_PRINT, ID_PRINT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_FIND, ID_FIND, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_REPLACE, ID_REPLACE, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_CUT, ID_MYEDIT_CUT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_COPY, ID_MYEDIT_COPY, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_PASTE, ID_MYEDIT_PASTE, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_UNDO, ID_MYEDIT_UNDO, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_REDO, ID_MYEDIT_REDO, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_WORDWRAP, ID_EDIT_WORDWRAP, TBSTATE_ENABLED, BTNS_CHECK},
+	{TBG_FONT, ID_FONT_PRIMARY, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_ONTOP, ID_ALWAYSONTOP, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_OPTIONS, ID_VIEW_OPTIONS, TBSTATE_ENABLED, BTNS_BUTTON},
+	};
+
 	if (!options.bUnFlatToolbar)
 		dwStyle |= TBSTYLE_FLAT;
-
-	toolbar = CreateToolbarEx(hwnd, dwStyle,
-		ID_TOOLBAR, CUSTOMBMPBASE, HINST_COMMCTRL, IDB_STD_SMALL_COLOR,
-		(LPCTBBUTTON)&tbButtons, NUMBUTTONS, 0, 0, 16, 16, sizeof(TBBUTTON));
-
-	if (SendMessage(toolbar, TB_ADDBITMAP, (WPARAM)NUMCUSTOMBITMAPS, (LPARAM)&tbab) < 0)
-		ReportLastError();
-
-	{
-		RECT rect;
-		GetWindowRect(toolbar, &rect);
-		nToolbarHeight = rect.bottom - rect.top;
+	for (i = 0; i < (int)ARRAYSIZE(tbButtons); i++) {
+		if (tbButtons[i].fsStyle & BTNS_SEP)
+			tbButtons[i].iBitmap = ScaleForDpi(8, dpi);	//separator width
 	}
+
+	// The toolbar does not own its image lists. The one these replace belonged to a toolbar that is gone.
+	if (himlToolbar) ImageList_Destroy(himlToolbar);
+	if (himlToolbarDisabled) ImageList_Destroy(himlToolbarDisabled);
+	himlToolbar = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, GetSysColor(COLOR_BTNTEXT));
+	himlToolbarDisabled = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, GetSysColor(COLOR_GRAYTEXT));
+
+	toolbar = CreateWindowEx(0, TOOLBARCLASSNAME, NULL, dwStyle, 0, 0, 0, 0,
+		hwnd, (HMENU)ID_TOOLBAR, hinstThis, NULL);
+	if (!toolbar) {
+		ReportLastError();
+		return;
+	}
+	SendMessage(toolbar, TB_BUTTONSTRUCTSIZE, (WPARAM)sizeof(TBBUTTON), 0);
+	SendMessage(toolbar, TB_SETIMAGELIST, 0, (LPARAM)himlToolbar);
+	SendMessage(toolbar, TB_SETDISABLEDIMAGELIST, 0, (LPARAM)himlToolbarDisabled);
+	SendMessage(toolbar, TB_SETPADDING, 0, MAKELPARAM(ScaleForDpi(7, dpi), ScaleForDpi(6, dpi)));
+	SendMessage(toolbar, TB_ADDBUTTONS, (WPARAM)ARRAYSIZE(tbButtons), (LPARAM)tbButtons);
+	SendMessage(toolbar, TB_AUTOSIZE, 0, 0);
+	if (bShowToolbar)
+		ShowWindow(toolbar, SW_SHOW);
+
+	GetWindowRect(toolbar, &rect);
+	nToolbarHeight = rect.bottom - rect.top;
+}
+
+static HFONT hfontStatus = NULL;	//the status bar's font, for the window's DPI
+static int nStatusCharWidth = 0;	//width of a digit in hfontStatus: the unit of the status bar's pane widths
+
+/**
+ * Gives the status bar the system's status bar font, for the window's DPI, and measures it.
+ */
+void SetStatusbarFont(void)
+{
+	UINT dpi = DpiForWindow(hwnd);
+	HFONT hfont, hfontOld;
+	RECT rect;
+	SIZE sz;
+	HDC dc;
+
+	if ((hfont = CreateStatusFontForDpi(dpi)) == NULL) return;
+	SendMessage(status, WM_SETFONT, (WPARAM)hfont, FALSE);
+	if (hfontStatus) DeleteObject(hfontStatus);
+	hfontStatus = hfont;
+
+	SendMessage(status, WM_SIZE, 0, 0);	//the status bar takes its height from its font
+	GetWindowRect(status, &rect);
+	nStatusHeight = rect.bottom - rect.top - ScaleForDpi(5, dpi);
+
+	dc = GetDC(status);
+	hfontOld = (HFONT)SelectObject(dc, hfontStatus);
+	nStatusCharWidth = GetTextExtentPoint32(dc, _T("0"), 1, &sz) ? sz.cx : ScaleForDpi(6, dpi);
+	SelectObject(dc, hfontOld);
+	ReleaseDC(status, dc);
+
+	nFormat &= ~(1 << 30);	//measure the encoding pane again
+	InvalidateRect(status, NULL, TRUE);
 }
 
 void CreateStatusbar(void)
 {
-	RECT rect;
 	int nPaneSizes[NUMSTATPANES] = {0};
 
 	status = CreateWindowEx(
@@ -224,10 +307,91 @@ void CreateStatusbar(void)
 		hinstThis,
 		NULL);
 
-	SendMessage(status, WM_SETFONT, (WPARAM)GetStockObject(DEFAULT_GUI_FONT), 0);
-	GetWindowRect(status, &rect);
-	nStatusHeight = rect.bottom - rect.top - 5;
+	SetStatusbarFont();
 	SendMessage(status, SB_SETPARTS, NUMSTATPANES, (DWORD_PTR)(LPINT)nPaneSizes);
+}
+
+/**
+ * Sets the editor's left margin: the selection margin, in pixels at 96 DPI, for the window's DPI.
+ */
+void SetEditorMargins(void)
+{
+	SendMessage(client, EM_SETMARGINS, (WPARAM)EC_LEFTMARGIN, MAKELPARAM(ScaleForDpi(options.nSelectionMarginWidth, DpiForWindow(hwnd)), 0));
+}
+
+static UINT nEditorZoomDpi = 0;	//the window DPI the editor's zoom allows for; 0: the system DPI (no zoom)
+
+/**
+ * Keeps the editor's text the right size on a monitor whose DPI differs from the system DPI.
+ *
+ * The Rich Edit control turns point sizes into pixels at the system DPI (the DPI of the main
+ * monitor when the user signed in), whatever monitor it is on. Zooming by the window's DPI over
+ * that makes up the difference without setting the text again, which would empty the undo
+ * buffer. Any zoom the user set (Ctrl+wheel) is kept.
+ */
+void SyncEditorZoom(void)
+{
+	UINT dpi = DpiForWindow(hwnd);
+	UINT from = nEditorZoomDpi ? nEditorZoomDpi : GetDpiForSystem();
+	int num = 0, den = 0, a, b, t;
+
+	if (!client || dpi == from) {
+		nEditorZoomDpi = dpi;
+		return;
+	}
+	SendMessage(client, EM_GETZOOM, (WPARAM)&num, (LPARAM)&den);
+	if (num <= 0 || den <= 0) num = den = 1;	//0/0: no zoom
+	num *= (int)dpi;
+	den *= (int)from;
+	for (a = num, b = den; b; t = a % b, a = b, b = t) ;	//greatest common divisor
+	num /= a;
+	den /= a;
+	SendMessage(client, EM_SETZOOM, (WPARAM)(num == den ? 0 : num), (LPARAM)(num == den ? 0 : den));
+	nEditorZoomDpi = dpi;
+}
+
+/**
+ * Rebuilds what depends on the window's DPI, the system colours or the system fonts: toolbar
+ * glyphs, status bar font, editor margin and zoom. Then lays out the window again.
+ */
+void RefreshChrome(void)
+{
+	RECT rect;
+
+	if (toolbar && IsWindow(toolbar)) {
+		DestroyWindow(toolbar);
+		toolbar = NULL;
+		CreateToolbar();
+	}
+	if (status && IsWindow(status))
+		SetStatusbarFont();
+	if (client) {
+		SetEditorMargins();
+		SyncEditorZoom();
+	}
+	GetClientRect(hwnd, &rect);
+	SendMessage(hwnd, WM_SIZE, SIZE_RESTORED, MAKELPARAM(rect.right, rect.bottom));
+	UpdateStatus(TRUE);
+}
+
+/**
+ * Frees the toolbar images and status bar font, detaching them first from the controls,
+ * which may outlive this call while the main window is destroyed.
+ */
+void FreeChrome(void)
+{
+	if (toolbar && IsWindow(toolbar)) {
+		SendMessage(toolbar, TB_SETIMAGELIST, 0, 0);
+		SendMessage(toolbar, TB_SETDISABLEDIMAGELIST, 0, 0);
+	}
+	if (status && IsWindow(status))
+		SendMessage(status, WM_SETFONT, 0, FALSE);
+	if (himlToolbar) ImageList_Destroy(himlToolbar);
+	if (himlToolbarDisabled) ImageList_Destroy(himlToolbarDisabled);
+	if (hfontStatus) DeleteObject(hfontStatus);
+	himlToolbar = himlToolbarDisabled = NULL;
+	hfontStatus = NULL;
+	FreeDpiResources();
 }
 
 void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
@@ -335,7 +499,8 @@ void QueueUpdateStatus(){
 void UpdateStatus(BOOL refresh) {
 	static TCHAR szPane[48];
 	static CHARRANGE oldcr = {0}, ecr = {0};
-	static int nPaneSizes[NUMSTATPANES] = {0}, txtScale = 0;
+	static int nPaneSizes[NUMSTATPANES] = {0};
+	int txtScale;
 	static BYTE chkhash[32];
 	int tpsz[NUMSTATPANES] = {0};
 	DWORD i, j, st, bytes, chars;
@@ -344,6 +509,7 @@ void UpdateStatus(BOOL refresh) {
 	CHARRANGE cr;
 	LPCTSTR szBuf;
 	HDC dc;
+	HFONT hfontOld;
 	SIZE sz;
 
 	if (!bStarted) return;
@@ -355,7 +521,7 @@ void UpdateStatus(BOOL refresh) {
 		//printf("\n++++%d", (updateThrottle - st));
 		full = FALSE;
 	}
-	if (!txtScale) txtScale = (int)(LOWORD(GetDialogBaseUnits())/STATUS_FONT_CONST);
+	txtScale = nStatusCharWidth ? nStatusCharWidth : 6;
 	//printf("\n....%d", updateTime);
 
 	if (full) {
@@ -371,11 +537,10 @@ void UpdateStatus(BOOL refresh) {
 					lstrcat(szPane+3, _T(" "));
 					lstrcat(szPane+4, GetString((nFormat >> 16) & 0xfff));
 					dc = GetDC(status);
-					SelectObject(dc, GetStockObject(DEFAULT_GUI_FONT));
-					GetTextExtentPoint(dc, _T("0"), 1, &sz);
-					txtScale = sz.cx;
-					GetTextExtentPoint(dc, szPane, lstrlen(szPane), &sz);
+					hfontOld = (HFONT)SelectObject(dc, hfontStatus);
+					GetTextExtentPoint32(dc, szPane, lstrlen(szPane), &sz);
 					nPaneSizes[SBPANE_TYPE] = sz.cx + txtScale * 2;
+					SelectObject(dc, hfontOld);
 					ReleaseDC(status, dc);
 					SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_TYPE, (LPARAM)(LPTSTR)szPane);
 					nFormat |= (1<<30);
@@ -429,7 +594,7 @@ void UpdateStatus(BOOL refresh) {
 		//printf("D");
 		if (bInsertMode) 	lstrcpy(szPane, GetString(IDS_STATFMT_INS));
 		else 				lstrcpy(szPane, GetString(IDS_STATFMT_OVR));
-		nPaneSizes[SBPANE_INS] = 4 * txtScale + 7;
+		nPaneSizes[SBPANE_INS] = 4 * txtScale + ScaleForDpi(7, DpiForWindow(hwnd));
 		SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_INS, (LPARAM)(LPTSTR)szPane);
 		statup = TRUE;
 	}
@@ -452,7 +617,7 @@ void UpdateStatus(BOOL refresh) {
 			nPaneSizes[SBPANE_LINE] = txtScale * lstrlen(szPane);
 			wsprintf(szPane, GetString(IDS_STATFMT_COL), lCol);
 			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_COL, (LPARAM)(LPTSTR)szPane);
-			nPaneSizes[SBPANE_COL] = txtScale * lstrlen(szPane) + 2;
+			nPaneSizes[SBPANE_COL] = txtScale * lstrlen(szPane) + ScaleForDpi(2, DpiForWindow(hwnd));
 
 			if (cr.cpMax > cr.cpMin) {
 				*szPane = 0;
@@ -1425,9 +1590,16 @@ DWORD CALLBACK EditStreamIn(DWORD dwCookie, LPBYTE pbBuff, LONG cb, LONG *pcb)
 }
 #endif
 
+/**
+ * Creates the editor font (and the font for the Find dialog's text boxes).
+ *
+ * The font is made for the system DPI, the DPI at which the Rich Edit control lays out text
+ * (see SyncEditorZoom); the stored LOGFONT's height is in pixels at 96 DPI. Stock fonts are
+ * already sized for the system DPI.
+ */
 void SetFont(HFONT* phfnt, BOOL bPrimary) {
 	LOGFONT f, logfind;
-	HDC clientdc;
+	UINT sys = GetDpiForSystem();
 	if (*phfnt) DeleteObject(*phfnt);
 	if (hfontfind) DeleteObject(hfontfind);
 	if ((bPrimary ? options.nPrimaryFont : options.nSecondaryFont) == 0) {
@@ -1436,14 +1608,13 @@ void SetFont(HFONT* phfnt, BOOL bPrimary) {
 		fontHt = -3;
 	} else {
 		f = (bPrimary ? options.PrimaryFont : options.SecondaryFont);
-		*phfnt = CreateFontIndirect(&f);
+		*phfnt = CreateFontForDpi(&f, sys);
 		CopyMemory((PVOID)&logfind, (CONST VOID*)(&f), sizeof(LOGFONT));
-		clientdc = GetDC(client);
-		fontHt = -f.lfHeight;
-		if (fontHt < 0) fontHt = MulDiv(-fontHt, GetDeviceCaps(clientdc, LOGPIXELSY), 72);
-		logfind.lfHeight = -MulDiv(LOWORD(GetDialogBaseUnits())+2, GetDeviceCaps(clientdc, LOGPIXELSY), 72);
+		fontHt = ScaleForDpi(f.lfHeight, sys);
+		if (fontHt < 0) fontHt = -fontHt;
+		logfind.lfHeight = -MulDiv(10, (int)sys, 72);	//10 pt, as dialog text boxes are
+		logfind.lfWidth = 0;
 		hfontfind = CreateFontIndirect(&logfind);
-		ReleaseDC(client, clientdc);
 	}
 }
 
@@ -1488,7 +1659,7 @@ BOOL SetClientFont(BOOL bPrimary) {
 	if (!GetTextMetrics(clientDC, &tm))
 		ReportLastError();
 
-	cf.yHeight = 15 * (tm.tmHeight - tm.tmInternalLeading);
+	cf.yHeight = MulDiv(tm.tmHeight - tm.tmInternalLeading, 1440, (int)GetDpiForSystem());	//twips: the font is for the system DPI
 	cf.dwEffects = 0;
 	if (tm.tmWeight == FW_BOLD) {
 		cf.dwEffects |= CFE_BOLD;
@@ -1540,7 +1711,7 @@ void SetTabStops(void) {
 	SendMessage(client, EM_GETPARAFORMAT, 0, (LPARAM)&pf);
 	pf.dwMask = PFM_TABSTOPS;
 	pf.cTabCount = MAX_TAB_STOPS;
-	nTmp = nWidth * 15 * options.nTabStops;
+	nTmp = MulDiv(nWidth * options.nTabStops, 1440, (int)GetDpiForSystem());	//twips: the font is for the system DPI
 	for (ct = 0; ct < pf.cTabCount; ct++)
 		pf.rgxTabs[ct] = (ct+1) * nTmp;
 
@@ -1710,19 +1881,24 @@ void GotoLine(LONG lLine, LONG lOffset) {
 BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	static BOOL bIcon = FALSE;
 	static HFONT hfontTitle = NULL;
+	static LOGFONT lfTitle;		//hfontTitle at the DPI below
+	static UINT dpiTitle = 0;
 	switch (uMsg) {
 		case WM_INITDIALOG: {
-			LOGFONT lf;
 			HFONT hfontDlg = (HFONT)SendMessage(hwndDlg, WM_GETFONT, 0, 0);
 			if (bIcon)
 				SendDlgItemMessage(hwndDlg, IDC_DLGICON, STM_SETICON, (WPARAM)LoadIcon(hinstThis, MAKEINTRESOURCE(IDI_EYE)), 0);
 			CenterWindow(hwndDlg);
 			SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED); // hack for icon jitter
-			// The product name, in a larger semibold version of the dialog font.
-			if (hfontDlg && GetObject(hfontDlg, sizeof(lf), &lf)) {
-				lf.lfHeight = lf.lfHeight * 3 / 2;
-				lf.lfWeight = FW_SEMIBOLD;
-				if ((hfontTitle = CreateFontIndirect(&lf)) != NULL)
+			// The product name, in a larger semibold version of the dialog font. The dialog manager
+			// would set the dialog font on it again on a DPI change: WM_DPICHANGED rescales it instead.
+			if (hfontDlg && GetObject(hfontDlg, sizeof(lfTitle), &lfTitle)) {
+				lfTitle.lfHeight = lfTitle.lfHeight * 3 / 2;
+				lfTitle.lfWidth = 0;
+				lfTitle.lfWeight = FW_SEMIBOLD;
+				dpiTitle = DpiForWindow(hwndDlg);
+				SetDialogControlDpiChangeBehavior(GetDlgItem(hwndDlg, IDC_STATICX), DCDC_DISABLE_FONT_UPDATE, DCDC_DISABLE_FONT_UPDATE);
+				if ((hfontTitle = CreateFontIndirect(&lfTitle)) != NULL)
 					SendDlgItemMessage(hwndDlg, IDC_STATICX, WM_SETFONT, (WPARAM)hfontTitle, FALSE);
 			}
 			// The About box is not passed to LocalizeDialog: that would replace the dialog font
@@ -1740,6 +1916,18 @@ BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			SetFocus(GetDlgItem(hwndDlg, IDOK));
 			return FALSE;
 		}
+		case WM_DPICHANGED:
+			if (hfontTitle && dpiTitle) {
+				LOGFONT lf = lfTitle;
+				HFONT hfontNew;
+				lf.lfHeight = MulDiv(lfTitle.lfHeight, HIWORD(wParam), (int)dpiTitle);
+				if ((hfontNew = CreateFontIndirect(&lf)) != NULL) {
+					SendDlgItemMessage(hwndDlg, IDC_STATICX, WM_SETFONT, (WPARAM)hfontNew, TRUE);
+					DeleteObject(hfontTitle);
+					hfontTitle = hfontNew;
+				}
+			}
+			return FALSE;	//the dialog manager resizes the dialog and lays it out again
 		case WM_DESTROY:
 			if (hfontTitle) {
 				DeleteObject(hfontTitle);
@@ -2236,9 +2424,9 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			SendMessage(hwndDlg, WM_COMMAND, MAKEWPARAM(IDC_SYSTEM_COLOURS2, 0), 0);
 
 			LocalizeDialog(IDD_PROPPAGE_VIEW, hwndDlg);
-			hfont = CreateFontIndirect(&TmpPrimaryFont);
+			hfont = CreateFontForDpi(&TmpPrimaryFont, DpiForWindow(hwndDlg));
 			SendDlgItemMessage(hwndDlg, IDC_BTN_FONT1, WM_SETFONT, (WPARAM)hfont, 0);
-			hfont2 = CreateFontIndirect(&TmpSecondaryFont);
+			hfont2 = CreateFontForDpi(&TmpSecondaryFont, DpiForWindow(hwndDlg));
 			SendDlgItemMessage(hwndDlg, IDC_BTN_FONT2, WM_SETFONT, (WPARAM)hfont2, 0);
 		}
 		return TRUE;
@@ -2402,17 +2590,23 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 		case IDC_BTN_FONT1:
 			{
 				CHOOSEFONT cf;
+				LOGFONT lf = TmpPrimaryFont;
 
+				// ChooseFont works in pixels at the system DPI; settings hold pixels at 96 DPI.
+				lf.lfHeight = FontHeightForChooseFont(lf.lfHeight);
+				lf.lfWidth = 0;
 				ZeroMemory(&cf, sizeof(CHOOSEFONT));
-				cf.lStructSize = sizeof (CHOOSEFONT);
+				cf.lStructSize = sizeof(CHOOSEFONT);
 				cf.hwndOwner = hwndDlg;
-				cf.lpLogFont = &TmpPrimaryFont;
+				cf.lpLogFont = &lf;
 				cf.Flags = CF_SCREENFONTS | CF_INITTOLOGFONTSTRUCT;
 				if (ChooseFont(&cf)) {
+					lf.lfHeight = cf.iPointSize > 0 ? FontHeightFromPoints(cf.iPointSize) : MulDiv(lf.lfHeight, 96, (int)GetDpiForSystem());
+					lf.lfWidth = 0;
+					TmpPrimaryFont = lf;
 					if (hfont)
 						DeleteObject(hfont);
-
-					hfont = CreateFontIndirect(&TmpPrimaryFont);
+					hfont = CreateFontForDpi(&TmpPrimaryFont, DpiForWindow(hwndDlg));
 					SendDlgItemMessage(hwndDlg, IDC_BTN_FONT1, WM_SETFONT, (WPARAM)hfont, 0);
 					SendDlgItemMessage(hwndDlg, IDC_FONT_PRIMARY, BM_SETCHECK, (WPARAM)FALSE, 0);
 					SendDlgItemMessage(hwndDlg, IDC_FONT_PRIMARY_2, BM_SETCHECK, (WPARAM)TRUE, 0);
@@ -2423,16 +2617,23 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 		case IDC_BTN_FONT2:
 			{
 				CHOOSEFONT cf;
+				LOGFONT lf = TmpSecondaryFont;
 
+				// ChooseFont works in pixels at the system DPI; settings hold pixels at 96 DPI.
+				lf.lfHeight = FontHeightForChooseFont(lf.lfHeight);
+				lf.lfWidth = 0;
 				ZeroMemory(&cf, sizeof(CHOOSEFONT));
 				cf.lStructSize = sizeof(CHOOSEFONT);
 				cf.hwndOwner = hwndDlg;
-				cf.lpLogFont = &TmpSecondaryFont;
+				cf.lpLogFont = &lf;
 				cf.Flags = CF_SCREENFONTS | CF_INITTOLOGFONTSTRUCT;
 				if (ChooseFont(&cf)) {
+					lf.lfHeight = cf.iPointSize > 0 ? FontHeightFromPoints(cf.iPointSize) : MulDiv(lf.lfHeight, 96, (int)GetDpiForSystem());
+					lf.lfWidth = 0;
+					TmpSecondaryFont = lf;
 					if (hfont2)
 						DeleteObject(hfont2);
-					hfont2 = CreateFontIndirect(&TmpSecondaryFont);
+					hfont2 = CreateFontForDpi(&TmpSecondaryFont, DpiForWindow(hwndDlg));
 					SendDlgItemMessage(hwndDlg, IDC_BTN_FONT2, WM_SETFONT, (WPARAM)hfont2, 0);
 					SendDlgItemMessage(hwndDlg, IDC_FONT_SECONDARY, BM_SETCHECK, (WPARAM)FALSE, 0);
 					SendDlgItemMessage(hwndDlg, IDC_FONT_SECONDARY_2, BM_SETCHECK, (WPARAM)TRUE, 0);
@@ -2657,6 +2858,24 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		DragFinish(hDrop);
 		LoadFile(szTmp, FALSE, TRUE, FALSE, 0, NULL);
 		break;
+	case WM_DPICHANGED:
+		// Moved to a monitor with another DPI, or its scale changed: take the size Windows suggests
+		// for the new DPI, then rebuild the toolbar, status bar and editor zoom for it.
+		{
+			const RECT* prcNew = (const RECT*)lParam;
+			SetWindowPos(hwndMain, NULL, prcNew->left, prcNew->top, prcNew->right - prcNew->left, prcNew->bottom - prcNew->top, SWP_NOZORDER | SWP_NOACTIVATE);
+		}
+		if (client) RefreshChrome();
+		return 0;
+	case WM_SETTINGCHANGE:
+		if (wParam == SPI_SETNONCLIENTMETRICS && client)	//the status bar font may have changed (Settings > Accessibility > Text size)
+			RefreshChrome();
+		break;
+	case WM_SYSCOLORCHANGE:
+		if (status && IsWindow(status))
+			SendMessage(status, WM_SYSCOLORCHANGE, wParam, lParam);
+		if (client) RefreshChrome();	//the toolbar glyphs are drawn in the text colours
+		break;
 	case WM_SIZING:
 		InvalidateRect(client, NULL, FALSE); // ML: for decreasing window size, update scroll bar
 		break;
@@ -2754,7 +2973,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				k = SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&pt);
 				//printf("%d,%d  %08X %d ----- ",pt.x,pt.y,k,k);
 				SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, k);
-				abort = (k >= (LONG)GetTextChars(NULL) || i-(fontHt < 0 ? 15 : fontHt)-2 > pt.y);
+				abort = (k >= (LONG)GetTextChars(NULL) || i-MulDiv(fontHt < 0 ? ScaleForDpi(15, GetDpiForSystem()) : fontHt, (int)DpiForWindow(hwndMain), (int)GetDpiForSystem())-2 > pt.y);
 				//printf("%d, %d,  %08X %d   -> %d,%d\n",i, fontHt, abort,(LONG)GetTextChars(NULL),pt.x,pt.y);
 				switch (pLink->msg) {
 					case WM_SETCURSOR:
@@ -3367,7 +3586,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						FREE(szCaptionFile);
 						UpdateCaption();
 					}
-					SendMessage(client, EM_SETMARGINS, (WPARAM)EC_LEFTMARGIN, MAKELPARAM(options.nSelectionMarginWidth, 0));
+					SetEditorMargins();
 					if (bTransparent) {
 						SetLWA(hwnd, 0, (BYTE)((255 * (100 - options.nTransparentPct)) / 100), LWA_ALPHA);
 					}
@@ -4055,6 +4274,20 @@ static void ImportLegacySettings(void)
 				type == REG_BINARY && cb == sizeof(lf))
 				RegSetValueEx(hkeyNew, GetString(IDSS_SECONDARYFONT), 0, REG_BINARY, (const BYTE*)&lf, sizeof(lf));
 			RegDeleteValue(hkeyNew, _T("PrimaryFont"));
+
+			// The original metapad was not DPI aware, so it saved its window placement in pixels at
+			// 96 DPI, as Windows showed it to such apps. Scale it to the pixels this build works in.
+			{
+				static const WORD placement[] = { IDSS_WLEFT, IDSS_WTOP, IDSS_WWIDTH, IDSS_WHEIGHT };
+				int i, n;
+				for (i = 0; i < (int)ARRAYSIZE(placement); i++) {
+					cb = sizeof(n);
+					if (RegQueryValueEx(hkeyNew, GetString(placement[i]), NULL, &type, (LPBYTE)&n, &cb) == ERROR_SUCCESS && type == REG_DWORD && cb == sizeof(n)) {
+						n = ScaleForDpi(n, GetDpiForSystem());
+						RegSetValueEx(hkeyNew, GetString(placement[i]), 0, REG_DWORD, (const BYTE*)&n, sizeof(n));
+					}
+				}
+			}
 		}
 		RegCloseKey(hkeyNew);
 	}
@@ -4356,7 +4589,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	//SetWindowLongPtr(hwnd, GWL_EXSTYLE, GetWindowLongPtr(hwnd, GWL_EXSTYLE) | WS_CLIPCHILDREN);	//prevent flicker at expense of CPU time (no effect on Aero?)
 	UpdateStatus(TRUE);
 
-	SendMessage(client, EM_SETMARGINS, (WPARAM)EC_LEFTMARGIN, MAKELPARAM(options.nSelectionMarginWidth, 0));
+	SetEditorMargins();
+	SyncEditorZoom();
 	SetFocus(client);
 
 	while (GetMessage(&msg, NULL, 0,0)) {

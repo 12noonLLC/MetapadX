@@ -37,6 +37,7 @@
 #include "include/globals.h"
 #include "include/macros.h"
 #include "include/encoding.h"
+#include "include/dpi.h"
 
 
 #define WS_EX_LAYOUTRTL	0x00400000L
@@ -1067,10 +1068,6 @@ typedef struct {
 	LDCList *plist;
 } LDCState;
 
-BOOL CALLBACK LDSetFont(HWND hwnd, LPARAM font){
-	SendMessage(hwnd, WM_SETFONT, font, TRUE);
-	return TRUE;
-}
 BOOL CALLBACK LocalizeDialogGather(HWND hwnd, LPARAM lParam){
 	INT i;
 	TCHAR tbuf[16];
@@ -1165,7 +1162,7 @@ void LocalizeDialog(WORD dID, HWND dlg) {
 		if (ts) SetWindowText(dlg, ts);
 	}
 	EnumChildWindows(dlg, LocalizeDialogItems, (LPARAM)&state);
-	EnumChildWindows(dlg, LDSetFont, (LPARAM)GetStockObject(DEFAULT_GUI_FONT));
+	ApplyDialogFont(dlg);	//DPI-scaled, and kept so when the dialog moves to a monitor with another DPI
 	FREE(state.plist);
 	if (pdlg) DestroyWindow(pdlg);
 }
