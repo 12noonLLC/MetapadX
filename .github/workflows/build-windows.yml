@@ -55,10 +55,16 @@ jobs:
         run: |
           foreach ($c in 'Release', 'Debug') {
             Write-Host "::group::$c|$env:PLATFORM"
-            $out = & $env:MSBUILD metapad-master.sln -m -nologo -verbosity:minimal "-p:Configuration=$c" "-p:Platform=$env:PLATFORM" 2>&1
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $out = & $env:MSBUILD metapad-master.sln -m -nologo -verbosity:minimal -clp:PerformanceSummary "-p:Configuration=$c" "-p:Platform=$env:PLATFORM" 2>&1
             $code = $LASTEXITCODE
+            $clock.Stop()
             $out | ForEach-Object { Write-Host $_ }
             Write-Host "::endgroup::"
+            # How long the build took, and how much of it the compiler (the CL task, all projects).
+            $cl = $out | ForEach-Object { "$_" } | Where-Object { $_ -match '^\s*(\d+) ms\s+CL\s+(\d+) calls' } | Select-Object -First 1
+            $clText = if ($cl -match '^\s*(\d+) ms\s+CL\s+(\d+) calls') { "compiler $([Math]::Round($Matches[1] / 1000, 1)) s in $($Matches[2]) calls" } else { 'compiler time not reported' }
+            Write-Host "::notice title=Build time $c|$env:PLATFORM::$([Math]::Round($clock.Elapsed.TotalSeconds, 1)) s in all | $clText"
             if ($code -ne 0) {
               # Surface the compiler/linker errors as annotations so they show on the run summary.
               $out | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match '\b(fatal )?error [A-Z]+\d+' } |

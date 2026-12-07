@@ -39,9 +39,15 @@ extern int _ttoi(const TCHAR*);
 #ifdef UNICODE
 #define lstrchr wcschr
 #define lstrrchr wcsrchr
+#define _CF_TEXT CF_UNICODETEXT
+#define _SF_TEXT (SF_TEXT | SF_UNICODE)
+#define TM_ENCODING TM_MULTICODEPAGE
 #else
 #define lstrchr strchr
 #define lstrrchr strrchr
+#define _CF_TEXT CF_TEXT
+#define _SF_TEXT SF_TEXT
+#define TM_ENCODING TM_SINGLECODEPAGE
 #endif
 
 #include "consts.h"
@@ -131,9 +137,9 @@ typedef struct tag_options {
 
 ///// Prototypes /////
 
-void SwitchReadOnly(BOOL bNewVal);
-BOOL GetCheckedState(HMENU hmenu, UINT nID, BOOL bToggle);
-void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap);
+// chrome.c //
+int GetStatusHeight(void);
+int GetToolbarHeight(void);
 void CreateToolbar(void);
 void CreateStatusbar(void);
 void SetStatusbarFont(void);
@@ -141,29 +147,66 @@ void SetEditorMargins(void);
 void SyncEditorZoom(void);
 void RefreshChrome(void);
 void FreeChrome(void);
+void UpdateWindowText(void);
 void UpdateCaption(void);
 void QueueUpdateStatus(void);
 void UpdateStatus(BOOL refresh);
-LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL CALLBACK AbortDlgProc(HDC hdc, int nCode);
-LRESULT CALLBACK AbortPrintJob(HWND hwndDlg, UINT message, WPARAM wParam, LPARAM lParam);
-void PrintContents(void);
-void ReportError(UINT);
-void ReportLastError(void);
-void SaveMRUInfo(LPCTSTR szFullPath);
-void PopulateMRUList(void);
+
+
+// dialogs.c //
 void CenterWindow(HWND hwndCenter);
+BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK AboutPluginDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK GotoDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK AddFavDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK CPDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+
+// editor.c //
+void SwitchReadOnly(BOOL bNewVal);
+void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap);
+LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect);
 void SetFont(HFONT* phfnt, BOOL bPrimary);
 BOOL SetClientFont(BOOL bPrimary);
 void SetTabStops(void);
-BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+void GotoLine(LONG lLine, LONG lOffset);
+
+
+// find_dialog.c //
+LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+
+// menus.c //
+BOOL GetCheckedState(HMENU hmenu, UINT nID, BOOL bToggle);
+void SaveMRUInfo(LPCTSTR szFullPath);
+void PopulateFavourites(void);
+void PopulateMRUList(void);
+void FixReadOnlyMenu(void);
+void FixMRUMenus(void);
+BOOL CreateMainMenu(HWND hwnd);
+
+
+// metapad.c //
+void ReportError(UINT);
+void ReportLastError(void);
+LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam);
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow);
+
+
+// print.c //
+LRESULT APIENTRY PageSetupProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK AbortDlgProc(HDC hdc, int nCode);
+LRESULT CALLBACK AbortPrintJob(HWND hwndDlg, UINT message, WPARAM wParam, LPARAM lParam);
+void PrintContents(void);
+
+
+// settings_dialog.c //
 BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK Advanced2PageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK GeneralPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam);
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow);
+int CALLBACK SheetInitProc(HWND hwndDlg, UINT uMsg, LPARAM lParam);
 
 
 // language_plugin.c //

@@ -102,13 +102,21 @@
     <None Include="metapad.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="chrome.c" />
+    <ClCompile Include="dialogs.c" />
     <ClCompile Include="dpi.c" />
+    <ClCompile Include="editor.c" />
     <ClCompile Include="encoding.c" />
     <ClCompile Include="external_viewers.c" />
     <ClCompile Include="file_load.c" />
     <ClCompile Include="file_save.c" />
     <ClCompile Include="file_utils.c" />
+    <ClCompile Include="find_dialog.c" />
+    <ClCompile Include="menus.c" />
     <ClCompile Include="metapad.c" />
+    <ClCompile Include="pch.c" />
+    <ClCompile Include="print.c" />
+    <ClCompile Include="settings_dialog.c" />
     <ClCompile Include="settings_load.c" />
     <ClCompile Include="settings_save.c" />
     <ClCompile Include="strings.c" />
@@ -126,6 +134,7 @@
     <ClInclude Include="include\metapad.h" />
     <ClInclude Include="include\resource.h" />
     <ClInclude Include="include\w32crt.h" />
+    <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="metapad.manifest" />

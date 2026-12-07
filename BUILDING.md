@@ -21,6 +21,29 @@ Output: `bin\<Platform>\<Configuration>\metapadX.exe` (plus `metapadX.pdb`).
 
 The C runtime is linked statically, so the executable runs without the Visual C++ Redistributable.
 
+## Source files
+
+| File | What it holds |
+|------|---------------|
+| `metapad.c` | The main window's window procedure (menu commands), startup, the global variables |
+| `chrome.c` | Toolbar, status bar, window caption; the editor's margins and zoom for the DPI |
+| `editor.c` | The editor control: creation, its window procedure, fonts, tab stops, Go To |
+| `find_dialog.c` | The Find and Replace dialogs |
+| `menus.c` | Main menu, recent files, favorites |
+| `dialogs.c` | About, Go To, Add Favorite and code page dialogs |
+| `settings_dialog.c` | The Settings dialog's pages |
+| `print.c` | Printing and page setup |
+| `file_load.c`, `file_save.c`, `file_utils.c` | Opening, saving, searching and replacing |
+| `settings_load.c`, `settings_save.c` | Settings in the registry or the portable INI file |
+| `encoding.c` | Text encodings, line endings, base-N numbers |
+| `strings.c` | The string table, language plugins, escape sequences |
+| `dpi.c` | High-DPI helpers |
+| `external_viewers.c` | Opening the file in the external viewers |
+| `pch.h` | The headers every source file includes first |
+
+A function used by another source file is declared in `include/metapad.h`, under its file's
+name. Global variables are declared in `include/globals.h`.
+
 ## Configurations
 
 | Configuration | Subsystem |

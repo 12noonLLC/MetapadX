@@ -1,0 +1,496 @@
+/****************************************************************************/
+/*                                                                          */
+/*   metapad 3.6+                                                           */
+/*                                                                          */
+/*   Copyright (C) 2026 12noon LLC                                          */
+/*   Copyright (C) 2021 SoBiT Corp                                          */
+/*   Copyright (C) 2013 Mario Rugiero                                       */
+/*   Copyright (C) 1999-2011 Alexander Davidson                             */
+/*                                                                          */
+/*   This program is free software: you can redistribute it and/or modify   */
+/*   it under the terms of the GNU General Public License as published by   */
+/*   the Free Software Foundation, either version 3 of the License, or      */
+/*   (at your option) any later version.                                    */
+/*                                                                          */
+/*   This program is distributed in the hope that it will be useful,        */
+/*   but WITHOUT ANY WARRANTY; without even the implied warranty of         */
+/*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the          */
+/*   GNU General Public License for more details.                           */
+/*                                                                          */
+/*   You should have received a copy of the GNU General Public License      */
+/*   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
+/*                                                                          */
+/****************************************************************************/
+
+/**
+ * @file chrome.c
+ * @brief The toolbar, the status bar and the window caption, and the editor's margins and zoom
+ * for the window's DPI.
+ */
+
+#include "pch.h"
+
+#ifndef TBSTYLE_FLAT
+#define TBSTYLE_FLAT 0x0800
+#endif
+
+
+/**
+ * Get status bar height.
+ *
+ * @return Statusbar's height if bShowStatus, 0 otherwise.
+ */
+int GetStatusHeight(void){
+	return (bShowStatus ? nStatusHeight : 0);
+}
+
+/**
+ * Get toolbar height.
+ *
+ * @return Toolbar's height if bShowToolbar, 0 otherwise.
+ */
+int GetToolbarHeight(void){
+	return (bShowToolbar ? nToolbarHeight : 0);
+}
+
+/*
+ * Toolbar images: glyphs of the Windows icon font (Segoe Fluent Icons, or Segoe MDL2 Assets on
+ * Windows 10, which share these code points), drawn for the window's DPI so they stay sharp at
+ * any scale. See CreateGlyphImageList.
+ */
+enum {
+	TBG_NEW, TBG_OPEN, TBG_SAVE, TBG_RELOAD, TBG_VIEWER, TBG_VIEWER2, TBG_PRINT,
+	TBG_FIND, TBG_REPLACE, TBG_CUT, TBG_COPY, TBG_PASTE, TBG_UNDO, TBG_REDO,
+	TBG_WORDWRAP, TBG_FONT, TBG_ONTOP, TBG_OPTIONS, TBG_COUNT
+};
+static const WCHAR ToolbarGlyphs[TBG_COUNT] = {
+	0xE8A5,	// Document: New
+	0xE8E5,	// OpenFile: Open
+	0xE74E,	// Save
+	0xE72C,	// Refresh: Reload
+	0xE8A7,	// OpenInNewWindow: primary viewer
+	0xE7AC,	// OpenWith: secondary viewer
+	0xE749,	// Print
+	0xE721,	// Search: Find
+	0xE8AB,	// Switch: Replace
+	0xE8C6,	// Cut
+	0xE8C8,	// Copy
+	0xE77F,	// Paste
+	0xE7A7,	// Undo
+	0xE7A6,	// Redo
+	0xE751,	// ReturnKey: Word wrap
+	0xE8D2,	// Font: primary/secondary font
+	0xE718,	// Pin: Always on top
+	0xE713,	// Setting: Options
+};
+static HIMAGELIST himlToolbar = NULL, himlToolbarDisabled = NULL;
+
+void CreateToolbar(void)
+{
+	DWORD dwStyle = WS_CHILD | WS_CLIPSIBLINGS | TBSTYLE_TOOLTIPS;
+	UINT dpi = DpiForWindow(hwnd);
+	int i, cxGlyph = ScaleForDpi(16, dpi);
+	RECT rect;
+
+	TBBUTTON tbButtons [] = {
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_NEW, ID_MYFILE_NEW, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_OPEN, ID_MYFILE_OPEN, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_SAVE, ID_MYFILE_SAVE, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_RELOAD, ID_RELOAD_CURRENT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_VIEWER, ID_FILE_LAUNCHVIEWER, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_VIEWER2, ID_LAUNCH_SECONDARY_VIEWER, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_PRINT, ID_PRINT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_FIND, ID_FIND, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_REPLACE, ID_REPLACE, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_CUT, ID_MYEDIT_CUT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_COPY, ID_MYEDIT_COPY, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_PASTE, ID_MYEDIT_PASTE, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_UNDO, ID_MYEDIT_UNDO, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_REDO, ID_MYEDIT_REDO, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_WORDWRAP, ID_EDIT_WORDWRAP, TBSTATE_ENABLED, BTNS_CHECK},
+	{TBG_FONT, ID_FONT_PRIMARY, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_ONTOP, ID_ALWAYSONTOP, TBSTATE_ENABLED, BTNS_BUTTON},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_OPTIONS, ID_VIEW_OPTIONS, TBSTATE_ENABLED, BTNS_BUTTON},
+	};
+
+	if (!options.bUnFlatToolbar)
+		dwStyle |= TBSTYLE_FLAT;
+	for (i = 0; i < (int)ARRAYSIZE(tbButtons); i++) {
+		if (tbButtons[i].fsStyle & BTNS_SEP)
+			tbButtons[i].iBitmap = ScaleForDpi(8, dpi);	//separator width
+	}
+
+	// The toolbar does not own its image lists. The one these replace belonged to a toolbar that is gone.
+	if (himlToolbar) ImageList_Destroy(himlToolbar);
+	if (himlToolbarDisabled) ImageList_Destroy(himlToolbarDisabled);
+	himlToolbar = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, GetSysColor(COLOR_BTNTEXT));
+	himlToolbarDisabled = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, GetSysColor(COLOR_GRAYTEXT));
+
+	toolbar = CreateWindowEx(0, TOOLBARCLASSNAME, NULL, dwStyle, 0, 0, 0, 0,
+		hwnd, (HMENU)ID_TOOLBAR, hinstThis, NULL);
+	if (!toolbar) {
+		ReportLastError();
+		return;
+	}
+	SendMessage(toolbar, TB_BUTTONSTRUCTSIZE, (WPARAM)sizeof(TBBUTTON), 0);
+	SendMessage(toolbar, TB_SETIMAGELIST, 0, (LPARAM)himlToolbar);
+	SendMessage(toolbar, TB_SETDISABLEDIMAGELIST, 0, (LPARAM)himlToolbarDisabled);
+	SendMessage(toolbar, TB_SETPADDING, 0, MAKELPARAM(ScaleForDpi(7, dpi), ScaleForDpi(6, dpi)));
+	SendMessage(toolbar, TB_ADDBUTTONS, (WPARAM)ARRAYSIZE(tbButtons), (LPARAM)tbButtons);
+	SendMessage(toolbar, TB_AUTOSIZE, 0, 0);
+	if (bShowToolbar)
+		ShowWindow(toolbar, SW_SHOW);
+
+	GetWindowRect(toolbar, &rect);
+	nToolbarHeight = rect.bottom - rect.top;
+}
+
+static HFONT hfontStatus = NULL;	//the status bar's font, for the window's DPI
+static int nStatusCharWidth = 0;	//width of a digit in hfontStatus: the unit of the status bar's pane widths
+
+/**
+ * Gives the status bar the system's status bar font, for the window's DPI, and measures it.
+ */
+void SetStatusbarFont(void)
+{
+	UINT dpi = DpiForWindow(hwnd);
+	HFONT hfont, hfontOld;
+	RECT rect;
+	SIZE sz;
+	HDC dc;
+
+	if ((hfont = CreateStatusFontForDpi(dpi)) == NULL) return;
+	SendMessage(status, WM_SETFONT, (WPARAM)hfont, FALSE);
+	if (hfontStatus) DeleteObject(hfontStatus);
+	hfontStatus = hfont;
+
+	SendMessage(status, WM_SIZE, 0, 0);	//the status bar takes its height from its font
+	GetWindowRect(status, &rect);
+	nStatusHeight = rect.bottom - rect.top - ScaleForDpi(5, dpi);
+
+	dc = GetDC(status);
+	hfontOld = (HFONT)SelectObject(dc, hfontStatus);
+	nStatusCharWidth = GetTextExtentPoint32(dc, _T("0"), 1, &sz) ? sz.cx : ScaleForDpi(6, dpi);
+	SelectObject(dc, hfontOld);
+	ReleaseDC(status, dc);
+
+	nFormat &= ~(1 << 30);	//measure the encoding pane again
+	InvalidateRect(status, NULL, TRUE);
+}
+
+void CreateStatusbar(void)
+{
+	int nPaneSizes[NUMSTATPANES] = {0};
+
+	status = CreateWindowEx(
+		WS_EX_DLGMODALFRAME,
+		STATUSCLASSNAME,
+		_T(""),
+		WS_VISIBLE | WS_CHILD | WS_CLIPSIBLINGS | SBT_NOBORDERS | SBARS_SIZEGRIP,
+		0, 0, 0, 0,
+		hwnd,
+		(HMENU) ID_STATUSBAR,
+		hinstThis,
+		NULL);
+
+	SetStatusbarFont();
+	SendMessage(status, SB_SETPARTS, NUMSTATPANES, (DWORD_PTR)(LPINT)nPaneSizes);
+}
+
+/**
+ * Sets the editor's left margin: the selection margin, in pixels at 96 DPI, for the window's DPI.
+ */
+void SetEditorMargins(void)
+{
+	SendMessage(client, EM_SETMARGINS, (WPARAM)EC_LEFTMARGIN, MAKELPARAM(ScaleForDpi(options.nSelectionMarginWidth, DpiForWindow(hwnd)), 0));
+}
+
+static UINT nEditorZoomDpi = 0;	//the window DPI the editor's zoom allows for; 0: the system DPI (no zoom)
+
+/**
+ * Keeps the editor's text the right size on a monitor whose DPI differs from the system DPI.
+ *
+ * The Rich Edit control turns point sizes into pixels at the system DPI (the DPI of the main
+ * monitor when the user signed in), whatever monitor it is on. Zooming by the window's DPI over
+ * that makes up the difference without setting the text again, which would empty the undo
+ * buffer. Any zoom the user set (Ctrl+wheel) is kept.
+ */
+void SyncEditorZoom(void)
+{
+	UINT dpi = DpiForWindow(hwnd);
+	UINT from = nEditorZoomDpi ? nEditorZoomDpi : GetDpiForSystem();
+	int num = 0, den = 0, a, b, t;
+
+	if (!client || dpi == from) {
+		nEditorZoomDpi = dpi;
+		return;
+	}
+	SendMessage(client, EM_GETZOOM, (WPARAM)&num, (LPARAM)&den);
+	if (num <= 0 || den <= 0) num = den = 1;	//0/0: no zoom
+	num *= (int)dpi;
+	den *= (int)from;
+	for (a = num, b = den; b; t = a % b, a = b, b = t) ;	//greatest common divisor
+	num /= a;
+	den /= a;
+	SendMessage(client, EM_SETZOOM, (WPARAM)(num == den ? 0 : num), (LPARAM)(num == den ? 0 : den));
+	nEditorZoomDpi = dpi;
+}
+
+/**
+ * Rebuilds what depends on the window's DPI, the system colours or the system fonts: toolbar
+ * glyphs, status bar font, editor margin and zoom. Then lays out the window again.
+ */
+void RefreshChrome(void)
+{
+	RECT rect;
+
+	if (toolbar && IsWindow(toolbar)) {
+		DestroyWindow(toolbar);
+		toolbar = NULL;
+		CreateToolbar();
+	}
+	if (status && IsWindow(status))
+		SetStatusbarFont();
+	if (client) {
+		SetEditorMargins();
+		SyncEditorZoom();
+	}
+	GetClientRect(hwnd, &rect);
+	SendMessage(hwnd, WM_SIZE, SIZE_RESTORED, MAKELPARAM(rect.right, rect.bottom));
+	UpdateStatus(TRUE);
+}
+
+/**
+ * Frees the toolbar images and status bar font, detaching them first from the controls,
+ * which may outlive this call while the main window is destroyed.
+ */
+void FreeChrome(void)
+{
+	if (toolbar && IsWindow(toolbar)) {
+		SendMessage(toolbar, TB_SETIMAGELIST, 0, 0);
+		SendMessage(toolbar, TB_SETDISABLEDIMAGELIST, 0, 0);
+	}
+	if (status && IsWindow(status))
+		SendMessage(status, WM_SETFONT, 0, FALSE);
+	if (himlToolbar) ImageList_Destroy(himlToolbar);
+	if (himlToolbarDisabled) ImageList_Destroy(himlToolbarDisabled);
+	if (hfontStatus) DeleteObject(hfontStatus);
+	himlToolbar = himlToolbarDisabled = NULL;
+	hfontStatus = NULL;
+	FreeDpiResources();
+}
+
+void UpdateWindowText(void) {
+	LPCTSTR szBuffer = GetShadowBuffer(NULL);
+	bLoading = TRUE;
+	RestoreClientView(0, FALSE, TRUE, TRUE);
+	SetTabStops();
+	SetWindowText(client, szBuffer);
+	bLoading = FALSE;
+	SendMessage(client, EM_EMPTYUNDOBUFFER, 0, 0);
+	UpdateStatus(TRUE);
+	RestoreClientView(0, TRUE, TRUE, TRUE);
+	InvalidateRect(client, NULL, TRUE);
+}
+
+/**
+ * Updates window title to reflect current working file's name and state.
+ */
+void UpdateCaption(void) {
+	USHORT u;
+	LPTSTR sz = NULL;
+	if (!szCaptionFile) {
+		if (szFile && *szFile){
+			GetReadableFilename(szFile, &sz);
+			SSTRCPYAO(szCaptionFile, sz, 32, 8);
+			FREE(sz);
+			if (options.bNoCaptionDir && (sz = lstrrchr(szCaptionFile+8, _T('\\'))))
+				lstrcpy(szCaptionFile+8, sz+1);
+		} else
+			SSTRCPYAO(szCaptionFile, GetString(IDS_NEW_FILE), 32, 8);
+		szCaptionFile[5] = szCaptionFile[7] = _T(' ');
+		szCaptionFile[6] = _T('*');
+		u = (USHORT)lstrlen(szCaptionFile+8);
+		*((LPWORD)szCaptionFile+1) = u;
+		lstrcat(szCaptionFile+8, GetString(STR_CAPTION_FILE));
+		*((LPWORD)szCaptionFile) = (USHORT)lstrlen(szCaptionFile+8) - u - 1;
+		lstrcat(szCaptionFile+8, GetString(IDS_READONLY_INDICATOR));
+		szCaptionFile[u + 8 + *((LPWORD)szCaptionFile)] = _T('\0');
+	}
+	u = *((LPWORD)szCaptionFile+1) + 8;
+	szCaptionFile[u] = _T(' ');
+	if (bReadOnly) 
+		szCaptionFile[u + *((LPWORD)szCaptionFile)] = _T(' ');
+	SetWindowText(hwnd, szCaptionFile + (bDirtyFile ? 5 : 8));
+	szCaptionFile[u] = _T('\0');
+	szCaptionFile[u + *((LPWORD)szCaptionFile)] = _T('\0');
+}
+
+void QueueUpdateStatus(){
+	if (!tmrUpdate)
+		tmrUpdate = SetTimer(hwnd, IDT_UPDATE, 16, NULL);
+	else if (updateThrottle - GetTickCount() < THROTTLEMAX)
+		updateThrottle += MIN(updateTime/2, 96);
+}
+
+void UpdateStatus(BOOL refresh) {
+	static TCHAR szPane[48];
+	static CHARRANGE oldcr = {0}, ecr = {0};
+	static int nPaneSizes[NUMSTATPANES] = {0};
+	int txtScale;
+	static BYTE chkhash[32];
+	int tpsz[NUMSTATPANES] = {0};
+	DWORD i, j, st, bytes, chars;
+	LONG lLine = -1, lLines, lCol;
+	BOOL full = TRUE, statup = FALSE, oldDirty = bDirtyFile;
+	CHARRANGE cr;
+	LPCTSTR szBuf;
+	HDC dc;
+	HFONT hfontOld;
+	SIZE sz;
+
+	if (!bStarted) return;
+	bDirtyStatus |= refresh;
+	KillTimer(hwnd, IDT_UPDATE);
+	tmrUpdate = 0;
+	st = GetTickCount();
+	if (st < updateThrottle && (i = updateThrottle - st) < THROTTLEMAX*4) {
+		//printf("\n++++%d", (updateThrottle - st));
+		full = FALSE;
+	}
+	txtScale = nStatusCharWidth ? nStatusCharWidth : 6;
+	//printf("\n....%d", updateTime);
+
+	if (full) {
+		if (bDirtyStatus){
+			if (status && bShowStatus){
+				//printf("F");
+				if (!((nFormat >> 30) & 1)) {
+					lstrcpy(szPane, _T("  "));
+					if (nFormat >> 31)
+						wsprintf(szPane+2, GetString(FC_ENC_CODEPAGE), (WORD)nFormat);
+					else
+						lstrcpy(szPane+2, GetString((WORD)nFormat));
+					lstrcat(szPane+3, _T(" "));
+					lstrcat(szPane+4, GetString((nFormat >> 16) & 0xfff));
+					dc = GetDC(status);
+					hfontOld = (HFONT)SelectObject(dc, hfontStatus);
+					GetTextExtentPoint32(dc, szPane, lstrlen(szPane), &sz);
+					nPaneSizes[SBPANE_TYPE] = sz.cx + txtScale * 2;
+					SelectObject(dc, hfontOld);
+					ReleaseDC(status, dc);
+					SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_TYPE, (LPARAM)(LPTSTR)szPane);
+					nFormat |= (1<<30);
+				}
+				if (!bLoading) {
+					wsprintf(szPane, GetString(IDS_STATFMT_BYTES), FormatNumber(bytes = CalcTextSize(NULL, NULL, 0, nFormat, TRUE, &chars), options.bDigitGrp, 0, 0));
+					nPaneSizes[SBPANE_SIZE] = txtScale * (lstrlen(szPane) - 1);
+					SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_SIZE, (LPARAM)(LPTSTR)szPane);
+				}
+				statup = TRUE;
+			} else
+				chars = GetTextChars(NULL);
+
+			if (!bLoading) {
+				bDirtyFile = TRUE;
+				if (chars == savedChars && (!chars || savedFormat == (nFormat & 0x8fffffff))) {
+					if (!chars) bDirtyFile = FALSE;
+					else {
+						j = 32 / sizeof(TCHAR);
+						szBuf = GetShadowRange(0, j, -1, &i, NULL);
+						if (!memcmp(szBuf, savedHead, i * sizeof(TCHAR))) {
+							szBuf = GetShadowRange(chars < j ? 0 : chars-j, chars, -1, &i, NULL);
+							if (!memcmp(szBuf, savedFoot, i * sizeof(TCHAR))) {
+								if ((chars *= sizeof(TCHAR)) <= 64) bDirtyFile = FALSE;
+								else {
+									szBuf = GetShadowBuffer(&i);
+									EvaHash(((LPBYTE)szBuf)+32, chars-64, chkhash);
+									if (!memcmp(savedHash, chkhash, 32))
+										bDirtyFile = FALSE;
+								}
+							}
+						}
+					}
+				}
+			}
+
+			if (!szCaptionFile || oldDirty != bDirtyFile)
+				UpdateCaption();
+
+			if (toolbar && bShowToolbar) {
+				SendMessage(toolbar, TB_CHECKBUTTON, (WPARAM)ID_EDIT_WORDWRAP, MAKELONG(bWordWrap, 0));
+				SendMessage(toolbar, TB_CHECKBUTTON, (WPARAM)ID_FONT_PRIMARY, MAKELONG(bPrimaryFont, 0));
+				SendMessage(toolbar, TB_CHECKBUTTON, (WPARAM)ID_ALWAYSONTOP, MAKELONG(bAlwaysOnTop, 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_RELOAD_CURRENT, MAKELONG(SCNUL(szFile)[0] != _T('\0'), 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_UNDO, MAKELONG(SendMessage(client, EM_CANUNDO, 0, 0), 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_REDO, MAKELONG(SendMessage(client, EM_CANREDO, 0, 0), 0));
+			}
+		}
+	}
+	if (bDirtyStatus) {
+		//printf("D");
+		if (bInsertMode) 	lstrcpy(szPane, GetString(IDS_STATFMT_INS));
+		else 				lstrcpy(szPane, GetString(IDS_STATFMT_OVR));
+		nPaneSizes[SBPANE_INS] = 4 * txtScale + ScaleForDpi(7, DpiForWindow(hwnd));
+		SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_INS, (LPARAM)(LPTSTR)szPane);
+		statup = TRUE;
+	}
+
+	if (!bLoading && ((status && bShowStatus) || (full && toolbar && bShowToolbar))){
+		lCol = GetColNum(-1, -1, NULL, &lLine, &cr);
+		if (full && toolbar && bShowToolbar) {
+			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_CUT, MAKELONG((cr.cpMin != cr.cpMax), 0));
+			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_COPY, MAKELONG((cr.cpMin != cr.cpMax), 0));
+			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_PASTE, MAKELONG(IsClipboardFormatAvailable(_CF_TEXT), 0));
+		}
+	}
+	if (status && bShowStatus && (bDirtyStatus || cr.cpMin != oldcr.cpMin || cr.cpMax != oldcr.cpMax)) {
+		if (!bLoading) {
+			//printf("s");
+			oldcr = full ? cr : ecr;
+			lLines = SendMessage(client, EM_GETLINECOUNT, 0, 0);
+			wsprintf(szPane, GetString(IDS_STATFMT_LINE), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), FormatNumber(lLines, options.bDigitGrp, 0, 1));
+			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_LINE, (LPARAM)(LPTSTR)szPane);
+			nPaneSizes[SBPANE_LINE] = txtScale * lstrlen(szPane);
+			wsprintf(szPane, GetString(IDS_STATFMT_COL), lCol);
+			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_COL, (LPARAM)(LPTSTR)szPane);
+			nPaneSizes[SBPANE_COL] = txtScale * lstrlen(szPane) + ScaleForDpi(2, DpiForWindow(hwnd));
+
+			if (cr.cpMax > cr.cpMin) {
+				*szPane = 0;
+				if (full)
+					wsprintf(szPane, GetString(IDS_STATFMT_BYTES), FormatNumber(CalcTextSize(NULL, &cr, 0, nFormat, FALSE, NULL), options.bDigitGrp, 0, 0));
+				i = GetColNum(cr.cpMin, -1, NULL, &lLine, NULL);
+				j = GetColNum(cr.cpMax, -1, NULL, &lLines, NULL);
+				wsprintf(szPane+24, GetString(IDS_STATFMT_LINES), FormatNumber(lLines-lLine+1, options.bDigitGrp, 0, 0));
+				wsprintf(szStatusMessage, GetString(IDS_STATFMT_SEL), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), i, FormatNumber(lLines+1, options.bDigitGrp, 0, 1), j, szPane+24, szPane);
+			} else
+				*szStatusMessage = 0;
+		}
+		nPaneSizes[SBPANE_MESSAGE] = txtScale * (lstrlen(szStatusMessage) + 5);
+		SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_MESSAGE | SBT_NOBORDERS, (LPARAM)szStatusMessage);
+		statup = TRUE;
+	}
+	if (statup) {
+		//printf("u");
+		for (i = 0; i < NUMSTATPANES; i++)
+			tpsz[i] = (i ? tpsz[i-1] : 0) + nPaneSizes[i];
+		SendMessage(status, SB_SETPARTS, NUMSTATPANES, (DWORD_PTR)(LPINT)tpsz);
+	}
+
+	if (full){
+		bDirtyStatus = FALSE;
+		updateTime = (i = GetTickCount()) - st;
+		updateThrottle = i + updateTime;
+		//printf("\n%d", (int)(updateTime / 2));
+	} else
+		tmrUpdate = SetTimer(hwnd, IDT_UPDATE, 64, NULL);
+}

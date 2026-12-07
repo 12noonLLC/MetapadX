@@ -24,15 +24,8 @@
  * @brief High-DPI helpers. See dpi.h.
  */
 
-#define WIN32_LEAN_AND_MEAN
-#define _WIN32_WINNT 0x0A00	// Windows 10 and later
-
-#include <windows.h>
-#include <commctrl.h>
-#include <tchar.h>
+#include "pch.h"
 #include <strsafe.h>
-
-#include "include/dpi.h"
 
 #define BASE_DPI 96		// USER_DEFAULT_SCREEN_DPI: 100%
 #define DIALOG_FONT_POINTS 8	// the size of DEFAULT_GUI_FONT (MS Shell Dlg), which metapad's dialogs are laid out for

@@ -22,22 +22,7 @@
 /****************************************************************************/
 
 
-#define WIN32_LEAN_AND_MEAN
-#define _WIN32_WINNT 0x0A00	// Windows 10 and later
-
-#include <windows.h>
-#include <commctrl.h>
-#include <tchar.h>
-
-#ifdef UNICODE
-#include <wchar.h>
-#endif
-
-#include "include/resource.h"
-#include "include/globals.h"
-#include "include/macros.h"
-#include "include/encoding.h"
-#include "include/dpi.h"
+#include "pch.h"
 
 
 #define WS_EX_LAYOUTRTL	0x00400000L

@@ -21,15 +21,7 @@
 /*                                                                          */
 /****************************************************************************/
 
-#define WIN32_LEAN_AND_MEAN
-#define _WIN32_WINNT 0x0A00	// Windows 10 and later
-
-#include <windows.h>
-#include <tchar.h>
-
-#ifdef UNICODE
-#include <wchar.h>
-#endif
+#include "pch.h"
 
 #undef _tWinMain
 #ifdef _UNICODE

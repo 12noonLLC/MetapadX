@@ -26,16 +26,7 @@
  * @brief External viewers functions.
  */
 
-#define WIN32_LEAN_AND_MEAN
-#define _WIN32_WINNT 0x0A00	// Windows 10 and later
-
-#include <windows.h>
-#include <tchar.h>
-#include <shellapi.h>
-
-#include "include/globals.h"
-#include "include/macros.h"
-#include "include/metapad.h"
+#include "pch.h"
 
 /**
  * Try to execute a third party program.

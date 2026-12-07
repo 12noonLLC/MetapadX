@@ -17,7 +17,9 @@ mkdir -p "$out"
 
 cc=x86_64-w64-mingw32-gcc
 # -fcommon:        globals are defined (not just declared) in shared headers, as MSVC allows.
-cflags=(-O1 -fcommon -I"$root/include" -DNDEBUG "${defs[@]}")
+# -Werror=implicit-function-declaration: a function called from another source file needs
+#                  its prototype in metapad.h.
+cflags=(-O1 -fcommon -Werror=implicit-function-declaration -I"$root/include" -DNDEBUG "${defs[@]}")
 
 objs=()
 for src in "$root"/*.c; do
