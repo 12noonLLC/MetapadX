@@ -27,6 +27,13 @@
 #include <crtdbg.h>
 #endif
 
+#ifdef _MSC_VER
+// metapad X's manifest asks for version 6 of the common controls, whose image lists draw with
+// the alpha channel (the toolbar glyphs rely on it). The test host's does not, so ask for it
+// here too: the manifest embedded in this DLL binds its comctl32 imports to version 6.
+#pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+#endif
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 TEST_MODULE_INITIALIZE(InitializeMetapadGlobals)
