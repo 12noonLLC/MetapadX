@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    metapad X unit tests: a DLL of Microsoft C++ Unit Test Framework tests. Run them in
+    Visual Studio's Test Explorer, or with vstest.console.exe (as CI does).
+
+    The DLL compiles the metapad sources under test itself (encoding.c, dpi.c, strings.c,
+    file_utils.c) with stubs for the rest of the program (stubs.c), and with test_hooks.h
+    force-included so that error messages are recorded instead of shown in message boxes.
+
+    x64 only: tests run on the build machine, and CI's runners are x64.
+    The test framework's library uses the DLL C runtime, so this project does too (/MD).
+  -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{A1BF25C8-FF85-461D-BACB-7063A5013786}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>metapadXTests</RootNamespace>
+    <ProjectSubType>NativeUnitTestProject</ProjectSubType>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <MetapadDebug>false</MetapadDebug>
+    <MetapadDebug Condition="$(Configuration.StartsWith('Debug'))">true</MetapadDebug>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>$(MetapadDebug)</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <TargetName>metapadX.Tests</TargetName>
+    <OutDir>$(MSBuildProjectDirectory)\..\bin\tests\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\obj\tests\$(Platform)\$(Configuration)\</IntDir>
+    <LinkIncremental>$(MetapadDebug)</LinkIncremental>
+    <!-- The C++ Unit Test Framework, part of Visual Studio's "Desktop development with C++". -->
+    <UnitTestDir>$(VCInstallDir)Auxiliary\VS\UnitTest\</UnitTestDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(UnitTestDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ForcedIncludeFiles>$(MSBuildProjectDirectory)\test_hooks.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <UseFullPaths>true</UseFullPaths>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(UnitTestDir)lib\$(PlatformTarget);$(UnitTestDir)lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(MetapadDebug)'=='true'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(MetapadDebug)'!='true'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="DpiTests.cpp" />
+    <ClCompile Include="EncodingTests.cpp" />
+    <ClCompile Include="FileUtilsTests.cpp" />
+    <ClCompile Include="StringsTests.cpp" />
+    <ClCompile Include="TestModule.cpp" />
+    <ClCompile Include="stubs.c" />
+    <ClCompile Include="..\dpi.c" />
+    <ClCompile Include="..\encoding.c" />
+    <ClCompile Include="..\file_utils.c" />
+    <ClCompile Include="..\strings.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="metapad_api.h" />
+    <ClInclude Include="test_hooks.h" />
+    <ClInclude Include="test_support.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

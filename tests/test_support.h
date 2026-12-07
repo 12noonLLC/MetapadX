@@ -1,0 +1,54 @@
+/****************************************************************************/
+/*                                                                          */
+/*   metapad X                                                              */
+/*                                                                          */
+/*   Copyright (C) 2026 12noon LLC                                          */
+/*                                                                          */
+/*   This program is free software: you can redistribute it and/or modify   */
+/*   it under the terms of the GNU General Public License as published by   */
+/*   the Free Software Foundation, either version 3 of the License, or      */
+/*   (at your option) any later version.                                    */
+/*                                                                          */
+/*   This program is distributed in the hope that it will be useful,        */
+/*   but WITHOUT ANY WARRANTY; without even the implied warranty of         */
+/*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the          */
+/*   GNU General Public License for more details.                           */
+/*                                                                          */
+/*   You should have received a copy of the GNU General Public License      */
+/*   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
+/*                                                                          */
+/****************************************************************************/
+
+/**
+ * @file test_support.h
+ * @brief What stubs.c gives the tests: metapad's globals set up as the program would,
+ *        and the messages the code under test reported.
+ */
+
+#ifndef TEST_SUPPORT_H
+#define TEST_SUPPORT_H
+
+#include <windows.h>
+
+/** Sets the globals the code under test reads, as metapad's startup does. Call before each test. */
+void TestResetGlobals(void);
+
+/** Sets the current file format (metapad's nFormat): an FC_ENC_* value, or 0x80000000 | a code page. */
+void TestSetFileFormat(DWORD format);
+
+/** Seeds metapad's pseudo-random generator (the \$ wildcard), so a test can repeat its output. */
+void TestSetRandomSeed(DWORD seed);
+
+/** The number of messages reported (ERROROUT, MSGOUT, ReportLastError) since the last reset. */
+int TestMessageCount(void);
+
+/** The text of the last message reported, or an empty string. */
+LPCWSTR TestLastMessage(void);
+
+/** Allocates from metapad's heap, as the code under test does; for buffers it may free or replace. */
+LPVOID TestHeapAlloc(SIZE_T bytes);
+
+/** Frees memory the code under test allocated from metapad's heap. NULL is ignored. */
+void TestHeapFree(LPVOID p);
+
+#endif

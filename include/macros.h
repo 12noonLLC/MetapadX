@@ -24,9 +24,16 @@
 #ifndef MACROS_H
 #define MACROS_H
 
+//The unit tests define these first, to record messages instead of showing them (see tests/test_hooks.h).
+#ifndef ERROROUT
 #define ERROROUT(_x) MessageBox(hwnd, _x, GetString(STR_METAPAD), MB_OK | MB_ICONEXCLAMATION)
+#endif
+#ifndef MSGOUT
 #define MSGOUT(_x) MessageBox(hwnd, _x, GetString(STR_METAPAD), MB_OK | MB_ICONINFORMATION)
+#endif
+#ifndef DBGOUT
 #define DBGOUT(_x, _y) MessageBox(hwnd, _x, _y, MB_OK | MB_ICONEXCLAMATION)
+#endif
 
 #define MAX(x,y)		((x)>(y)?(x):(y))
 #define MIN(x,y)		((x)<(y)?(x):(y))

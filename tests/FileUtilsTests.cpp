@@ -1,0 +1,313 @@
+/****************************************************************************/
+/*                                                                          */
+/*   metapad X                                                              */
+/*                                                                          */
+/*   Copyright (C) 2026 12noon LLC                                          */
+/*                                                                          */
+/*   This program is free software: you can redistribute it and/or modify   */
+/*   it under the terms of the GNU General Public License as published by   */
+/*   the Free Software Foundation, either version 3 of the License, or      */
+/*   (at your option) any later version.                                    */
+/*                                                                          */
+/*   This program is distributed in the hope that it will be useful,        */
+/*   but WITHOUT ANY WARRANTY; without even the implied warranty of         */
+/*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the          */
+/*   GNU General Public License for more details.                           */
+/*                                                                          */
+/*   You should have received a copy of the GNU General Public License      */
+/*   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
+/*                                                                          */
+/****************************************************************************/
+
+// Tests for file_utils.c: Replace All's string replacement (StrReplace), with and without
+// wildcards, and the file dialog filter strings.
+
+#include "metapad_api.h"
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace metapad_tests;
+
+namespace metapad_tests
+{
+	struct Replaced
+	{
+		int count;
+		std::wstring text;
+		DWORD length;
+	};
+
+	struct ReplaceOptions
+	{
+		bool matchCase = true;
+		bool wholeWord = false;
+		DWORD maxMatches = 0;	// 0: all
+		bool wildcards = false;	// parse the find and replace texts' escapes, as the dialogs do
+	};
+
+	/** Replaces as Replace All does: the find and replace texts as typed in the dialog. */
+	static Replaced Replace(const wchar_t* text, const wchar_t* find, const wchar_t* repl, const ReplaceOptions& o = ReplaceOptions())
+	{
+		std::vector<wchar_t> f(find, find + wcslen(find) + 1), r(repl, repl + wcslen(repl) + 1);
+		LPBYTE findSpec = nullptr, replSpec = nullptr;
+		if (o.wildcards) {
+			Assert::IsTrue(ParseForEscapeSeqs(f.data(), &findSpec, nullptr) != FALSE, find);
+			Assert::IsTrue(ParseForEscapeSeqs(r.data(), &replSpec, nullptr) != FALSE, repl);
+		}
+		LPTSTR out = nullptr;
+		DWORD len = (DWORD)wcslen(text);
+		Replaced result;
+		result.count = (int)StrReplace(text, &out, &len, f.data(), r.data(), findSpec, replSpec,
+			o.matchCase, o.wholeWord, o.maxMatches, 0, FALSE);
+		result.text = out ? out : L"(null)";
+		result.length = len;
+		TestHeapFree(out);
+		TestHeapFree(findSpec);
+		TestHeapFree(replSpec);
+		return result;
+	}
+
+	static ReplaceOptions IgnoreCase()
+	{
+		ReplaceOptions o;
+		o.matchCase = false;
+		return o;
+	}
+
+	static ReplaceOptions WholeWord()
+	{
+		ReplaceOptions o;
+		o.wholeWord = true;
+		return o;
+	}
+
+	static ReplaceOptions AtMost(DWORD n)
+	{
+		ReplaceOptions o;
+		o.maxMatches = n;
+		return o;
+	}
+
+	static ReplaceOptions Wildcards()
+	{
+		ReplaceOptions o;
+		o.wildcards = true;
+		return o;
+	}
+
+	TEST_CLASS(ReplaceTests)
+	{
+	public:
+		TEST_METHOD_INITIALIZE(Reset) { TestResetGlobals(); }
+
+		TEST_METHOD(ReplacesEveryMatch)
+		{
+			Replaced r = Replace(L"the cat sat on the mat", L"at", L"og");
+			Assert::AreEqual(3, r.count);
+			Assert::AreEqual(L"the cog sog on the mog", r.text.c_str());
+			Assert::AreEqual((int)r.text.size(), (int)r.length);
+		}
+
+		TEST_METHOD(ALongerReplacementGrowsTheText)
+		{
+			Replaced r = Replace(L"aaaa", L"a", L"bbb");
+			Assert::AreEqual(4, r.count);
+			Assert::AreEqual(L"bbbbbbbbbbbb", r.text.c_str());
+			Assert::AreEqual(12, (int)r.length);
+		}
+
+		TEST_METHOD(AShorterReplacementShrinksTheText)
+		{
+			Replaced r = Replace(L"one, two, three", L", ", L"");
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"onetwothree", r.text.c_str());
+		}
+
+		TEST_METHOD(MatchesDoNotOverlap)
+		{
+			Replaced r = Replace(L"banana", L"ana", L"_");
+			Assert::AreEqual(1, r.count);
+			Assert::AreEqual(L"b_na", r.text.c_str());
+		}
+
+		TEST_METHOD(MatchesAtTheStartAndTheEnd)
+		{
+			Replaced r = Replace(L"xmiddlex", L"x", L"[]");
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"[]middle[]", r.text.c_str());
+		}
+
+		TEST_METHOD(APartialMatchBeforeARealOne)
+		{
+			Assert::AreEqual(L"aa-b", Replace(L"aaab", L"ab", L"-b").text.c_str());
+			Assert::AreEqual(L"abab#", Replace(L"ababac", L"ac", L"#").text.c_str());
+		}
+
+		TEST_METHOD(AMatchCanBeginInsideAFailedPartialMatch)
+		{
+			Assert::AreEqual(L"a#", Replace(L"aaab", L"aab", L"#").text.c_str());
+			Assert::AreEqual(L"miss#pi", Replace(L"mississippi", L"issip", L"#").text.c_str());
+			Assert::AreEqual(L"xab#x", Replace(L"xababcx", L"abc", L"#").text.c_str());
+			Replaced r = Replace(L"AAAB aaab", L"aab", L"#", metapad_tests::IgnoreCase());
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"A# a#", r.text.c_str());
+		}
+
+		TEST_METHOD(NoMatchLeavesTheTextAlone)
+		{
+			Replaced r = Replace(L"nothing here", L"xyz", L"!");
+			Assert::AreEqual(0, r.count);
+			Assert::AreEqual(L"nothing here", r.text.c_str());
+		}
+
+		TEST_METHOD(MatchCase)
+		{
+			Replaced r = Replace(L"Cat cat CAT", L"cat", L"dog");
+			Assert::AreEqual(1, r.count);
+			Assert::AreEqual(L"Cat dog CAT", r.text.c_str());
+		}
+
+		TEST_METHOD(IgnoreCase)
+		{
+			Replaced r = Replace(L"Cat cat CAT", L"cat", L"dog", metapad_tests::IgnoreCase());
+			Assert::AreEqual(3, r.count);
+			Assert::AreEqual(L"dog dog dog", r.text.c_str());
+		}
+
+		TEST_METHOD(IgnoreCaseBeyondAscii)
+		{
+			Replaced r = Replace(L"\x00C9t\x00E9 \x00E9T\x00C9", L"\x00E9t\x00E9", L"summer", metapad_tests::IgnoreCase());
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"summer summer", r.text.c_str());
+		}
+
+		TEST_METHOD(WholeWordsOnly)
+		{
+			Replaced r = Replace(L"cat catalog bobcat cat_x (cat)", L"cat", L"dog", WholeWord());
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"dog catalog bobcat cat_x (dog)", r.text.c_str());
+		}
+
+		TEST_METHOD(TextAroundAPartOfAWordIsKept)
+		{
+			// Each rejected match lost its last character: "catalog" became "caalog".
+			Replaced r = Replace(L"catalog bobcat cats concatenate", L"cat", L"dog", WholeWord());
+			Assert::AreEqual(0, r.count);
+			Assert::AreEqual(L"catalog bobcat cats concatenate", r.text.c_str());
+			Assert::AreEqual((int)r.text.size(), (int)r.length);
+		}
+
+		TEST_METHOD(AWholeWordRightAfterAPartOfAWord)
+		{
+			Replaced r = Replace(L"catcat cat", L"cat", L"dog", WholeWord());
+			Assert::AreEqual(1, r.count);
+			Assert::AreEqual(L"catcat dog", r.text.c_str());
+		}
+
+		TEST_METHOD(AtMostNMatches)
+		{
+			Replaced r = Replace(L"a a a a", L"a", L"b", AtMost(2));
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"b b a a", r.text.c_str());
+		}
+
+		TEST_METHOD(LineBreaksCanBeReplaced)
+		{
+			Replaced r = Replace(L"one\rtwo\rthree", L"\r", L", ");
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"one, two, three", r.text.c_str());
+		}
+
+		TEST_METHOD(EmptyInputsReplaceNothing)
+		{
+			LPTSTR out = nullptr;
+			Assert::AreEqual(0, (int)StrReplace(L"text", &out, nullptr, L"", L"x", nullptr, nullptr, TRUE, FALSE, 0, 0, FALSE));
+			Assert::AreEqual(0, (int)StrReplace(L"text", &out, nullptr, nullptr, L"x", nullptr, nullptr, TRUE, FALSE, 0, 0, FALSE));
+			Assert::AreEqual(0, (int)StrReplace(nullptr, &out, nullptr, L"t", L"x", nullptr, nullptr, TRUE, FALSE, 0, 0, FALSE));
+			Assert::IsNull(out);
+		}
+
+		TEST_METHOD(ALargeTextWithManyMatches)
+		{
+			std::wstring text, expected;
+			for (int i = 0; i < 20000; i++) {
+				text += L"key=value;";
+				expected += L"key: a longer value;";
+			}
+			Replaced r = Replace(text.c_str(), L"=value", L": a longer value");
+			Assert::AreEqual(20000, r.count);
+			Assert::IsTrue(expected == r.text);
+		}
+	};
+
+	TEST_CLASS(WildcardReplaceTests)
+	{
+	public:
+		TEST_METHOD_INITIALIZE(Reset) { TestResetGlobals(); }
+
+		TEST_METHOD(UnderscoreMatchesOneCharacter)
+		{
+			Replaced r = Replace(L"cat cot cut ct", L"c\\_t", L"X", Wildcards());
+			Assert::AreEqual(3, r.count);
+			Assert::AreEqual(L"X X X ct", r.text.c_str());
+		}
+
+		TEST_METHOD(UnderscoreInTheReplacementIsTheCharacterMatched)
+		{
+			Replaced r = Replace(L"cat cot", L"c\\_t", L"<\\_>", Wildcards());
+			Assert::AreEqual(L"<a> <o>", r.text.c_str());
+		}
+
+		TEST_METHOD(StarMatchesAnyRun)
+		{
+			Replaced r = Replace(L"say \"hi\" and \"bye\"", L"\"\\*\"", L"''", Wildcards());
+			Assert::AreEqual(2, r.count);
+			Assert::AreEqual(L"say '' and ''", r.text.c_str());
+		}
+
+		TEST_METHOD(StarInTheReplacementIsTheRunMatched)
+		{
+			Replaced r = Replace(L"<b>bold</b> and <b>more</b>", L"<b>\\*</b>", L"**\\***", Wildcards());
+			Assert::AreEqual(L"**bold** and **more**", r.text.c_str());
+		}
+
+		TEST_METHOD(LiteralWildcardCharactersAreNotWild)
+		{
+			Replaced r = Replace(L"a*b a?b axb", L"a*b", L"!", Wildcards());
+			Assert::AreEqual(1, r.count);
+			Assert::AreEqual(L"! a?b axb", r.text.c_str());
+		}
+	};
+
+	TEST_CLASS(FilterStringTests)
+	{
+		static std::wstring Fixed(const wchar_t* filter)
+		{
+			wchar_t buf[128];
+			wmemset(buf, L'#', ARRAYSIZE(buf));
+			StringCchCopyW(buf, ARRAYSIZE(buf) - 2, filter);
+			FixFilterString(buf);
+			// The double-NUL-terminated list, with each NUL shown as \0.
+			size_t len = 0;
+			while (buf[len] || buf[len + 1]) len++;
+			return Visible(buf, len + 2);
+		}
+
+	public:
+		TEST_METHOD(BarsBecomeNulsAndTheListEndsWithTwo)
+		{
+			Assert::AreEqual(L"Text\\0*.txt\\0All\\0*.*\\0\\0", Fixed(L"Text|*.txt|All|*.*|").c_str());
+		}
+
+		TEST_METHOD(AMissingFinalBarIsAdded)
+		{
+			Assert::AreEqual(L"Text\\0*.txt\\0\\0", Fixed(L"Text|*.txt").c_str());
+		}
+
+		TEST_METHOD(TextWithoutBarsIsUnchanged)
+		{
+			wchar_t buf[16] = L"no bars";
+			Assert::IsTrue(FixFilterString(buf) == buf);
+			Assert::AreEqual(L"no bars", (LPCWSTR)buf);
+		}
+	};
+}

@@ -155,7 +155,7 @@ INT DecodeBase( BYTE base, LPCTSTR code, LPBYTE bin, INT len, BYTE extractMode, 
 	}
 	switch (base){
 	case 64:
-		for (len = 0, k = 0; i && ct; ct--, i--, k=(++k)%4) {
+		for (len = 0, k = 0; i && ct; ct--, i--, k=(k+1)%4) {
 			if ((v = (BYTE)*(code++)) < 0x20) {
 				ct++; k--; continue;
 			} else if (v >= 0x80 || (v=(*(lut+v) >> 9)) >= 64) {
@@ -176,7 +176,7 @@ INT DecodeBase( BYTE base, LPCTSTR code, LPBYTE bin, INT len, BYTE extractMode, 
 		return len;
 	default:
 		if (!k) bin--;
-		for (len = ct; ct; ct--, k=(++k)%w) {
+		for (len = ct; ct; ct--, k=(k+1)%w) {
 			if (!i) v = 0;
 			else {
 				i--;
@@ -233,7 +233,7 @@ INT EncodeBase( BYTE base, LPBYTE bin, LPTSTR code, INT len, LPBYTE* end ) {
 	switch (base) {
 	case 64:
 		ct = i = (((LONGLONG)len << 2) + 2) / 3;
-		for (code--, k = 0, w = 0; i; i--, k=(++k)%4, v <<= 6) {
+		for (code--, k = 0, w = 0; i; i--, k=(k+1)%4, v <<= 6) {
 			if (!k) {
 				for (v = 0, k = 3; len && k; k--, len--)
 					v |= (*bin++ << (8 * (k-1)));
@@ -241,11 +241,11 @@ INT EncodeBase( BYTE base, LPBYTE bin, LPTSTR code, INT len, LPBYTE* end ) {
 			}
 			*++code = (TCHAR)(elut[(v >> 18) & 0x3f] >> 8);
 		}
-		for (; k; k=(++k)%4, ct++)
+		for (; k; k=(k+1)%4, ct++)
 			*++code = (TCHAR)(elut[64] >> 8);
 		break;
 	default:
-		for (k = 0, code-=(w+1); len || k; k=(++k)%w) {
+		for (k = 0, code-=(w+1); len || k; k=(k+1)%w) {
 			if (!k) { len--; code+=w; ct+=w; v=*bin++; }
 			if (vs) {
 				*(code+(w-k)) = (TCHAR)(elut[v & ma] & 0x7f);
@@ -269,14 +269,16 @@ INT EncodeBase( BYTE base, LPBYTE bin, LPTSTR code, INT len, LPBYTE* end ) {
  * Reverse byte pairs.
  *
  * @param[in] buffer Pointer to the start of the data to be reversed.
- * @param[in] len Length of the data to be reversed.
+ * @param[in] len Length of the data to be reversed. An odd last byte is left as it is.
  */
 void ReverseBytes(LPBYTE buffer, ULONG len) {
 	BYTE temp;
-	for (len /= 2; len; len--){
-		temp = *buffer;
-		*buffer++ = *(buffer+1);
-		*buffer++ = temp;
+	// Not *buffer++ = *(buffer+1): that reads and modifies buffer unsequenced (undefined
+	// behavior), and GCC reads the byte after the pair.
+	for (len /= 2; len; len--, buffer += 2){
+		temp = buffer[0];
+		buffer[0] = buffer[1];
+		buffer[1] = temp;
 	}
 }
 
@@ -349,13 +351,18 @@ BOOL CanCPHaveInvalidCodes(WORD cp){
 
 
 
+/**
+ * Whether null-terminated text is UTF-8 with at least one multi-byte sequence (plain ASCII is not).
+ * Checks byte by byte, stopping at the terminator: reading the sequence as one WORD or DWORD
+ * read up to 3 bytes past the end of the text.
+ */
 BOOL IsTextUTF8(LPBYTE buf){
 	BOOL yes = 0;
 	while (*buf) {
 		if (*buf < 0x80) buf++;
-		else if ((*((PWORD)buf) & 0xc0e0) == 0x80c0){ buf+=2; yes = 1; }
-		else if ((*((PDWORD)buf) & 0xc0c0f0) == 0x8080e0){ buf+=3; yes = 1; }
-		else if ((*((PDWORD)buf) & 0xc0c0c0f8) == 0x808080f0){ buf+=4; yes = 1; }
+		else if ((buf[0] & 0xe0) == 0xc0 && (buf[1] & 0xc0) == 0x80){ buf+=2; yes = 1; }
+		else if ((buf[0] & 0xf0) == 0xe0 && (buf[1] & 0xc0) == 0x80 && (buf[2] & 0xc0) == 0x80){ buf+=3; yes = 1; }
+		else if ((buf[0] & 0xf8) == 0xf0 && (buf[1] & 0xc0) == 0x80 && (buf[2] & 0xc0) == 0x80 && (buf[3] & 0xc0) == 0x80){ buf+=4; yes = 1; }
 		else return 0;
 	}
 	return yes;
@@ -370,10 +377,10 @@ WORD GetLineFmt(LPCTSTR sz, DWORD len, WORD preferred, DWORD* nCR, DWORD* nLF, D
 	for (i = 0; (len && i++ < len) || (!len && *sz); cp = cc) {
 		if ((cc = *sz++) == _T('\r')){
 			cr++;
-			if ((nStrays || crlf) && *sz != _T('\n')) { crlf = 0; (*nStrays)++; }
+			if ((nStrays || crlf) && *sz != _T('\n')) { crlf = 0; if (nStrays) (*nStrays)++; }
 		} else if (cc == _T('\n')) {
 			lf++;
-			if ((nStrays || crlf) && cp != _T('\r')) { crlf = 0; (*nStrays)++; }
+			if ((nStrays || crlf) && cp != _T('\r')) { crlf = 0; if (nStrays) (*nStrays)++; }
 		} 
 		  else if (nSub && cc == '\x14') (*nSub)++;
 		if (cr && lf && !crlf && !nStrays) return FC_LFMT_MIXED;

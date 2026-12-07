@@ -17,8 +17,7 @@ mkdir -p "$out"
 
 cc=x86_64-w64-mingw32-gcc
 # -fcommon:        globals are defined (not just declared) in shared headers, as MSVC allows.
-# -fgnu89-inline:  match MSVC's __inline semantics (an out-of-line copy is always emitted).
-cflags=(-O1 -fcommon -fgnu89-inline -I"$root/include" -DNDEBUG "${defs[@]}")
+cflags=(-O1 -fcommon -I"$root/include" -DNDEBUG "${defs[@]}")
 
 objs=()
 for src in "$root"/*.c; do

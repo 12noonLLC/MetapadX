@@ -480,7 +480,7 @@ void UpdateSavedInfo() {
 
 
 
-__inline TCHAR CharLowerEx(TCHAR ch){
+static __inline TCHAR CharLowerEx(TCHAR ch){
 	if (ch < _T('A')) return ch;
 	else if (ch <= _T('Z')) return ch | _T(' ');
 	else if (ch < 0x80) return ch;
@@ -688,6 +688,25 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 					m = 1;
 				} else if (cg) {
 					m = 0; ilen++; continue;
+				} else {
+					// Not a whole word (or too long): keep the text, and look again from the
+					// character after the one this match began at. (This used to drop the
+					// match's last character and count the match as replaced.)
+					szIn -= (dst - pd);
+					ilen += (DWORD)(dst - pd);
+					dst = pd;
+					pd = NULL;
+					cf = cg = lg = 0;
+					m = 1;
+					if (gu) {
+						memset(cglob, 0, sizeof(cglob));
+						for (k = 0; ++k < 6; ) {
+							memset((LPTSTR*)globs[k], 0, nglob[k] * sizeof(LPCTSTR*));
+							memset((LPTSTR*)globe[k], 0, nglob[k] * sizeof(LPCTSTR*));
+						}
+					}
+					*dst++ = *szIn++;
+					continue;
 				}
 				pd = NULL;
 				cf = cg = lg = 0;
@@ -723,6 +742,18 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 					lg = 0;
 				} else 
 					m = 1;
+			}
+			if (m < 2 && !pbFindSpec) {
+				// A partial match failed. Look again from the character after the one it began
+				// at: a match can begin inside it ("aab" in "aaab", "issip" in "mississippi").
+				szIn -= (dst - pd);
+				ilen += (DWORD)(dst - pd);
+				dst = pd;
+				pd = NULL;
+				cf = lg = 0;
+				m = 1;
+				*dst++ = *szIn++;
+				continue;
 			}
 			if (m < 2) {
 				pd = NULL;

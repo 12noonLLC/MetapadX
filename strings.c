@@ -689,7 +689,9 @@ BOOL ParseForEscapeSeqs(LPTSTR buf, LPBYTE* specials, LPCTSTR errContext) {
 #else
 					bout += m;
 #endif
-					if (str && !*buf) buf--;
+					// A base string ends at the terminator or at the next escape's backslash: step back
+					// so the loop's buf++ lands on it. (At a backslash, that escape was skipped.)
+					if (str) buf--;
 					continue;
 				}
 				if (l == 0 && !expl) break;

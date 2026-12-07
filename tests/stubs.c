@@ -1,0 +1,120 @@
+/****************************************************************************/
+/*                                                                          */
+/*   metapad X                                                              */
+/*                                                                          */
+/*   Copyright (C) 2026 12noon LLC                                          */
+/*                                                                          */
+/*   This program is free software: you can redistribute it and/or modify   */
+/*   it under the terms of the GNU General Public License as published by   */
+/*   the Free Software Foundation, either version 3 of the License, or      */
+/*   (at your option) any later version.                                    */
+/*                                                                          */
+/*   This program is distributed in the hope that it will be useful,        */
+/*   but WITHOUT ANY WARRANTY; without even the implied warranty of         */
+/*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the          */
+/*   GNU General Public License for more details.                           */
+/*                                                                          */
+/*   You should have received a copy of the GNU General Public License      */
+/*   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
+/*                                                                          */
+/****************************************************************************/
+
+/**
+ * @file stubs.c
+ * @brief Stands in for the parts of metapad the unit tests do not link.
+ *
+ * The tests compile the files under test (encoding.c, dpi.c, strings.c, file_utils.c) but not
+ * metapad.c, file_load.c and the rest, which need the main window. This file defines the few
+ * functions of those the files under test call, and sets up metapad's globals.
+ */
+
+#define WIN32_LEAN_AND_MEAN
+#define _WIN32_WINNT 0x0A00	// Windows 10 and later
+
+#include <windows.h>
+#include <tchar.h>
+#include <strsafe.h>
+
+#include "../include/globals.h"
+#include "../include/resource.h"
+#include "test_support.h"
+
+static int nMessages;
+static WCHAR szLastMessage[1024];
+
+int TestRecordMessage(const wchar_t* text, unsigned int type)
+{
+	(void)type;
+	nMessages++;
+	StringCchCopyW(szLastMessage, ARRAYSIZE(szLastMessage), text ? text : L"");
+	return IDOK;
+}
+
+void TestResetGlobals(void)
+{
+	globalHeap = GetProcessHeap();
+	hinstThis = GetModuleHandle(NULL);
+	hwnd = client = status = toolbar = hdlgFind = NULL;
+	gbNT = TRUE;
+	nFormat = FC_ENC_ANSI | (FC_LFMT_DOS << 16);
+	randVal = 1;
+	nMessages = 0;
+	szLastMessage[0] = L'\0';
+}
+
+void TestSetFileFormat(DWORD format)
+{
+	nFormat = format;
+}
+
+void TestSetRandomSeed(DWORD seed)
+{
+	randVal = seed;
+}
+
+int TestMessageCount(void)
+{
+	return nMessages;
+}
+
+LPCWSTR TestLastMessage(void)
+{
+	return szLastMessage;
+}
+
+LPVOID TestHeapAlloc(SIZE_T bytes)
+{
+	return HeapAlloc(globalHeap, 0, bytes);
+}
+
+void TestHeapFree(LPVOID p)
+{
+	if (p) HeapFree(globalHeap, 0, p);
+}
+
+///// metapad functions the files under test call /////
+
+void ReportLastError(void)
+{
+	TestRecordMessage(L"ReportLastError", MB_ICONEXCLAMATION);
+}
+
+BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD format, LPTSTR* textOut)
+{
+	(void)szFilename; (void)bCreate; (void)bMRU; (void)insert; (void)format; (void)textOut;
+	return FALSE;
+}
+
+void QueueUpdateStatus(void)
+{
+}
+
+void UpdateStatus(BOOL refresh)
+{
+	(void)refresh;
+}
+
+void SwitchReadOnly(BOOL bNewVal)
+{
+	bReadOnly = bNewVal;
+}

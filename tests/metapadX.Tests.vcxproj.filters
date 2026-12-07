@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Tests">
+      <UniqueIdentifier>{6E1D4C1B-3B5E-4F55-9A55-1B4E0D7E2C11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Code under test">
+      <UniqueIdentifier>{0C7B2E6A-8D1F-4E2B-B3C4-5A6F7E8D9C22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Test support">
+      <UniqueIdentifier>{9F3A1D2C-4B5E-4C6D-8E7F-1A2B3C4D5E33}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="DpiTests.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="EncodingTests.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="FileUtilsTests.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="StringsTests.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="TestModule.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="stubs.c"><Filter>Test support</Filter></ClCompile>
+    <ClCompile Include="..\dpi.c"><Filter>Code under test</Filter></ClCompile>
+    <ClCompile Include="..\encoding.c"><Filter>Code under test</Filter></ClCompile>
+    <ClCompile Include="..\file_utils.c"><Filter>Code under test</Filter></ClCompile>
+    <ClCompile Include="..\strings.c"><Filter>Code under test</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="metapad_api.h"><Filter>Test support</Filter></ClInclude>
+    <ClInclude Include="test_hooks.h"><Filter>Test support</Filter></ClInclude>
+    <ClInclude Include="test_support.h"><Filter>Test support</Filter></ClInclude>
+  </ItemGroup>
+</Project>

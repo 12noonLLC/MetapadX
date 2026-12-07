@@ -86,6 +86,45 @@ jobs:
           $vi = (Get-Item $exe).VersionInfo
           Write-Host "::notice title=Version resource $env:PLATFORM::$($vi.FileDescription) | $($vi.ProductName) $($vi.ProductVersion) | file $($vi.FileVersion) | $($vi.CompanyName) | $($vi.OriginalFilename) | $($vi.LegalCopyright)"
 
+      # The solution builds the unit tests (tests/metapadX.Tests.vcxproj) for x64 only.
+      - name: Unit tests
+        if: matrix.platform == 'x64'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vstest = & $vswhere -latest -products * -find '**\vstest.console.exe' | Select-Object -First 1
+          if (-not $vstest) { Write-Host "::error::vstest.console.exe not found"; exit 1 }
+          $failed = $false
+          foreach ($c in 'Release', 'Debug') {
+            Write-Host "::group::Unit tests $c|x64"
+            $out = & $vstest "bin\tests\x64\$c\metapadX.Tests.dll" /Platform:x64 /ResultsDirectory:TestResults "/logger:trx;LogFileName=metapadX.Tests.$c.trx" 2>&1
+            $code = $LASTEXITCODE
+            $out | ForEach-Object { Write-Host $_ }
+            Write-Host "::endgroup::"
+            ($out | Select-String -Pattern '^\s*(Total tests|Passed|Failed|Skipped):').Line | ForEach-Object { Write-Host $_.Trim() }
+            if ($code -ne 0) {
+              $failed = $true
+              # Each failed test, with the line after it (the assertion message), as an annotation.
+              $lines = @($out | ForEach-Object { "$_" })
+              for ($i = 0; $i -lt $lines.Count; $i++) {
+                if ($lines[$i] -match '^\s*Failed\s+(\S+)') {
+                  $detail = ($lines[($i + 1)..([Math]::Min($i + 3, $lines.Count - 1))] -join ' ').Trim()
+                  $msg = "$($Matches[1]): $detail" -replace '%', '%25' -replace "`r", '%0D' -replace "`n", '%0A'
+                  Write-Host "::error title=Unit test failed ($c)::$msg"
+                }
+              }
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Upload test results
+        if: always() && matrix.platform == 'x64'
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v6
         with:
           name: metapadX-${{ matrix.arch }}

@@ -112,6 +112,32 @@ To publish a release, push a tag such as `v4.0.0`. The workflow then also create
 
 Review the draft on GitHub and publish it.
 
+## Unit tests
+
+`tests/metapadX.Tests.vcxproj` (in the solution) is a DLL of tests written with Microsoft's
+C++ Unit Test Framework (`CppUnitTest.h`), part of Visual Studio's "Desktop development with
+C++". Build the solution for x64, then run the tests from **Test > Test Explorer**. CI runs
+them with `vstest.console.exe` on every push, for Debug and Release; a failed test fails the
+build, and each failure is shown on the run's summary page.
+
+The tests cover the code that does not need the main window: text encodings and line endings
+(`encoding.c`), DPI scaling and fonts (`dpi.c`), escape sequences and the string table
+(`strings.c`), and Replace All's string replacement (`file_utils.c`). The test DLL compiles
+those files itself, with `tests/stubs.c` standing in for the rest of the program.
+`tests/test_hooks.h` is force-included ahead of them, so that an error message box records
+the message instead (a test can check it was reported) and never waits for a click.
+
+To test more of a file, add it to the project's `ClCompile` items and to `unix/mingw-test.sh`,
+and stub in `tests/stubs.c` whatever it calls that the tests do not link.
+
+On Linux, `unix/mingw-test.sh` builds the same tests with MinGW-w64, using a small stand-in for
+the framework's header (`tests/shim/`), and runs them under Wine (`wine64` package):
+
+```bash
+unix/mingw-test.sh            # all tests
+unix/mingw-test.sh Replace    # tests whose Class::Method name contains "Replace"
+```
+
 ## Compile check on Linux (MinGW-w64)
 
 `unix/mingw-build.sh` cross-compiles with MinGW-w64 to catch compile and link errors
