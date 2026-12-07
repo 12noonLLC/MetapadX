@@ -89,6 +89,7 @@ jobs:
       # The solution builds the unit tests (tests/metapadX.Tests.vcxproj) for x64 only.
       - name: Unit tests
         if: matrix.platform == 'x64'
+        timeout-minutes: 10
         shell: pwsh
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -97,7 +98,9 @@ jobs:
           $failed = $false
           foreach ($c in 'Release', 'Debug') {
             Write-Host "::group::Unit tests $c|x64"
-            $out = & $vstest "bin\tests\x64\$c\metapadX.Tests.dll" /Platform:x64 /ResultsDirectory:TestResults "/logger:trx;LogFileName=metapadX.Tests.$c.trx" 2>&1
+            # /Blame: a test that runs over a minute (one waiting on a dialog nobody can see) is
+            # stopped and named, as is one that crashes the test host.
+            $out = & $vstest "bin\tests\x64\$c\metapadX.Tests.dll" /Platform:x64 /ResultsDirectory:TestResults "/logger:trx;LogFileName=metapadX.Tests.$c.trx" "/Blame:CollectHangDump;TestTimeout=60s;HangDumpType=None" "/logger:console;verbosity=normal" 2>&1
             $code = $LASTEXITCODE
             $out | ForEach-Object { Write-Host $_ }
             Write-Host "::endgroup::"
