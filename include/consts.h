@@ -32,7 +32,7 @@
 #define VI_BUILD	"-ANSI"
 #endif
 #define VI_NAME		"Metapad X"			//product name, as users see it
-#define VI_FILENAME	"metapadX"			//base name of the .exe and its INI file (no spaces)
+#define VI_FILENAME	"MetapadX"			//base name of the .exe and its INI file (no spaces)
 #define VI_FULLNAME	VI_NAME VI_KIND
 #define VI_VER		"4.0" VI_BUILD
 #define VI_VERVI	4,0,0,0

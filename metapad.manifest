@@ -2,7 +2,7 @@
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
 <assemblyIdentity
     version="4.0.0.0"
-    name="12noon.metapadX"
+    name="12noon.MetapadX"
     type="win32"
 />
 <description>Metapad X</description>

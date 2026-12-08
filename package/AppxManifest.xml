@@ -39,7 +39,7 @@
   </Resources>
 
   <Applications>
-    <Application Id="MetapadX" Executable="metapadX.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="MetapadX" Executable="MetapadX.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Metapad X"
         Description="A small, fast text editor to use in place of Notepad."
@@ -52,7 +52,7 @@
       <Extensions>
         <!-- Starts Metapad X by name from a command prompt, the Run box or another program
              (an editor for git, for one): MetapadX [options] [file]. -->
-        <uap3:Extension Category="windows.appExecutionAlias" Executable="metapadX.exe" EntryPoint="Windows.FullTrustApplication">
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="MetapadX.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
             <desktop:ExecutionAlias Alias="MetapadX.exe" />
           </uap3:AppExecutionAlias>

@@ -23,7 +23,7 @@
  * @file runner.cpp
  * @brief Runs the tests registered through shim/CppUnitTest.h (MinGW builds only).
  *
- * Usage: metapadX.Tests.exe [filter]
+ * Usage: MetapadX.Tests.exe [filter]
  * Runs every test whose "Class::Method" name contains the filter. Exits with the number of
  * failed tests (0: all passed).
  */

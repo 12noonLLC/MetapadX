@@ -3,7 +3,7 @@ name: Windows build
 # Builds Debug and Release with Visual Studio 2026 (MSVC v145 toolset) and the
 # newest installed Windows SDK, for x64 and ARM64.
 #
-# - Every push to dev: the Release metapadX.exe (with its .pdb) for each platform is
+# - Every push to dev: the Release MetapadX.exe (with its .pdb) for each platform is
 #   uploaded as a workflow artifact. Open the run and download it under "Artifacts".
 # - A pushed tag v*: additionally creates a DRAFT GitHub release with the portable
 #   edition and symbols for each platform. Review it and publish it on GitHub.
@@ -56,7 +56,7 @@ jobs:
           foreach ($c in 'Release', 'Debug') {
             Write-Host "::group::$c|$env:PLATFORM"
             $clock = [Diagnostics.Stopwatch]::StartNew()
-            $out = & $env:MSBUILD metapad-master.sln -m -nologo -verbosity:minimal -clp:PerformanceSummary "-p:Configuration=$c" "-p:Platform=$env:PLATFORM" 2>&1
+            $out = & $env:MSBUILD MetapadX.sln -m -nologo -verbosity:minimal -clp:PerformanceSummary "-p:Configuration=$c" "-p:Platform=$env:PLATFORM" 2>&1
             $code = $LASTEXITCODE
             $clock.Stop()
             $out | ForEach-Object { Write-Host $_ }
@@ -82,13 +82,13 @@ jobs:
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $dumpbin = & $vswhere -latest -products * -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
-          $exe = "bin\$env:PLATFORM\Release\metapadX.exe"
+          $exe = "bin\$env:PLATFORM\Release\MetapadX.exe"
           & $dumpbin /nologo /headers $exe | Select-String -Pattern ' machine \(', 'subsystem \(', 'subsystem version', 'Dynamic base', 'NX compatible' | ForEach-Object { $_.Line.Trim() }
           $deps = & $dumpbin /nologo /dependents $exe | Where-Object { $_ -match '\.dll' } | ForEach-Object { $_.Trim() }
           "Imports: " + ($deps -join ', ')
           # The C runtime is linked statically, so the exe must not need the VC++ Redistributable.
           $crt = $deps | Where-Object { $_ -match '^(vcruntime|msvcp|ucrtbase|api-ms-win-crt-)' }
-          if ($crt) { Write-Host "::error::metapadX.exe depends on CRT DLLs: $($crt -join ', ')"; exit 1 }
+          if ($crt) { Write-Host "::error::MetapadX.exe depends on CRT DLLs: $($crt -join ', ')"; exit 1 }
           $vi = (Get-Item $exe).VersionInfo
           Write-Host "::notice title=Version resource $env:PLATFORM::$($vi.FileDescription) | $($vi.ProductName) $($vi.ProductVersion) | file $($vi.FileVersion) | $($vi.CompanyName) | $($vi.OriginalFilename) | $($vi.LegalCopyright)"
 
@@ -114,7 +114,7 @@ jobs:
             if (-not (Test-Path "$env:LOCALAPPDATA\Microsoft\WindowsApps\MetapadX.exe")) { Fail 'The MetapadX.exe alias was not created' }
             Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!MetapadX"
             $p = $null
-            for ($i = 0; $i -lt 30 -and -not $p; $i++) { Start-Sleep 1; $p = Get-Process metapadX -ErrorAction SilentlyContinue | Select-Object -First 1 }
+            for ($i = 0; $i -lt 30 -and -not $p; $i++) { Start-Sleep 1; $p = Get-Process MetapadX -ErrorAction SilentlyContinue | Select-Object -First 1 }
             if (-not $p) { Fail 'Metapad X did not start from the package' }
             $path = $p.Path
             $p | Stop-Process -Force
@@ -124,7 +124,7 @@ jobs:
             Remove-AppxPackage $pkg.PackageFullName
           }
 
-      # The solution builds the unit tests (tests/metapadX.Tests.vcxproj) for x64 only.
+      # The solution builds the unit tests (tests/MetapadX.Tests.vcxproj) for x64 only.
       - name: Unit tests
         if: matrix.platform == 'x64'
         timeout-minutes: 10
@@ -138,7 +138,7 @@ jobs:
             Write-Host "::group::Unit tests $c|x64"
             # /Blame: a test that runs over a minute (one waiting on a dialog nobody can see) is
             # stopped and named, as is one that crashes the test host.
-            $out = & $vstest "bin\tests\x64\$c\metapadX.Tests.dll" /Platform:x64 /ResultsDirectory:TestResults "/logger:trx;LogFileName=metapadX.Tests.$c.trx" "/Blame:CollectHangDump;TestTimeout=60s;HangDumpType=None" "/logger:console;verbosity=normal" 2>&1
+            $out = & $vstest "bin\tests\x64\$c\MetapadX.Tests.dll" /Platform:x64 /ResultsDirectory:TestResults "/logger:trx;LogFileName=MetapadX.Tests.$c.trx" "/Blame:CollectHangDump;TestTimeout=60s;HangDumpType=None" "/logger:console;verbosity=normal" 2>&1
             $code = $LASTEXITCODE
             $out | ForEach-Object { Write-Host $_ }
             Write-Host "::endgroup::"
@@ -174,10 +174,10 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: metapadX-${{ matrix.arch }}
+          name: MetapadX-${{ matrix.arch }}
           path: |
-            bin/${{ matrix.platform }}/Release/metapadX.exe
-            bin/${{ matrix.platform }}/Release/metapadX.pdb
+            bin/${{ matrix.platform }}/Release/MetapadX.exe
+            bin/${{ matrix.platform }}/Release/MetapadX.pdb
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v6
@@ -189,7 +189,7 @@ jobs:
       # The package's files, to install for testing in Developer Mode (see BUILDING.md).
       - uses: actions/upload-artifact@v6
         with:
-          name: metapadX-package-layout-${{ matrix.arch }}
+          name: MetapadX-package-layout-${{ matrix.arch }}
           path: obj/msix/${{ matrix.arch }}/
           if-no-files-found: error
 
@@ -203,7 +203,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           path: artifacts
-          pattern: '{msix,metapadX}-{x64,arm64}'
+          pattern: '{msix,MetapadX}-{x64,arm64}'
 
       - name: Bundle and symbols
         shell: pwsh
@@ -211,7 +211,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: metapadX-store
+          name: MetapadX-store
           path: store/*
           if-no-files-found: error
 
@@ -236,13 +236,13 @@ jobs:
           for arch in x64 arm64; do
             stage="stage-$arch"
             mkdir -p "$stage"
-            cp "artifacts/metapadX-$arch/metapadX.exe" LICENSE.txt "$stage/"
+            cp "artifacts/MetapadX-$arch/MetapadX.exe" LICENSE.txt "$stage/"
             # An INI file next to the .exe switches Metapad X to portable mode (settings in the
             # INI file, not the registry). A UTF-16LE byte-order mark makes Windows write the
             # settings as Unicode.
-            printf '\xff\xfe' > "$stage/metapadX.ini"
-            (cd "$stage" && zip -q -X "../dist/metapadX-$GITHUB_REF_NAME-portable-$arch.zip" metapadX.exe metapadX.ini LICENSE.txt)
-            (cd "artifacts/metapadX-$arch" && zip -q -X "../../dist/metapadX-$GITHUB_REF_NAME-symbols-$arch.zip" metapadX.pdb)
+            printf '\xff\xfe' > "$stage/MetapadX.ini"
+            (cd "$stage" && zip -q -X "../dist/MetapadX-$GITHUB_REF_NAME-portable-$arch.zip" MetapadX.exe MetapadX.ini LICENSE.txt)
+            (cd "artifacts/MetapadX-$arch" && zip -q -X "../../dist/MetapadX-$GITHUB_REF_NAME-symbols-$arch.zip" MetapadX.pdb)
           done
           ls -l dist
 

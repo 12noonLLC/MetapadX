@@ -34,7 +34,7 @@ function Invoke-Tool {
 }
 
 $arch = $Platform.ToLower()
-$exe = "$root\bin\$Platform\Release\metapadX.exe"
+$exe = "$root\bin\$Platform\Release\MetapadX.exe"
 if (-not (Test-Path $exe)) { throw "$exe not found: build Release|$Platform first" }
 
 # The layout: the program, its licence, the images and the manifest.

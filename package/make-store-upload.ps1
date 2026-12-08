@@ -5,7 +5,7 @@
 #   MetapadX_<version>_x64_arm64.msixupload    the bundle and the symbols (.appxsym) of each
 #                                              package, for the crash reports in Partner Center
 #
-# -Artifacts holds the build's artifacts: msix-<arch>\*.msix and metapadX-<arch>\metapadX.pdb.
+# -Artifacts holds the build's artifacts: msix-<arch>\*.msix and MetapadX-<arch>\MetapadX.pdb.
 
 param(
 	[Parameter(Mandatory)] [string] $Artifacts,
@@ -37,8 +37,8 @@ if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed with exit code $LASTEXI
 # An .appxsym is a zip file holding the package's .pdb.
 foreach ($package in $packages) {
 	$arch = ($package.BaseName -split '_')[2]
-	$pdb = Get-ChildItem $Artifacts -Recurse -Filter metapadX.pdb | Where-Object { $_.Directory.Name -eq "metapadX-$arch" } | Select-Object -First 1
-	if (-not $pdb) { throw "metapadX.pdb for $arch not found under $Artifacts" }
+	$pdb = Get-ChildItem $Artifacts -Recurse -Filter MetapadX.pdb | Where-Object { $_.Directory.Name -eq "MetapadX-$arch" } | Select-Object -First 1
+	if (-not $pdb) { throw "MetapadX.pdb for $arch not found under $Artifacts" }
 	Compress-Archive -Path $pdb.FullName -DestinationPath "$work\$($package.BaseName).zip" -Force
 	Move-Item "$work\$($package.BaseName).zip" "$work\upload\$($package.BaseName).appxsym"
 }

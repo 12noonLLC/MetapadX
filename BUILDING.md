@@ -11,13 +11,13 @@ Metapad X is 12noon's continuation of [metapad](https://github.com/sobitcorp/met
 
 ## Build
 
-Open `metapad-master.sln`, pick a configuration and platform, and build. Or from a Developer PowerShell:
+Open `MetapadX.sln`, pick a configuration and platform, and build. Or from a Developer PowerShell:
 
 ```powershell
-msbuild metapad-master.sln -p:Configuration=Release -p:Platform=x64
+msbuild MetapadX.sln -p:Configuration=Release -p:Platform=x64
 ```
 
-Output: `bin\<Platform>\<Configuration>\metapadX.exe` (plus `metapadX.pdb`).
+Output: `bin\<Platform>\<Configuration>\MetapadX.exe` (plus `MetapadX.pdb`).
 
 The C runtime is linked statically, so the executable runs without the Visual C++ Redistributable.
 
@@ -107,14 +107,14 @@ monitor with another scale (`WM_DPICHANGED`). The helpers are in `dpi.c`.
 
 ## Editions: Microsoft Store and portable
 
-The same `metapadX.exe` serves both. At startup it checks whether it runs from an MSIX
+The same `MetapadX.exe` serves both. At startup it checks whether it runs from an MSIX
 package (`GetCurrentPackageFullName`):
 
 - **Microsoft Store (packaged).** The install folder is read-only, so portable mode is
-  off: a `metapadX.ini` next to the .exe is ignored, and the `/i` and `/m` switches do
+  off: a `MetapadX.ini` next to the .exe is ignored, and the `/i` and `/m` switches do
   nothing. Settings live in the registry (which Windows keeps per package), and the
   favourites file defaults to `%APPDATA%\Metapad X\metafav.ini`.
-- **Portable (not packaged).** As before: if `metapadX.ini` sits next to the .exe, or with
+- **Portable (not packaged).** As before: if `MetapadX.ini` sits next to the .exe, or with
   `/i`, settings are kept in that INI file instead of the registry, and favourites are
   kept next to the .exe.
 
@@ -134,7 +134,7 @@ The manifest's `Identity` (`12noonLLC.MetapadX` and its `Publisher`) and
 management > Product identity), and its `DisplayName` is the reserved name "Metapad X":
 the Store refuses a package with any others. The package:
 
-- installs `metapadX.exe` and `LICENSE.txt`, and adds Metapad X to the Start menu;
+- installs `MetapadX.exe` and `LICENSE.txt`, and adds Metapad X to the Start menu;
 - adds the alias `MetapadX.exe`, so `MetapadX [options] [file]` starts it from a command
   prompt, the Run box or another program;
 - puts Metapad X in **Open with** for `.txt .text .log .ini .inf .cfg .conf .md .nfo .diz`
@@ -148,7 +148,7 @@ CI makes the packages on every push (see below). To make one yourself, build Rel
 `package\make-msix.ps1 -Platform x64` (it needs the Windows SDK).
 
 To try the package without the Store, turn on **Developer Mode** (Settings > System > For
-developers), download the `metapadX-package-layout-x64` artifact, unzip it and run, in
+developers), download the `MetapadX-package-layout-x64` artifact, unzip it and run, in
 PowerShell in that folder:
 
 ```powershell
@@ -164,13 +164,13 @@ its alias and file types). Uninstall it from Settings > Apps, or with
 | | Metapad X | original metapad |
 |---|---|---|
 | Registry key | `HKCU\SOFTWARE\12noon\Metapad X` | `HKCU\SOFTWARE\metapad` |
-| Portable INI file | `metapadX.ini` | `metapad.ini` |
+| Portable INI file | `MetapadX.ini` | `metapad.ini` |
 | Favourites file | `metafav.ini` (unchanged) | `metafav.ini` |
 
 The first time Metapad X runs with registry settings, it copies the original metapad's
 registry settings to its own key, so metapad users keep their preferences. It does this only
 while Metapad X has no key of its own. Portable users rename `metapad.ini` to
-`metapadX.ini` to keep theirs.
+`MetapadX.ini` to keep theirs.
 
 metapad 3.7 saved the secondary font under the registry value `PrimaryFont` (its string
 table paired the names wrongly). Metapad X uses `PrimaryFontU` and `SecondaryFontU`, and
@@ -183,11 +183,11 @@ default once.
 `.github/workflows/build-windows.yml` builds Debug and Release for both platforms on every
 push to `dev` (and on demand from the **Actions** tab). Each run's artifacts:
 
-- `metapadX-x64`, `metapadX-arm64`: `metapadX.exe` and `metapadX.pdb`, to test a build.
+- `MetapadX-x64`, `MetapadX-arm64`: `MetapadX.exe` and `MetapadX.pdb`, to test a build.
 - `msix-x64`, `msix-arm64`: the Store package for each platform (unsigned).
-- `metapadX-package-layout-x64`, `-arm64`: the package's files, to install in Developer Mode
+- `MetapadX-package-layout-x64`, `-arm64`: the package's files, to install in Developer Mode
   (see "Microsoft Store package" above).
-- `metapadX-store`: `MetapadX_<version>_x64_arm64.msixupload`, the file to upload to
+- `MetapadX-store`: `MetapadX_<version>_x64_arm64.msixupload`, the file to upload to
   Partner Center (the `.msixbundle` inside it is there too).
 
 The x64 job also installs the package from its layout, starts Metapad X from its Start menu
@@ -196,16 +196,16 @@ entry, checks the alias, and uninstalls it.
 To publish a release, push a tag such as `v4.0.0`. The workflow then also creates a
 **draft** GitHub release containing, for each platform:
 
-- `metapadX-<tag>-portable-<arch>.zip`: `metapadX.exe`, `LICENSE.txt` and an empty
-  `metapadX.ini` (UTF-16 byte-order mark only, so settings are written as Unicode), which
+- `MetapadX-<tag>-portable-<arch>.zip`: `MetapadX.exe`, `LICENSE.txt` and an empty
+  `MetapadX.ini` (UTF-16 byte-order mark only, so settings are written as Unicode), which
   puts Metapad X in portable mode.
-- `metapadX-<tag>-symbols-<arch>.zip`: `metapadX.pdb`, for debugging crash dumps.
+- `MetapadX-<tag>-symbols-<arch>.zip`: `MetapadX.pdb`, for debugging crash dumps.
 
 Review the draft on GitHub and publish it.
 
 ## Unit tests
 
-`tests/metapadX.Tests.vcxproj` (in the solution) is a DLL of tests written with Microsoft's
+`tests/MetapadX.Tests.vcxproj` (in the solution) is a DLL of tests written with Microsoft's
 C++ Unit Test Framework (`CppUnitTest.h`), part of Visual Studio's "Desktop development with
 C++". Build the solution for x64, then run the tests from **Test > Test Explorer**. CI runs
 them with `vstest.console.exe` on every push, for Debug and Release; a failed test fails the
