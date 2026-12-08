@@ -1,6 +1,6 @@
 /****************************************************************************/
 /*                                                                          */
-/*   metapad X                                                              */
+/*   Metapad X                                                              */
 /*                                                                          */
 /*   Copyright (C) 2026 12noon LLC                                          */
 /*                                                                          */
@@ -23,7 +23,7 @@
  * @file dpi.h
  * @brief High-DPI helpers: per-monitor DPI, DPI-scaled fonts and glyph images.
  *
- * metapad X runs Per-Monitor (v2) DPI aware (see metapad.manifest): Windows does not
+ * Metapad X runs Per-Monitor (v2) DPI aware (see metapad.manifest): Windows does not
  * stretch its windows, so everything sized in pixels must be scaled for the DPI of the
  * monitor the window is on, and again when it moves to a monitor with another DPI
  * (WM_DPICHANGED).

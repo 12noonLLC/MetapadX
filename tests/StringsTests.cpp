@@ -1,6 +1,6 @@
 /****************************************************************************/
 /*                                                                          */
-/*   metapad X                                                              */
+/*   Metapad X                                                              */
 /*                                                                          */
 /*   Copyright (C) 2026 12noon LLC                                          */
 /*                                                                          */
@@ -230,7 +230,7 @@ namespace metapad_tests
 
 		TEST_METHOD(TheProductNameIsMetapadX)
 		{
-			Assert::AreEqual(L"metapad X", GetString(STR_METAPAD));
+			Assert::AreEqual(L"Metapad X", GetString(STR_METAPAD));
 		}
 
 		TEST_METHOD(AnUnknownIdIsAnEmptyString)

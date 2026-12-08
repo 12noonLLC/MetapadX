@@ -5,7 +5,7 @@
     name="12noon.metapadX"
     type="win32"
 />
-<description>metapad X</description>
+<description>Metapad X</description>
 <dependency>
     <dependentAssembly>
         <assemblyIdentity

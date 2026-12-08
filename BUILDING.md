@@ -1,6 +1,6 @@
-# Building metapad X
+# Building Metapad X
 
-metapad X is 12noon's continuation of [metapad](https://github.com/sobitcorp/metapad)
+Metapad X is 12noon's continuation of [metapad](https://github.com/sobitcorp/metapad)
 (GPLv3), forked from metapad 3.71.
 
 ## Requirements
@@ -87,7 +87,7 @@ supported.
 
 ## High DPI
 
-metapad X is Per-Monitor v2 DPI aware (`metapad.manifest`): Windows does not stretch
+Metapad X is Per-Monitor v2 DPI aware (`metapad.manifest`): Windows does not stretch
 it, so it stays sharp at every display scale and rescales itself when it moves to a
 monitor with another scale (`WM_DPICHANGED`). The helpers are in `dpi.c`.
 
@@ -113,26 +113,26 @@ package (`GetCurrentPackageFullName`):
 - **Microsoft Store (packaged).** The install folder is read-only, so portable mode is
   off: a `metapadX.ini` next to the .exe is ignored, and the `/i` and `/m` switches do
   nothing. Settings live in the registry (which Windows keeps per package), and the
-  favourites file defaults to `%APPDATA%\metapad X\metafav.ini`.
+  favourites file defaults to `%APPDATA%\Metapad X\metafav.ini`.
 - **Portable (not packaged).** As before: if `metapadX.ini` sits next to the .exe, or with
   `/i`, settings are kept in that INI file instead of the registry, and favourites are
   kept next to the .exe.
 
 ## Settings
 
-| | metapad X | original metapad |
+| | Metapad X | original metapad |
 |---|---|---|
-| Registry key | `HKCU\SOFTWARE\12noon\metapad X` | `HKCU\SOFTWARE\metapad` |
+| Registry key | `HKCU\SOFTWARE\12noon\Metapad X` | `HKCU\SOFTWARE\metapad` |
 | Portable INI file | `metapadX.ini` | `metapad.ini` |
 | Favourites file | `metafav.ini` (unchanged) | `metafav.ini` |
 
-The first time metapad X runs with registry settings, it copies the original metapad's
+The first time Metapad X runs with registry settings, it copies the original metapad's
 registry settings to its own key, so metapad users keep their preferences. It does this only
-while metapad X has no key of its own. Portable users rename `metapad.ini` to
+while Metapad X has no key of its own. Portable users rename `metapad.ini` to
 `metapadX.ini` to keep theirs.
 
 metapad 3.7 saved the secondary font under the registry value `PrimaryFont` (its string
-table paired the names wrongly). metapad X uses `PrimaryFontU` and `SecondaryFontU`, and
+table paired the names wrongly). Metapad X uses `PrimaryFontU` and `SecondaryFontU`, and
 the import moves a 3.7 secondary font to the right name. A 3.7 portable INI file keeps the
 secondary font under `PrimaryFont`, so after renaming it the secondary font resets to the
 default once.
@@ -148,7 +148,7 @@ To publish a release, push a tag such as `v4.0.0`. The workflow then also create
 
 - `metapadX-<tag>-portable-<arch>.zip`: `metapadX.exe`, `LICENSE.txt` and an empty
   `metapadX.ini` (UTF-16 byte-order mark only, so settings are written as Unicode), which
-  puts metapad X in portable mode.
+  puts Metapad X in portable mode.
 - `metapadX-<tag>-symbols-<arch>.zip`: `metapadX.pdb`, for debugging crash dumps.
 
 Review the draft on GitHub and publish it.

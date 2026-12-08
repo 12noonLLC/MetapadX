@@ -1554,9 +1554,9 @@ static BOOL IsRunningPackaged(void)
 }
 
 /**
- * The first time metapad X runs with registry settings, copies the original metapad's settings
+ * The first time Metapad X runs with registry settings, copies the original metapad's settings
  * (HKCU\SOFTWARE\metapad) to its own key, so people who used metapad keep their preferences.
- * Does nothing once metapad X has a key of its own, or in portable (INI) mode.
+ * Does nothing once Metapad X has a key of its own, or in portable (INI) mode.
  */
 static void ImportLegacySettings(void)
 {
