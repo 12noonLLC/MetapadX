@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Metapad X - Copyright (C) 2026 12noon LLC - GPLv3 or later (see LICENSE.txt)
+
+  The MSIX package manifest. package/make-msix.ps1 fills in $VERSION$ (from VI_VERVI in
+  include/consts.h) and $ARCH$ (x64 or arm64).
+
+  Identity and PublisherDisplayName are the values Partner Center assigned to the app
+  (Product management > Product identity); the Store refuses a package with any others.
+  DisplayName must be one of the app's reserved names.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <Identity
+    Name="12noonLLC.MetapadX"
+    Publisher="CN=818EDB1E-ABB0-436E-AD51-5666CC92355C"
+    Version="$VERSION$"
+    ProcessorArchitecture="$ARCH$" />
+
+  <Properties>
+    <DisplayName>Metapad X</DisplayName>
+    <PublisherDisplayName>12noon LLC</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <!-- Windows 10 1809 is the first to install .msix packages everywhere; Metapad X itself needs 1703. -->
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="MetapadX" Executable="metapadX.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Metapad X"
+        Description="A small, fast text editor to use in place of Notepad."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Square71x71Logo="Assets\SmallTile.png" ShortName="Metapad X" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Starts Metapad X by name from a command prompt, the Run box or another program
+             (an editor for git, for one): MetapadX [options] [file]. -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="metapadX.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="MetapadX.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+
+        <!-- Puts Metapad X in "Open with" for text files. It does not make it the default:
+             only the user can choose that. Each file opens in a window of its own. -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="text" Parameters="&quot;%1&quot;" MultiSelectModel="Document">
+            <uap:SupportedFileTypes>
+              <uap:FileType>.txt</uap:FileType>
+              <uap:FileType>.text</uap:FileType>
+              <uap:FileType>.log</uap:FileType>
+              <uap:FileType>.ini</uap:FileType>
+              <uap:FileType>.inf</uap:FileType>
+              <uap:FileType>.cfg</uap:FileType>
+              <uap:FileType>.conf</uap:FileType>
+              <uap:FileType>.md</uap:FileType>
+              <uap:FileType>.nfo</uap:FileType>
+              <uap:FileType>.diz</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- A desktop (Win32) application. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

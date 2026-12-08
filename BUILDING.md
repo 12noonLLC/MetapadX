@@ -118,6 +118,47 @@ package (`GetCurrentPackageFullName`):
   `/i`, settings are kept in that INI file instead of the registry, and favourites are
   kept next to the .exe.
 
+## Microsoft Store package (MSIX)
+
+`package/` holds what makes the Store package from the Release build:
+
+| File | What it is |
+|---|---|
+| `AppxManifest.xml` | The package manifest: identity, Start menu entry, file types, alias |
+| `Assets/` | Its images, made from `metapad.ico` by `make-assets.py` (commit them after running it) |
+| `make-msix.ps1` | Makes `bin\msix\MetapadX_<version>_<arch>.msix` for one platform |
+| `make-store-upload.ps1` | Bundles both platforms and their symbols into the `.msixupload` for Partner Center |
+
+The manifest's `Identity` (`12noonLLC.MetapadX` and its `Publisher`) and
+`PublisherDisplayName` are the values Partner Center assigned to the app (Product
+management > Product identity), and its `DisplayName` is the reserved name "Metapad X":
+the Store refuses a package with any others. The package:
+
+- installs `metapadX.exe` and `LICENSE.txt`, and adds Metapad X to the Start menu;
+- adds the alias `MetapadX.exe`, so `MetapadX [options] [file]` starts it from a command
+  prompt, the Run box or another program;
+- puts Metapad X in **Open with** for `.txt .text .log .ini .inf .cfg .conf .md .nfo .diz`
+  (each file opens in its own window). It does not make it the default: only the user can.
+
+The package version is `VI_VERVI` with the fourth part 0, which the Store keeps for itself.
+Every submission needs a higher version than the last, so raise `VI_VERVI` (and `VI_VER`)
+before submitting.
+
+CI makes the packages on every push (see below). To make one yourself, build Release and run
+`package\make-msix.ps1 -Platform x64` (it needs the Windows SDK).
+
+To try the package without the Store, turn on **Developer Mode** (Settings > System > For
+developers), download the `metapadX-package-layout-x64` artifact, unzip it and run, in
+PowerShell in that folder:
+
+```powershell
+Add-AppxPackage -Register .\AppxManifest.xml
+```
+
+Metapad X is then installed as the Store would install it (packaged, in the Start menu, with
+its alias and file types). Uninstall it from Settings > Apps, or with
+`Get-AppxPackage 12noonLLC.MetapadX | Remove-AppxPackage`.
+
 ## Settings
 
 | | Metapad X | original metapad |
@@ -140,8 +181,17 @@ default once.
 ## Continuous integration and releases
 
 `.github/workflows/build-windows.yml` builds Debug and Release for both platforms on every
-push to `dev` (and on demand from the **Actions** tab). To test a build, open the run and
-download the `metapadX-x64` or `metapadX-arm64` artifact.
+push to `dev` (and on demand from the **Actions** tab). Each run's artifacts:
+
+- `metapadX-x64`, `metapadX-arm64`: `metapadX.exe` and `metapadX.pdb`, to test a build.
+- `msix-x64`, `msix-arm64`: the Store package for each platform (unsigned).
+- `metapadX-package-layout-x64`, `-arm64`: the package's files, to install in Developer Mode
+  (see "Microsoft Store package" above).
+- `metapadX-store`: `MetapadX_<version>_x64_arm64.msixupload`, the file to upload to
+  Partner Center (the `.msixbundle` inside it is there too).
+
+The x64 job also installs the package from its layout, starts Metapad X from its Start menu
+entry, checks the alias, and uninstalls it.
 
 To publish a release, push a tag such as `v4.0.0`. The workflow then also creates a
 **draft** GitHub release containing, for each platform:
@@ -194,7 +244,8 @@ unix/mingw-build.sh
 
 The product name, version and copyright notices are defined once, in `include/consts.h`
 (`VI_NAME`, `VI_FILENAME`, `VI_VER`, `VI_VERVI`, ...). The version resource, window
-titles and About box use them. The release tag should match `VI_VER`.
+titles and About box use them. The release tag should match `VI_VER`. The Store package's
+version is `VI_VERVI` (see "Microsoft Store package").
 
 `VI_VERSYNC` stays `3.7`: it is the string-table version that metapad language plugins are
 checked against, and plugins built for metapad 3.7 still fit.

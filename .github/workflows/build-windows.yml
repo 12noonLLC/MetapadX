@@ -92,6 +92,38 @@ jobs:
           $vi = (Get-Item $exe).VersionInfo
           Write-Host "::notice title=Version resource $env:PLATFORM::$($vi.FileDescription) | $($vi.ProductName) $($vi.ProductVersion) | file $($vi.FileVersion) | $($vi.CompanyName) | $($vi.OriginalFilename) | $($vi.LegalCopyright)"
 
+      # The Microsoft Store package (see package/ and BUILDING.md).
+      - name: MSIX package
+        shell: pwsh
+        run: ./package/make-msix.ps1 -Platform $env:PLATFORM
+
+      # Installs the package from its layout, as Developer Mode allows, starts Metapad X the
+      # way the Start menu does and checks it runs from the package, then uninstalls it.
+      - name: Install and start the package
+        if: matrix.platform == 'x64'
+        timeout-minutes: 5
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Fail([string] $msg) { Write-Host "::error title=MSIX package::$msg"; throw $msg }
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f | Out-Null
+          Add-AppxPackage -Register (Resolve-Path obj\msix\x64\AppxManifest.xml)
+          $pkg = Get-AppxPackage -Name 12noonLLC.MetapadX
+          if (-not $pkg) { Fail 'The package did not install' }
+          try {
+            if (-not (Test-Path "$env:LOCALAPPDATA\Microsoft\WindowsApps\MetapadX.exe")) { Fail 'The MetapadX.exe alias was not created' }
+            Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!MetapadX"
+            $p = $null
+            for ($i = 0; $i -lt 30 -and -not $p; $i++) { Start-Sleep 1; $p = Get-Process metapadX -ErrorAction SilentlyContinue | Select-Object -First 1 }
+            if (-not $p) { Fail 'Metapad X did not start from the package' }
+            $path = $p.Path
+            $p | Stop-Process -Force
+            if ($path -notlike "$($pkg.InstallLocation)\*") { Fail "Metapad X ran from $path, not from the package" }
+            Write-Host "::notice title=MSIX package installed::$($pkg.PackageFullName) | started from its Start menu entry | alias MetapadX.exe"
+          } finally {
+            Remove-AppxPackage $pkg.PackageFullName
+          }
+
       # The solution builds the unit tests (tests/metapadX.Tests.vcxproj) for x64 only.
       - name: Unit tests
         if: matrix.platform == 'x64'
@@ -146,6 +178,41 @@ jobs:
           path: |
             bin/${{ matrix.platform }}/Release/metapadX.exe
             bin/${{ matrix.platform }}/Release/metapadX.pdb
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: msix-${{ matrix.arch }}
+          path: bin/msix/*.msix
+          if-no-files-found: error
+
+      # The package's files, to install for testing in Developer Mode (see BUILDING.md).
+      - uses: actions/upload-artifact@v6
+        with:
+          name: metapadX-package-layout-${{ matrix.arch }}
+          path: obj/msix/${{ matrix.arch }}/
+          if-no-files-found: error
+
+  store:
+    name: Store upload
+    needs: build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+          pattern: '{msix,metapadX}-{x64,arm64}'
+
+      - name: Bundle and symbols
+        shell: pwsh
+        run: ./package/make-store-upload.ps1 -Artifacts artifacts -OutDir store
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: metapadX-store
+          path: store/*
           if-no-files-found: error
 
   release:
