@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Project Path="MetapadX.vcxproj" Id="db886a6f-3254-445b-b157-e4331ba67ebc" />
+  <Project Path="tests/MetapadX.Tests.vcxproj" Id="a1bf25c8-ff85-461d-bacb-7063a5013786">
+    <!-- The unit tests run on x64 only: for ARM64 the solution selects their x64
+         configuration and leaves them out of the build. -->
+    <Platform Solution="*|ARM64" Project="x64" />
+    <Build Solution="*|ARM64" Project="false" />
+  </Project>
+</Solution>

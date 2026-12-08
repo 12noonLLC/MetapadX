@@ -11,10 +11,10 @@ Metapad X is 12noon's continuation of [metapad](https://github.com/sobitcorp/met
 
 ## Build
 
-Open `MetapadX.sln`, pick a configuration and platform, and build. Or from a Developer PowerShell:
+Open `MetapadX.slnx`, pick a configuration and platform, and build. Or from a Developer PowerShell:
 
 ```powershell
-msbuild MetapadX.sln -p:Configuration=Release -p:Platform=x64
+msbuild MetapadX.slnx -p:Configuration=Release -p:Platform=x64
 ```
 
 Output: `bin\<Platform>\<Configuration>\MetapadX.exe` (plus `MetapadX.pdb`).
