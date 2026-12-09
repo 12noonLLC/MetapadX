@@ -330,11 +330,11 @@ namespace metapad_tests
 		{
 			HWND hwnd = CreateTestWindow();
 			SetIcons(hwnd, 96);
-			int big96 = IconWidth(WindowIcon(hwnd, ICON_BIG)), small96 = IconWidth(WindowIcon(hwnd, ICON_SMALL));
+			int bigIcon96 = IconWidth(WindowIcon(hwnd, ICON_BIG)), smallIcon96 = IconWidth(WindowIcon(hwnd, ICON_SMALL));
 			SetIcons(hwnd, 192);
-			Assert::IsTrue(big96 > 0 && small96 > 0);
-			Assert::AreEqual(2 * big96, IconWidth(WindowIcon(hwnd, ICON_BIG)));
-			Assert::AreEqual(2 * small96, IconWidth(WindowIcon(hwnd, ICON_SMALL)));
+			Assert::IsTrue(bigIcon96 > 0 && smallIcon96 > 0);
+			Assert::AreEqual(2 * bigIcon96, IconWidth(WindowIcon(hwnd, ICON_BIG)));
+			Assert::AreEqual(2 * smallIcon96, IconWidth(WindowIcon(hwnd, ICON_SMALL)));
 			FreeWindowIcons(hwnd);
 			DestroyWindow(hwnd);
 		}
@@ -343,11 +343,11 @@ namespace metapad_tests
 		{
 			HWND hwnd = CreateTestWindow();
 			SetIcons(hwnd, 96);
-			HICON big = WindowIcon(hwnd, ICON_BIG), small = WindowIcon(hwnd, ICON_SMALL);
-			Assert::IsTrue(IconWidth(big) > 0 && IconWidth(small) > 0);
+			HICON bigIcon = WindowIcon(hwnd, ICON_BIG), smallIcon = WindowIcon(hwnd, ICON_SMALL);
+			Assert::IsTrue(IconWidth(bigIcon) > 0 && IconWidth(smallIcon) > 0);
 			SetIcons(hwnd, 144);
-			Assert::AreEqual(0, IconWidth(big), L"the old Alt+Tab icon is destroyed");
-			Assert::AreEqual(0, IconWidth(small), L"the old title bar icon is destroyed");
+			Assert::AreEqual(0, IconWidth(bigIcon), L"the old Alt+Tab icon is destroyed");
+			Assert::AreEqual(0, IconWidth(smallIcon), L"the old title bar icon is destroyed");
 			FreeWindowIcons(hwnd);
 			DestroyWindow(hwnd);
 		}
@@ -356,10 +356,10 @@ namespace metapad_tests
 		{
 			HWND hwnd = CreateTestWindow();
 			SetIcons(hwnd, 96);
-			HICON big = WindowIcon(hwnd, ICON_BIG), small = WindowIcon(hwnd, ICON_SMALL);
+			HICON bigIcon = WindowIcon(hwnd, ICON_BIG), smallIcon = WindowIcon(hwnd, ICON_SMALL);
 			SetIcons(hwnd, 144, IDI_TEST_NONE);
-			Assert::IsTrue(big == WindowIcon(hwnd, ICON_BIG) && small == WindowIcon(hwnd, ICON_SMALL));
-			Assert::IsTrue(IconWidth(big) > 0 && IconWidth(small) > 0, L"and not destroyed");
+			Assert::IsTrue(bigIcon == WindowIcon(hwnd, ICON_BIG) && smallIcon == WindowIcon(hwnd, ICON_SMALL));
+			Assert::IsTrue(IconWidth(bigIcon) > 0 && IconWidth(smallIcon) > 0, L"and not destroyed");
 			FreeWindowIcons(hwnd);
 			DestroyWindow(hwnd);
 		}
@@ -368,12 +368,12 @@ namespace metapad_tests
 		{
 			HWND hwnd = CreateTestWindow();
 			SetIcons(hwnd, 120);
-			HICON big = WindowIcon(hwnd, ICON_BIG), small = WindowIcon(hwnd, ICON_SMALL);
+			HICON bigIcon = WindowIcon(hwnd, ICON_BIG), smallIcon = WindowIcon(hwnd, ICON_SMALL);
 			FreeWindowIcons(hwnd);
 			Assert::IsNull(WindowIcon(hwnd, ICON_BIG));
 			Assert::IsNull(WindowIcon(hwnd, ICON_SMALL));
-			Assert::AreEqual(0, IconWidth(big));
-			Assert::AreEqual(0, IconWidth(small));
+			Assert::AreEqual(0, IconWidth(bigIcon));
+			Assert::AreEqual(0, IconWidth(smallIcon));
 			DestroyWindow(hwnd);
 		}
 	};
