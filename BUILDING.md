@@ -300,5 +300,5 @@ smaller icons (no 40- or 64-pixel images), are used only when the resources are 
 
 `12noon.ico` is the 12noon logo, made by the script in 12noon's Corporate Assets from the
 logo SVGs kept there (the originals: this repository has no copy). Regenerate it there and
-copy it here. The About box needs it at 32, 40, 48, 64 and 96 pixels (100% to 300%), with
-32-bit BMP images: PNG images in an icon are only documented for 256 pixels.
+copy it here. The About box needs it at 32, 40, 48, 64 and 96 pixels (100% to 300%), with an
+alpha channel: the logo's corners are rounded, and the dialog's background shows through them.
