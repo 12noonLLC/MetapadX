@@ -8,6 +8,13 @@ modernized fork of [metapad](https://github.com/sobitcorp/metapad).
   © 1999-2011 Alexander Davidson, © 2013 Mario Rugiero, © 2021 SoBiT Corp.
   [README.txt](README.txt) is metapad's own readme.
 
+## Branches
+
+- `main`: Metapad X, as released.
+- `dev`: work in progress, merged into `main` for a release. CI builds every push to it.
+- `master`: the original metapad, as [sobitcorp/metapad](https://github.com/sobitcorp/metapad)'s
+  `master` has it, to compare with or take fixes from. Metapad X starts from its v3.71 release.
+
 ## Building
 
 See [BUILDING.md](BUILDING.md): Visual Studio 2026 (`MetapadX.slnx`), or MinGW-w64 on Linux,

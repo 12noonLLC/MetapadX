@@ -298,10 +298,7 @@ smaller icons (no 40- or 64-pixel images), are used only when the resources are 
 
 ## About box logo
 
-`12noon.ico` is rendered from `12noon.svg` (the 12noon logo) at 32, 40, 48, 64 and 96
-pixels, with 32-bit BMP frames (PNG frames are only documented for 256-pixel images):
-
-```bash
-for z in 32 40 48 64 96; do rsvg-convert -w $z -h $z 12noon.svg -o /tmp/l$z.png; done
-python3 -c "from PIL import Image; s=[32,40,48,64,96]; i=[Image.open(f'/tmp/l{z}.png') for z in s]; i[-1].save('12noon.ico', sizes=[(z,z) for z in s], append_images=i[:-1], bitmap_format='bmp')"
-```
+`12noon.ico` is the 12noon logo, made by the script in 12noon's Corporate Assets from the
+logo SVGs kept there (the originals: this repository has no copy). Regenerate it there and
+copy it here. The About box needs it at 32, 40, 48, 64 and 96 pixels (100% to 300%), with
+32-bit BMP images: PNG images in an icon are only documented for 256 pixels.
