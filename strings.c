@@ -179,7 +179,7 @@ static const CHAR strings[] = ""
 /*		505		STR_URL_COMPANY					*/	"\0<a href=\"" VI_URL_COMPANY "\">12noon.com</a>"
 /*		506		STR_FAV_FILE					*/	"\0metafav.ini"
 /*		507		STR_INI_FILE					*/	"\0" VI_FILENAME ".ini"
-/*		508		STR_URL							*/	"\0<a href=\"https://github.com/12noonLLC/MetapadX\">github.com/12noonLLC/MetapadX</a>"
+/*		508		STR_URL							*/	"\0<a href=\"" VI_URL_PRODUCT "\">12noon.com/apps/metapad-x</a>"
 /*		509		STR_REGKEY						*/	"\0SOFTWARE\\12noon\\" VI_NAME
 /*		510		STR_FAV_APPNAME					*/	"\0Favourites"
 /*		511		STR_OPTIONS						*/	"\0Options"

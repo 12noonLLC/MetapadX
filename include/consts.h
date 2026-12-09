@@ -41,6 +41,7 @@
 #define VI_BUILDER	"12noon LLC"
 #define VI_COPY_OWNER	"\xa9 2026 12noon LLC"
 #define VI_URL_COMPANY	"https://12noon.com"
+#define VI_URL_PRODUCT	VI_URL_COMPANY "/apps/metapad-x/"	//the product page, which links to the source code on GitHub
 //The original authors' copyright notices (GPLv3: keep intact).
 #define VI_COPY_ORIGINAL	"\xa9 1999-2011 Alexander Davidson\n\xa9 2013 Mario Rugiero\n\xa9 2021 SoBiT Corp"
 #define VI_COPY_LINE	VI_COPY_OWNER ". Based on metapad, \xa9 1999-2011 Alexander Davidson, \xa9 2013 Mario Rugiero, \xa9 2021 SoBiT Corp."
