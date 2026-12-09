@@ -10,8 +10,7 @@ modernized fork of [metapad](https://github.com/sobitcorp/metapad).
 
 ## Branches
 
-- `main`: Metapad X, as released.
-- `dev`: work in progress, merged into `main` for a release. CI builds every push to it.
+- `main`: Metapad X. CI builds every push to it.
 - `master`: the original metapad, as [sobitcorp/metapad](https://github.com/sobitcorp/metapad)'s
   `master` has it, to compare with or take fixes from. Metapad X starts from its v3.71 release.
 

@@ -3,14 +3,14 @@ name: Windows build
 # Builds Debug and Release with Visual Studio 2026 (MSVC v145 toolset) and the
 # newest installed Windows SDK, for x64 and ARM64.
 #
-# - Every push to dev: the Release MetapadX.exe (with its .pdb) for each platform is
+# - Every push to main: the Release MetapadX.exe (with its .pdb) for each platform is
 #   uploaded as a workflow artifact. Open the run and download it under "Artifacts".
 # - A pushed tag v*: additionally creates a DRAFT GitHub release with the portable
 #   edition and symbols for each platform. Review it and publish it on GitHub.
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 

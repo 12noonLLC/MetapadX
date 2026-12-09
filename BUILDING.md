@@ -186,7 +186,7 @@ default once.
 ## Continuous integration and releases
 
 `.github/workflows/build-windows.yml` builds Debug and Release for both platforms on every
-push to `dev` (and on demand from the **Actions** tab). Each run's artifacts:
+push to `main` (and on demand from the **Actions** tab). Each run's artifacts:
 
 - `MetapadX-x64`, `MetapadX-arm64`: `MetapadX.exe` and `MetapadX.pdb`, to test a build.
 - `msix-x64`, `msix-arm64`: the Store package for each platform (unsigned).
