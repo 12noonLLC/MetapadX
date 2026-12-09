@@ -38,6 +38,8 @@ done
 # MinGW-w64's libuser32.a predates some Windows 10 exports (see mingw-build.sh).
 printf 'LIBRARY user32.dll\nEXPORTS\nSetDialogControlDpiChangeBehavior\n' > "$out/user32-win10.def"
 x86_64-w64-mingw32-dlltool -d "$out/user32-win10.def" -l "$out/libuser32-win10.a"
+x86_64-w64-mingw32-windres -I"$root/tests" "$root/tests/TestResources.rc" -O coff -o "$out/TestResources.res.o"
+objs+=("$out/TestResources.res.o")
 "$cxx" -municode -static -o "$out/MetapadX.Tests.exe" "${objs[@]}" -lcomctl32 -lcomdlg32 -lgdi32 "$out/libuser32-win10.a"
 
 wine=$(command -v wine64 || command -v wine || echo /usr/lib/wine/wine64)
@@ -51,7 +53,17 @@ runtime="/run/user/$(id -u)"
 if [ ! -d "$runtime" ]; then
 	mkdir -p "$runtime" 2>/dev/null && chmod 700 "$runtime" || true
 fi
-export WINEPREFIX="${WINEPREFIX:-$out/wineprefix}"
 export WINEDEBUG="${WINEDEBUG:--all}"
 export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:-mscoree,mshtml=}"
+if [ -z "${WINEPREFIX:-}" ]; then
+	export WINEPREFIX="$out/wineprefix"
+	# Some tests create windows, never shown. Wine's null graphics driver lets them do that
+	# without a display (with no X server, Wine cannot create windows at all). Only in this
+	# private prefix: a WINEPREFIX of your own is left as it is.
+	if ! grep -qs '"Graphics"="null"' "$WINEPREFIX/user.reg"; then
+		"$wine" reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d null /f >/dev/null
+		# It takes effect when the Wine server next starts: wait for this one to stop.
+		"$(command -v wineserver || echo "$(dirname "$wine")/wineserver")" -w
+	fi
+fi
 "$wine" "$out/MetapadX.Tests.exe" "$@"

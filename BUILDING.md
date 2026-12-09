@@ -97,6 +97,10 @@ monitor with another scale (`WM_DPICHANGED`). The helpers are in `dpi.c`.
   toolbar bitmap.
 - **Status bar.** The system status bar font for the window's DPI; pane widths are
   measured in it.
+- **Window icons.** The title bar and Alt+Tab icons are loaded at their sizes for the
+  window's DPI (`SetWindowIconsForDpi`), and again when it changes; the class icon is only
+  the system DPI's. Sizes between the icon's images are scaled down from the next larger
+  one (`LoadIconWithScaleDown`), not up from the next smaller.
 - **Dialogs.** Controls get the dialog font (MS Shell Dlg, 8 pt) at the dialog's DPI.
   On a DPI change the dialog manager lays the dialog out again and a subclass restores
   that font, which the dialog manager would otherwise replace with the bold System font.
@@ -229,6 +233,13 @@ the framework's header (`tests/shim/`), and runs them under Wine (`wine64` packa
 unix/mingw-test.sh            # all tests
 unix/mingw-test.sh Replace    # tests whose Class::Method name contains "Replace"
 ```
+
+Some tests create (hidden) windows. The script runs Wine with its null graphics driver, so
+they need no display. It sets that in its own Wine prefix (`obj/mingw-test/wineprefix`) only:
+with a `WINEPREFIX` of your own, run it where Wine has a display.
+
+Resources the tests load (the app icon) are in `tests/TestResources.rc`, compiled into the
+tests' own module.
 
 ## Compile check on Linux (MinGW-w64)
 

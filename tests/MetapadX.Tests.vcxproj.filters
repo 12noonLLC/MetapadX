@@ -27,5 +27,9 @@
     <ClInclude Include="metapad_api.h"><Filter>Test support</Filter></ClInclude>
     <ClInclude Include="test_hooks.h"><Filter>Test support</Filter></ClInclude>
     <ClInclude Include="test_support.h"><Filter>Test support</Filter></ClInclude>
+    <ClInclude Include="test_resources.h"><Filter>Test support</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="TestResources.rc"><Filter>Test support</Filter></ResourceCompile>
   </ItemGroup>
 </Project>

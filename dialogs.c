@@ -123,7 +123,7 @@ BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 						for (i = 0; i < 300; ++i)
 							SetWindowPos(hwndDlg, HWND_TOP, r.left+rands[i % EGGNUM], r.top+rands[(i+1) % EGGNUM], 0, 0, SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE);
 						hicon = LoadIcon(hinstThis, MAKEINTRESOURCE(bIcon ? IDI_PAD : IDI_EYE));
-						SetClassLongPtr(GetParent(hwndDlg), GCLP_HICON, (LONG_PTR) hicon);
+						SetMainWindowIcon(bIcon ? IDI_PAD : IDI_EYE);
 						SendDlgItemMessage(hwndDlg, IDC_DLGICON, STM_SETICON, (WPARAM)hicon, 0);
 						bIcon = !bIcon;
 					}

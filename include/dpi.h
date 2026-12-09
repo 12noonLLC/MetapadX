@@ -72,6 +72,17 @@ void ApplyDialogFont(HWND hwndDlg);
  */
 HIMAGELIST CreateGlyphImageList(const WCHAR* glyphs, int count, int size, COLORREF color);
 
+/**
+ * Sets a window's big and small icons (WM_SETICON) to an icon resource, at the sizes Windows
+ * draws them at a DPI, and destroys the icons they replace. Call it when the window is
+ * created and on WM_DPICHANGED, and FreeWindowIcons when it is destroyed. The window's icons
+ * must all be set by it, since it destroys the ones it replaces.
+ */
+void SetWindowIconsForDpi(HWND hwnd, HINSTANCE hinst, LPCWSTR pszIcon, UINT dpi);
+
+/** Removes the icons SetWindowIconsForDpi set on a window, and destroys them. */
+void FreeWindowIcons(HWND hwnd);
+
 /** Frees the cached fonts. */
 void FreeDpiResources(void);
 

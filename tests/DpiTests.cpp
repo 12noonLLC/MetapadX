@@ -24,6 +24,9 @@
 // depend on it are computed from GetDpiForSystem().
 
 #include "metapad_api.h"
+#include "test_resources.h"
+
+extern "C" IMAGE_DOS_HEADER __ImageBase;	// this module: the DLL, or the MinGW tests' .exe
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace metapad_tests;
@@ -275,6 +278,103 @@ namespace metapad_tests
 			// An image with no alpha anywhere would be drawn as an opaque square.
 			Assert::IsTrue(space <= 1, L"a space draws nothing that can be seen");
 			ImageList_Destroy(list);
+		}
+	};
+
+	TEST_CLASS(WindowIconTests)
+	{
+		static HINSTANCE ThisModule() { return reinterpret_cast<HINSTANCE>(&__ImageBase); }
+
+		/** An icon's width in pixels, or 0 if the handle is not an icon (any more). */
+		static int IconWidth(HICON icon)
+		{
+			ICONINFO ii = {};
+			if (!icon || !GetIconInfo(icon, &ii)) return 0;
+			BITMAP bm = {};
+			GetObject(ii.hbmColor ? ii.hbmColor : ii.hbmMask, sizeof(bm), &bm);
+			if (ii.hbmColor) DeleteObject(ii.hbmColor);
+			if (ii.hbmMask) DeleteObject(ii.hbmMask);
+			return bm.bmWidth;
+		}
+
+		static HICON WindowIcon(HWND hwnd, WPARAM which)
+		{
+			return reinterpret_cast<HICON>(SendMessage(hwnd, WM_GETICON, which, 0));
+		}
+
+		static void SetIcons(HWND hwnd, UINT dpi, WORD id = IDI_TEST_ICON)
+		{
+			SetWindowIconsForDpi(hwnd, ThisModule(), MAKEINTRESOURCEW(id), dpi);
+		}
+
+		static HWND CreateTestWindow()
+		{
+			return CreateWindowExW(0, L"STATIC", L"", WS_OVERLAPPEDWINDOW, 0, 0, 200, 200, nullptr, nullptr, nullptr, nullptr);
+		}
+
+	public:
+		TEST_METHOD(IconsHaveTheSizesWindowsDrawsThemAtForTheDpi)
+		{
+			HWND hwnd = CreateTestWindow();
+			Assert::IsNotNull(hwnd);
+			for (UINT dpi : { 96u, 120u, 144u, 192u }) {
+				SetIcons(hwnd, dpi);
+				Assert::AreEqual(GetSystemMetricsForDpi(SM_CXICON, dpi), IconWidth(WindowIcon(hwnd, ICON_BIG)), L"Alt+Tab icon");
+				Assert::AreEqual(GetSystemMetricsForDpi(SM_CXSMICON, dpi), IconWidth(WindowIcon(hwnd, ICON_SMALL)), L"title bar icon");
+			}
+			FreeWindowIcons(hwnd);
+			DestroyWindow(hwnd);
+		}
+
+		TEST_METHOD(IconsAreTwiceAsLargeAt200Percent)
+		{
+			HWND hwnd = CreateTestWindow();
+			SetIcons(hwnd, 96);
+			int big96 = IconWidth(WindowIcon(hwnd, ICON_BIG)), small96 = IconWidth(WindowIcon(hwnd, ICON_SMALL));
+			SetIcons(hwnd, 192);
+			Assert::IsTrue(big96 > 0 && small96 > 0);
+			Assert::AreEqual(2 * big96, IconWidth(WindowIcon(hwnd, ICON_BIG)));
+			Assert::AreEqual(2 * small96, IconWidth(WindowIcon(hwnd, ICON_SMALL)));
+			FreeWindowIcons(hwnd);
+			DestroyWindow(hwnd);
+		}
+
+		TEST_METHOD(TheIconsReplacedAreDestroyed)
+		{
+			HWND hwnd = CreateTestWindow();
+			SetIcons(hwnd, 96);
+			HICON big = WindowIcon(hwnd, ICON_BIG), small = WindowIcon(hwnd, ICON_SMALL);
+			Assert::IsTrue(IconWidth(big) > 0 && IconWidth(small) > 0);
+			SetIcons(hwnd, 144);
+			Assert::AreEqual(0, IconWidth(big), L"the old Alt+Tab icon is destroyed");
+			Assert::AreEqual(0, IconWidth(small), L"the old title bar icon is destroyed");
+			FreeWindowIcons(hwnd);
+			DestroyWindow(hwnd);
+		}
+
+		TEST_METHOD(AnIconThatCannotBeLoadedLeavesTheIconsAsTheyWere)
+		{
+			HWND hwnd = CreateTestWindow();
+			SetIcons(hwnd, 96);
+			HICON big = WindowIcon(hwnd, ICON_BIG), small = WindowIcon(hwnd, ICON_SMALL);
+			SetIcons(hwnd, 144, IDI_TEST_NONE);
+			Assert::IsTrue(big == WindowIcon(hwnd, ICON_BIG) && small == WindowIcon(hwnd, ICON_SMALL));
+			Assert::IsTrue(IconWidth(big) > 0 && IconWidth(small) > 0, L"and not destroyed");
+			FreeWindowIcons(hwnd);
+			DestroyWindow(hwnd);
+		}
+
+		TEST_METHOD(FreeWindowIconsRemovesAndDestroysThem)
+		{
+			HWND hwnd = CreateTestWindow();
+			SetIcons(hwnd, 120);
+			HICON big = WindowIcon(hwnd, ICON_BIG), small = WindowIcon(hwnd, ICON_SMALL);
+			FreeWindowIcons(hwnd);
+			Assert::IsNull(WindowIcon(hwnd, ICON_BIG));
+			Assert::IsNull(WindowIcon(hwnd, ICON_SMALL));
+			Assert::AreEqual(0, IconWidth(big));
+			Assert::AreEqual(0, IconWidth(small));
+			DestroyWindow(hwnd);
 		}
 	};
 }

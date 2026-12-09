@@ -244,6 +244,19 @@ void SyncEditorZoom(void)
 	nEditorZoomDpi = dpi;
 }
 
+static WORD idMainIcon = IDI_PAD;	//IDI_EYE after the About box's easter egg
+
+/**
+ * Sets the main window's icons at the sizes for its DPI: to the icon idIcon, or if 0 to the
+ * one it has. Called when the window is created and when its DPI changes, and by the About
+ * box's easter egg.
+ */
+void SetMainWindowIcon(WORD idIcon)
+{
+	if (idIcon) idMainIcon = idIcon;
+	if (hwnd) SetWindowIconsForDpi(hwnd, hinstThis, MAKEINTRESOURCEW(idMainIcon), DpiForWindow(hwnd));
+}
+
 /**
  * Rebuilds what depends on the window's DPI, the system colours or the system fonts: toolbar
  * glyphs, status bar font, editor margin and zoom. Then lays out the window again.
@@ -269,8 +282,8 @@ void RefreshChrome(void)
 }
 
 /**
- * Frees the toolbar images and status bar font, detaching them first from the controls,
- * which may outlive this call while the main window is destroyed.
+ * Frees the window icons, toolbar images and status bar font, detaching them first from the
+ * windows, which may outlive this call while the main window is destroyed.
  */
 void FreeChrome(void)
 {
@@ -285,6 +298,8 @@ void FreeChrome(void)
 	if (hfontStatus) DeleteObject(hfontStatus);
 	himlToolbar = himlToolbarDisabled = NULL;
 	hfontStatus = NULL;
+	if (hwnd && IsWindow(hwnd))
+		FreeWindowIcons(hwnd);
 	FreeDpiResources();
 }
 

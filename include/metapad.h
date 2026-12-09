@@ -146,6 +146,7 @@ void SetStatusbarFont(void);
 void SetEditorMargins(void);
 void SyncEditorZoom(void);
 void RefreshChrome(void);
+void SetMainWindowIcon(WORD idIcon);
 void FreeChrome(void);
 void UpdateWindowText(void);
 void UpdateCaption(void);

@@ -282,6 +282,60 @@ HIMAGELIST CreateGlyphImageList(const WCHAR* glyphs, int count, int size, COLORR
 	return himl;
 }
 
+typedef HRESULT (WINAPI *LIWSD)(HINSTANCE, PCWSTR, int, int, HICON*);
+
+/*
+ * An icon resource at size x size pixels. LoadIconWithScaleDown scales the icon's next larger
+ * image down, smoothly; LoadImage takes the nearest image, which at 20 or 24 pixels is the
+ * 16-pixel one, scaled up. LoadIconWithScaleDown is only in Common Controls 6, which the
+ * app's manifest selects: it is looked up, so that a process without it (the unit tests'
+ * host) uses LoadImage rather than failing to start.
+ */
+static HICON LoadIconForSize(HINSTANCE hinst, LPCWSTR pszIcon, int size)
+{
+	static LIWSD pfnLoadIconWithScaleDown = NULL;
+	static BOOL bLookedUp = FALSE;
+	HICON icon = NULL;
+
+	if (!bLookedUp) {
+		HMODULE hmod = GetModuleHandleW(L"comctl32.dll");
+		if (hmod) {
+			pfnLoadIconWithScaleDown = (LIWSD)(GetProcAddress(hmod, "LoadIconWithScaleDown"));
+			bLookedUp = TRUE;
+		}
+	}
+	if (pfnLoadIconWithScaleDown && SUCCEEDED(pfnLoadIconWithScaleDown(hinst, pszIcon, size, size, &icon)))
+		return icon;
+	return (HICON)LoadImageW(hinst, pszIcon, IMAGE_ICON, size, size, LR_DEFAULTCOLOR);
+}
+
+void SetWindowIconsForDpi(HWND hwnd, HINSTANCE hinst, LPCWSTR pszIcon, UINT dpi)
+{
+	static const struct {
+		WPARAM which;
+		int metric;
+	} kinds[] = {
+		{ ICON_BIG, SM_CXICON },	// Alt+Tab
+		{ ICON_SMALL, SM_CXSMICON },	// the title bar
+	};
+	int i;
+
+	for (i = 0; i < (int)ARRLEN(kinds); i++) {
+		HICON icon = LoadIconForSize(hinst, pszIcon, GetSystemMetricsForDpi(kinds[i].metric, dpi));
+		if (icon) {
+			HICON old = (HICON)SendMessage(hwnd, WM_SETICON, kinds[i].which, (LPARAM)icon);
+			if (old && old != icon) DestroyIcon(old);
+		}
+	}
+}
+
+void FreeWindowIcons(HWND hwnd)
+{
+	HICON icon;
+	if ((icon = (HICON)SendMessage(hwnd, WM_SETICON, ICON_BIG, 0)) != NULL) DestroyIcon(icon);
+	if ((icon = (HICON)SendMessage(hwnd, WM_SETICON, ICON_SMALL, 0)) != NULL) DestroyIcon(icon);
+}
+
 void FreeDpiResources(void)
 {
 	int i;

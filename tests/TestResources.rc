@@ -1,0 +1,7 @@
+// Metapad X - Copyright (C) 2026 12noon LLC - GPLv3 or later (see LICENSE.txt)
+//
+// The unit tests' own resources. The tests load them from their own module.
+
+#include "test_resources.h"
+
+IDI_TEST_ICON	ICON	"../metapad.ico"
