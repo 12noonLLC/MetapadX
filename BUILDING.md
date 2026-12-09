@@ -125,9 +125,10 @@ package (`GetCurrentPackageFullName`):
 | File | What it is |
 |---|---|
 | `AppxManifest.xml` | The package manifest: identity, Start menu entry, file types, alias |
-| `Assets/` | Its images, made from `metapad.ico` by `make-assets.py` (commit them after running it) |
+| `Assets/` | Its images, made by `make-assets.py` (see [App icon](#app-icon)) |
 | `make-msix.ps1` | Makes `bin\msix\MetapadX_<version>_<arch>.msix` for one platform |
 | `make-store-upload.ps1` | Bundles both platforms and their symbols into the `.msixupload` for Partner Center |
+| `store/AppTileIcon.png` | The Store listing's 1:1 app tile icon (300 × 300), uploaded in Partner Center under Store listings > Store logos; the Store shows it instead of the package's images |
 
 The manifest's `Identity` (`12noonLLC.MetapadX` and its `Publisher`) and
 `PublisherDisplayName` are the values Partner Center assigned to the app (Product
@@ -261,6 +262,28 @@ unix/strings-index.py
 ```
 
 `unix/mingw-build.sh` runs `unix/strings-index.py --check` and fails if the list is out of date.
+
+## App icon
+
+The icon is `metapad.svg`, written by `package/make-svg.py`, which works out its shapes (the
+cover's rounded corners, the m centred on the cover, the rings ending in their holes): change
+the script, not the SVG. Then `package/make-assets.py` makes everything else from it: the
+package's images (`package/Assets/`), the Store's app tile icon (`package/store/`) and the
+32-bit 40, 48, 64 and 256-pixel images in `metapad.ico`. Commit what they write:
+
+```bash
+python3 package/make-svg.py && python3 package/make-assets.py
+```
+
+They need Python with Pillow (`pip install pillow`) and `rsvg-convert` (`apt install
+librsvg2-bin`; on Windows, run them in WSL).
+
+At 32 pixels and below the SVG blurs, so the hand-drawn 16- and 32-pixel images in
+`metapad.ico` are used instead, as they are and scaled down from 32 for 20, 24 and 30. Those
+and the icon's 16- and 256-colour images are hand-drawn and kept as they are.
+The .exe uses `metapad.ico`. `metapad.small.ico` and `metapad.legacy.ico`, the original
+smaller icons (no 40- or 64-pixel images), are used only when the resources are compiled with
+`BUILD_ICON_SMALL` or `BUILD_ICON_LEGACY`, and are not made from the SVG.
 
 ## About box logo
 

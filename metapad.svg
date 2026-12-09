@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Metapad X icon. Copyright (C) 2026 12noon LLC. GPLv3 or later. -->
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBFAFE"/>
+      <stop offset="1" stop-color="#E9E4F6"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B27BFB"/>
+      <stop offset="0.5" stop-color="#9161F6"/>
+      <stop offset="1" stop-color="#6E55F2"/>
+    </linearGradient>
+    <linearGradient id="coverLow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7C34F8"/>
+      <stop offset="0.45" stop-color="#5A2CF2"/>
+      <stop offset="1" stop-color="#4A30EA"/>
+    </linearGradient>
+    <linearGradient id="wire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6E6E6"/>
+      <stop offset="0.45" stop-color="#8A8A8A"/>
+      <stop offset="1" stop-color="#2A2A2A"/>
+    </linearGradient>
+    <clipPath id="coverClip">
+      <path d="M62.00 15.00 H225.00 Q235.00 15.00 233.00 25.00 L204.95 193.30 C202.95 205.28 191.48 215.00 179.33 215.00 L30.74 215.00 C18.59 215.00 11.27 205.48 14.40 193.74 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- pages -->
+  <rect x="66" y="23" width="180" height="226" rx="18" fill="#DAD5E8" stroke="#A9A3C2" stroke-width="1"/>
+  <rect x="62" y="19" width="177" height="223" rx="18" fill="url(#paper)" stroke="#B4AED0" stroke-width="1"/>
+  <g stroke="#C4C0E7" stroke-width="1"><line x1="64" x2="238" y1="27.00" y2="27.00"/><line x1="64" x2="238" y1="42.50" y2="42.50"/><line x1="64" x2="238" y1="58.00" y2="58.00"/><line x1="64" x2="238" y1="73.50" y2="73.50"/><line x1="64" x2="238" y1="89.00" y2="89.00"/><line x1="64" x2="238" y1="104.50" y2="104.50"/><line x1="64" x2="238" y1="120.00" y2="120.00"/><line x1="64" x2="238" y1="135.50" y2="135.50"/><line x1="64" x2="238" y1="151.00" y2="151.00"/><line x1="64" x2="238" y1="166.50" y2="166.50"/><line x1="64" x2="238" y1="182.00" y2="182.00"/><line x1="64" x2="238" y1="197.50" y2="197.50"/><line x1="64" x2="238" y1="213.00" y2="213.00"/><line x1="64" x2="238" y1="228.50" y2="228.50"/></g>
+  <!-- the cover's shadow on the pages -->
+  <rect x="61" y="15" width="162" height="223" rx="18" fill="#6F63A8" opacity="0.55"/>
+
+  <!-- cover -->
+  <g opacity="0.9">
+    <path d="M62.00 15.00 H225.00 Q235.00 15.00 233.00 25.00 L204.95 193.30 C202.95 205.28 191.48 215.00 179.33 215.00 L30.74 215.00 C18.59 215.00 11.27 205.48 14.40 193.74 Z" fill="url(#cover)"/>
+    <!-- below the gloss curve -->
+    <path clip-path="url(#coverClip)" d="M0 205 C40 150 120 122 240 112 L240 230 L0 230 Z" fill="url(#coverLow)" opacity="0.95"/>
+  </g>
+
+  <!-- m, centred on the cover -->
+  <g transform="translate(84.12 64) skewX(-16) scale(0.76 1)" fill="#2A0E78" opacity="0.32">
+    <path d="M0 75 V2 H26 V13 C34 3 46 -2 58 -2 C71 -2 80 5 84 15 C92 4 104 -2 118 -2 C138 -2 148 11 148 32 V75 H120 V37 C120 25 115 20 107 20 C96 20 89 28 87 39 V75 H60 V37 C60 25 55 20 47 20 C36 20 29 28 27 39 V75 H0 Z"/>
+  </g>
+
+  <!-- spiral binding -->
+  <g fill="none" stroke-linecap="round">
+    <g id="ring">
+      <path d="M80.60 14.48 A10.5 10.5 0 1 0 75.59 30.37" stroke="#333333" stroke-width="4.4" opacity="0.85"/>
+      <path d="M80.60 14.48 A10.5 10.5 0 1 0 75.59 30.37" stroke="url(#wire)" stroke-width="3"/>
+      <ellipse cx="76.19" cy="30.77" rx="4.6" ry="2.7" fill="#0E0E0E"/>
+    </g>
+    <use href="#ring" x="28.4"/>
+    <use href="#ring" x="56.8"/>
+    <use href="#ring" x="85.2"/>
+    <use href="#ring" x="113.6"/>
+    <use href="#ring" x="142.0"/>
+  </g>
+</svg>

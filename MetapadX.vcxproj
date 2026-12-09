@@ -67,10 +67,11 @@
       <AdditionalDependencies>comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
-      <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;BUILD_ICON_SMALL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ResourceCompile>
     <Manifest>
-      <!-- Not DPI aware yet: Windows bitmap-scales the UI on high-DPI displays, as before. -->
+      <!-- DPI awareness (per-monitor v2) is declared in metapad.manifest: this keeps the
+           manifest tool from adding its own. -->
       <EnableDpiAwareness>false</EnableDpiAwareness>
     </Manifest>
   </ItemDefinitionGroup>
