@@ -57,26 +57,36 @@ static HFONT hfontGutter = NULL;	//the editor's font at the editor's zoom
 static HFONT hfontGutterFrom = NULL;	//the editor font that hfontGutter was made from
 static int nFontZoomNum = 0, nFontZoomDen = 0;	//and the zoom
 static LONG lDragAnchor = -1;		//while lines are selected by dragging over the gutter: the line the drag began on
+static int nAsking = 0;				//while the gutter asks the editor about its text: GutterEditProc doesn't follow these messages
 
 static void GetEditorZoom(int* num, int* den)
 {
-	*num = *den = 0;
-	SendMessage(client, EM_GETZOOM, (WPARAM)num, (LPARAM)den);
-	if (*num <= 0 || *den <= 0) *num = *den = 1;	//0/0: no zoom
+	int n = 0, d = 0;
+
+	nAsking++;
+	SendMessage(client, EM_GETZOOM, (WPARAM)&n, (LPARAM)&d);
+	nAsking--;
+	if (n <= 0 || d <= 0) n = d = 1;	//0/0: no zoom
+	*num = n;
+	*den = d;
 }
 
 static void GetEditorView(EditorView* view)
 {
+	EditorView v;
 	POINT pt = {0, 0};
 	CHARRANGE cr;
 
-	view->firstLine = (LONG)SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0);
-	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, SendMessage(client, EM_LINEINDEX, (WPARAM)view->firstLine, 0));
-	view->firstTop = pt.y;
+	nAsking++;
+	v.firstLine = (LONG)SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0);
+	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, SendMessage(client, EM_LINEINDEX, (WPARAM)v.firstLine, 0));
+	v.firstTop = pt.y;
 	SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-	view->caretLine = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax);	//the status bar's line
-	view->chars = (LONG)GetTextChars(NULL);
-	GetEditorZoom(&view->zoomNum, &view->zoomDen);
+	v.caretLine = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax);	//the status bar's line
+	v.chars = (LONG)GetTextChars(NULL);
+	GetEditorZoom(&v.zoomNum, &v.zoomDen);
+	nAsking--;
+	*view = v;
 }
 
 /**
@@ -122,6 +132,7 @@ static int MeasureGutter(void)
 	HDC dc;
 	HFONT fontOld;
 	SIZE digit = {0, 0};
+	LONG lines;
 
 	if (!bLineNumbers || !gutter || !client)
 		return 0;
@@ -130,7 +141,10 @@ static int MeasureGutter(void)
 	GetTextExtentPoint32(dc, _T("0"), 1, &digit);
 	SelectObject(dc, fontOld);
 	ReleaseDC(gutter, dc);
-	return GutterWidthFor((LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0), digit.cx);
+	nAsking++;
+	lines = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);
+	nAsking--;
+	return GutterWidthFor(lines, digit.cx);
 }
 
 static void GutterColors(COLORREF* back, COLORREF* text, COLORREF* caretText)
@@ -190,13 +204,18 @@ static LONG LineAtGutterPoint(int y)
 	POINTL ptl;
 	LONG cp;
 
+	LONG line;
+
 	pt.x = 0;
 	pt.y = y;
 	MapWindowPoints(gutter, client, &pt, 1);
 	ptl.x = 0;
 	ptl.y = pt.y;
+	nAsking++;
 	cp = (LONG)SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&ptl);
-	return (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cp);
+	line = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cp);
+	nAsking--;
+	return line;
 }
 
 /** Selects the lines from anchor to line, either way round, with the end of the last one. */
@@ -229,6 +248,7 @@ static LRESULT CALLBACK GutterProc(HWND hwndGutter, UINT uMsg, WPARAM wParam, LP
 			HBITMAP bmp = NULL, bmpOld;
 
 			// Drawn off screen first, so that the numbers don't flicker as the editor scrolls.
+			nAsking++;
 			GetClientRect(hwndGutter, &rc);
 			if (rc.right > 0 && rc.bottom > 0 && (dcMem = CreateCompatibleDC(dc)) != NULL && (bmp = CreateCompatibleBitmap(dc, rc.right, rc.bottom)) != NULL) {
 				bmpOld = (HBITMAP)SelectObject(dcMem, bmp);
@@ -237,6 +257,7 @@ static LRESULT CALLBACK GutterProc(HWND hwndGutter, UINT uMsg, WPARAM wParam, LP
 				SelectObject(dcMem, bmpOld);
 			} else
 				PaintGutter(dc, rc.right, rc.bottom);
+			nAsking--;
 			if (bmp) DeleteObject(bmp);
 			if (dcMem) DeleteDC(dcMem);
 			EndPaint(hwndGutter, &ps);
@@ -369,7 +390,8 @@ static void GutterFollowEditor(void)
 /**
  * The editor's window procedure: metapad's (EditProc), then the gutter catches up with what
  * the message did. Only after the outermost message: not those the editor sends itself while
- * handling one, nor those the gutter sends it to look.
+ * handling one, nor those the gutter sends it to look (nAsking). Following those would have the
+ * gutter compare the editor with what it is still reading, and draw itself again without end.
  */
 LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -394,7 +416,7 @@ LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM 
 	}
 	depth++;
 	lRes = EditProc(hwndEdit, uMsg, wParam, lParam);
-	if (depth == 1 && gutter && nGutterWidth && bEditorDraws)
+	if (depth == 1 && !nAsking && gutter && nGutterWidth && bEditorDraws)
 		GutterFollowEditor();
 	depth--;
 	return lRes;
