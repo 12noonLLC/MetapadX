@@ -43,25 +43,24 @@ static void LoadOptionBinary(HKEY hKey, LPCTSTR name, LPBYTE lpData, DWORD cbDat
 		RegQueryValueEx(hKey, name, NULL, NULL, lpData, &cbData);
 	}
 	else {
-		UINT l = (cbData + 1) * sizeof(TCHAR) * 2;
-		TCHAR *szBuffer = (LPTSTR)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, l);
-		EncodeBase(64, lpData, szBuffer, cbData, NULL );
-		if (GetPrivateProfileString(GetString(STR_OPTIONS), name, szBuffer, szBuffer, l, SCNUL(szMetapadIni)) > 0)
-			DecodeBase(64, szBuffer, lpData, -1, 0, 1, TRUE, NULL );
-		HeapFree(globalHeap, 0, szBuffer);
+		// The INI file holds the value in base64, 4 characters for every 3 bytes, so twice cbData
+		// characters hold it. A longer value is cut off, and only its first cbData bytes are kept.
+		UINT cch = (cbData + 1) * 2;
+		LPTSTR szBuffer = (LPTSTR)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, cch * sizeof(TCHAR));
+		LPBYTE bin = (LPBYTE)HeapAlloc(globalHeap, 0, cch);	//at most a byte for each character
+		if (szBuffer && bin) {
+			EncodeBase(64, lpData, szBuffer, cbData, NULL);
+			if (GetPrivateProfileString(GetString(STR_OPTIONS), name, szBuffer, szBuffer, cch, SCNUL(szMetapadIni)) > 0) {
+				INT len = DecodeBase(64, szBuffer, bin, -1, 0, 1, TRUE, NULL);
+				if (len > 0)
+					CopyMemory(lpData, bin, MIN((DWORD)len, cbData));
+			}
+		}
+		FREE(szBuffer);
+		FREE(bin);
 	}
 }
 
-/**
- * Loads a setting that metapad stored under another name and with the opposite meaning
- * (bNoSmartHome for bSmartHome). The old name is read only when the new one is missing: in
- * settings imported from metapad's registry key, and in a metapad.ini renamed for Metapad X.
- *
- * @param hKey A handle to an open registry key. If NULL, loads the option from an ini file.
- * @param id The string ID of the setting's name.
- * @param legacyName The name metapad stored the opposite value under.
- * @param value The setting, which keeps its value if neither name is stored.
- */
 static int CALLBACK FoundFont(const LOGFONT* lf, const TEXTMETRIC* tm, DWORD type, LPARAM lParam)
 {
 	UNREFERENCED_PARAMETER(lf);
@@ -88,6 +87,16 @@ static BOOL IsFontInstalled(LPCTSTR face)
 	return found;
 }
 
+/**
+ * Loads a setting that metapad stored under another name and with the opposite meaning
+ * (bNoSmartHome for bSmartHome). The old name is read only when the new one is missing: in
+ * settings imported from metapad's registry key, and in a metapad.ini renamed for Metapad X.
+ *
+ * @param hKey A handle to an open registry key. If NULL, loads the option from an ini file.
+ * @param id The string ID of the setting's name.
+ * @param legacyName The name metapad stored the opposite value under.
+ * @param value The setting, which keeps its value if neither name is stored.
+ */
 static void LoadOptionRenamed(HKEY hKey, WORD id, LPCTSTR legacyName, BOOL* value)
 {
 	BOOL legacy;

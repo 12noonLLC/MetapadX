@@ -199,5 +199,48 @@ namespace metapad_tests
 			Assert::IsTrue(o.bFaves != FALSE);
 			Assert::AreEqual(7, o.nTabStops);
 		}
+
+		// Fonts, colours, and margins are stored in base64.
+		TEST_METHOD(SavedBinarySettingsLoadAgain)
+		{
+			LoadOptions();
+			option_struct& o = *TestOptions();
+			o.rMargins = { 100, 200, 300, 400 };
+			o.FontColour2 = RGB(1, 2, 3);
+			o.PrimaryFont.lfHeight = -20;
+			wcscpy_s(o.PrimaryFont.lfFaceName, LF_FACESIZE, L"Courier New");
+			SaveOptions();
+			Assert::AreEqual(0, TestMessageCount());
+
+			LoadOptions();
+			Assert::AreEqual(100L, o.rMargins.left);
+			Assert::AreEqual(200L, o.rMargins.top);
+			Assert::AreEqual(300L, o.rMargins.right);
+			Assert::AreEqual(400L, o.rMargins.bottom);
+			Assert::IsTrue(o.FontColour2 == RGB(1, 2, 3));
+			Assert::AreEqual(-20L, o.PrimaryFont.lfHeight);
+			Assert::AreEqual(L"Courier New", o.PrimaryFont.lfFaceName);
+		}
+
+		// A stored value longer than its setting fills the setting and nothing after it. (metapad
+		// wrote past the setting, and past the buffer it read the value into.)
+		TEST_METHOD(ALongBinaryValueFillsOnlyItsSetting)
+		{
+			std::wstring value;
+			for (int i = 0; i < 50; ++i)
+				value += L"ERER";	// three bytes of 0x11
+			Store(L"FontColour2", value.c_str());	// a COLORREF, followed by bSmartHome
+			Store(L"rMargins", value.c_str());	// a RECT, followed by PrimaryFont
+			LoadOptions();
+			const option_struct& o = *TestOptions();
+			Assert::IsTrue(o.FontColour2 == 0x11111111u);
+			Assert::AreEqual(0x11111111L, o.rMargins.bottom);
+			Assert::AreEqual(TRUE, o.bSmartHome);
+			Assert::AreEqual(TRUE, o.bAutoSaveExt);
+			Assert::AreEqual(FALSE, o.bContextCursor);
+			Assert::AreEqual(-15L, o.PrimaryFont.lfHeight);
+			Assert::AreEqual(L"Consolas", o.PrimaryFont.lfFaceName);
+			Assert::AreEqual(0, TestMessageCount());
+		}
 	};
 }
