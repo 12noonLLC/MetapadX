@@ -39,15 +39,12 @@ void CenterWindow(HWND hwndCenter)
 }
 
 BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-	static BOOL bIcon = FALSE;
 	static HFONT hfontTitle = NULL;
 	static LOGFONT lfTitle;		//hfontTitle at the DPI below
 	static UINT dpiTitle = 0;
 	switch (uMsg) {
 		case WM_INITDIALOG: {
 			HFONT hfontDlg = (HFONT)SendMessage(hwndDlg, WM_GETFONT, 0, 0);
-			if (bIcon)
-				SendDlgItemMessage(hwndDlg, IDC_DLGICON, STM_SETICON, (WPARAM)LoadIcon(hinstThis, MAKEINTRESOURCE(IDI_EYE)), 0);
 			CenterWindow(hwndDlg);
 			SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED); // hack for icon jitter
 			// The product name, in a larger semibold version of the dialog font. The dialog manager
@@ -113,20 +110,6 @@ BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 					if (HIWORD(wParam) == STN_CLICKED)
 						ShellExecute(hwndDlg, _T("open"), _T(VI_URL_COMPANY), NULL, NULL, SW_SHOWNORMAL);
 					break;
-				case IDC_DLGICON:
-					if (HIWORD(wParam) == STN_DBLCLK) {
-						HICON hicon;
-						int i;
-						RECT r;
-						INT8 rands[EGGNUM] = {0, -3, 6, -8, 0, -6, 10, -3, -8, 5, 9, 2, -3, -4, 0};
-						GetWindowRect(hwndDlg, &r);
-						for (i = 0; i < 300; ++i)
-							SetWindowPos(hwndDlg, HWND_TOP, r.left+rands[i % EGGNUM], r.top+rands[(i+1) % EGGNUM], 0, 0, SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE);
-						hicon = LoadIcon(hinstThis, MAKEINTRESOURCE(bIcon ? IDI_PAD : IDI_EYE));
-						SetMainWindowIcon(bIcon ? IDI_PAD : IDI_EYE);
-						SendDlgItemMessage(hwndDlg, IDC_DLGICON, STM_SETICON, (WPARAM)hicon, 0);
-						bIcon = !bIcon;
-					}
 			}
 			break;
 		default:

@@ -739,7 +739,6 @@ ID mapping:
 /* nonlocalized object IDs */
 #define IDR_ACCELERATOR					8000	//3.7: moved from 104. Starting 3.7+ accelerators are not localized!
 #define IDI_PAD							8109	//3.7: moved from 109. Graphics are not localized
-#define IDI_EYE							8110	//3.7: moved from 110. Graphics are not localized
 #define IDI_12NOON						8111	//12noon logo (About box)
 #define IDC_MYHAND						8122	//3.7: moved from 122. Graphics are not localized
 #define IDB_DROP_ARROW					8131	//3.7: moved from 131. Graphics are not localized

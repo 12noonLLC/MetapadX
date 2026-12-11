@@ -74,7 +74,6 @@
 
 #define NUMFINDS 25
 #define NUMINSERTS 25
-#define EGGNUM 15
 #define SBPANE_TYPE 0
 #define SBPANE_INS 1
 #define SBPANE_SIZE 2

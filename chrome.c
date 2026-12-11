@@ -244,17 +244,13 @@ void SyncEditorZoom(void)
 	nEditorZoomDpi = dpi;
 }
 
-static WORD idMainIcon = IDI_PAD;	//IDI_EYE after the About box's easter egg
-
 /**
- * Sets the main window's icons at the sizes for its DPI: to the icon idIcon, or if 0 to the
- * one it has. Called when the window is created and when its DPI changes, and by the About
- * box's easter egg.
+ * Sets the main window's icons at the sizes for its DPI. Called when the window is created and
+ * when its DPI changes.
  */
-void SetMainWindowIcon(WORD idIcon)
+void SetMainWindowIcon(void)
 {
-	if (idIcon) idMainIcon = idIcon;
-	if (hwnd) SetWindowIconsForDpi(hwnd, hinstThis, MAKEINTRESOURCEW(idMainIcon), DpiForWindow(hwnd));
+	if (hwnd) SetWindowIconsForDpi(hwnd, hinstThis, MAKEINTRESOURCEW(IDI_PAD), DpiForWindow(hwnd));
 }
 
 /**

@@ -179,7 +179,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			const RECT* prcNew = (const RECT*)lParam;
 			SetWindowPos(hwndMain, NULL, prcNew->left, prcNew->top, prcNew->right - prcNew->left, prcNew->bottom - prcNew->top, SWP_NOZORDER | SWP_NOACTIVATE);
 		}
-		SetMainWindowIcon(0);	//the title bar and Alt+Tab icons, at their sizes for the new DPI
+		SetMainWindowIcon();	//the title bar and Alt+Tab icons, at their sizes for the new DPI
 		if (client) RefreshChrome();
 		return 0;
 	case WM_SETTINGCHANGE:
@@ -1814,7 +1814,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		return FALSE;
 	}
 	// The class icon is loaded once, at the system DPI: the window's own icons follow its DPI.
-	SetMainWindowIcon(IDI_PAD);
+	SetMainWindowIcon();
 	UpdateTheme();
 	ThemeWindowFrame(hwnd);
 	hmod = GetModuleHandleA("user32.dll");

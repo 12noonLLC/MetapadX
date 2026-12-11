@@ -103,7 +103,6 @@
   <ItemGroup>
     <None Include="12noon.ico" />
     <None Include="drop_arrow.bmp" />
-    <None Include="eye3.ico" />
     <None Include="linkhand.cur" />
     <None Include="metapad.ico" />
   </ItemGroup>

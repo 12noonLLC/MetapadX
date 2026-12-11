@@ -15,9 +15,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="eye3.ico">
-      <Filter>Resource Files</Filter>
-    </None>
     <None Include="metapad.ico">
       <Filter>Resource Files</Filter>
     </None>
