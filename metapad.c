@@ -98,7 +98,8 @@ void ReportError(UINT err) {
 
 	i = FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), msgBuf, MAXSTRING-lstrlen(errMsg)-12, NULL);
 	StringCchPrintf(&msgBuf[i], ARRLEN(msgBuf) - i, errMsg, err);
-	MessageBox(NULL, msgBuf, GetString(STR_METAPAD), MB_OK | MB_ICONSTOP);
+	//Owned by the main window, which it keeps disabled until it closes (no owner before the window exists).
+	MessageBox(hwnd, msgBuf, GetString(STR_METAPAD), MB_OK | MB_ICONSTOP);
 /*
 #ifndef	_DEBUG
 	PostQuitMessage(0);
@@ -950,7 +951,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				LoadOptions();
 				b = TRUE;
 			case ID_INSERT_FILE:
-				BrowseFile(client, _T("txt"), SCNUL(szDir), SCNUL(szCustomFilter), TRUE, b, !b, NULL);
+				BrowseFile(hwndMain, _T("txt"), SCNUL(szDir), SCNUL(szCustomFilter), TRUE, b, !b, NULL);
 				break;
 			case ID_MYFILE_NEW:
 				if (!SaveIfDirty())

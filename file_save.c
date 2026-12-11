@@ -135,7 +135,7 @@ BOOL SaveCurrentFileAs(void) {
 	LPTSTR pch, sfn = fn;
 
 	ofn.lStructSize = sizeof(OPENFILENAME);
-	ofn.hwndOwner = client;
+	ofn.hwndOwner = hwnd;
 	if (!options.bAutoSaveExt) {
 		ofn.lpstrFilter = GetString(IDS_DEFAULT_FILTER_TEXT);
 		FixFilterString((LPTSTR)ofn.lpstrFilter);
