@@ -84,7 +84,7 @@ void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 		SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 	}
 
-	wpOrigEditProc = (WNDPROC) SetWindowLongPtr(client, GWLP_WNDPROC, (LONG_PTR) EditProc);
+	wpOrigEditProc = (WNDPROC) SetWindowLongPtr(client, GWLP_WNDPROC, (LONG_PTR) GutterEditProc);	//EditProc, then the gutter follows
 }
 
 LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam) {
@@ -457,6 +457,7 @@ BOOL SetClientFont(BOOL bPrimary) {
 	SendMessage(client, EM_EXSETSEL, 0, (LPARAM)&cr);
 	SendMessage(client, WM_SETREDRAW, (WPARAM)TRUE, 0);
 	InvalidateRect(hwnd, NULL, TRUE);
+	GutterFontChanged();
 	return TRUE;
 }
 

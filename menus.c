@@ -287,6 +287,8 @@ BOOL CreateMainMenu(HWND hwnd) {
 	}
 	mio.fState = bShowStatus ? MFS_CHECKED : MFS_UNCHECKED;
 	SetMenuItemInfo(hmenu, ID_SHOWSTATUS, 0, &mio);
+	mio.fState = bLineNumbers ? MFS_CHECKED : MFS_UNCHECKED;
+	SetMenuItemInfo(hmenu, ID_SHOWLINENUMBERS, 0, &mio);
 	mio.fState = bShowToolbar ? MFS_CHECKED : MFS_UNCHECKED;
 	SetMenuItemInfo(hmenu, ID_SHOWTOOLBAR, 0, &mio);
 	mio.fState = bPrimaryFont ? MFS_CHECKED : MFS_UNCHECKED;

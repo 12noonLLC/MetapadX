@@ -173,6 +173,14 @@ void SetTabStops(void);
 void GotoLine(LONG lLine, LONG lOffset);
 
 
+// gutter.c //
+void CreateGutter(void);
+void LayoutEditor(void);
+void GutterFontChanged(void);
+void FreeGutter(void);
+LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+
 // find_dialog.c //
 LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam);
 

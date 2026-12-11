@@ -65,6 +65,7 @@ BOOL bWordWrap, bPrimaryFont, bPrint, bSmartSelect, bShowStatus;
 BOOL bShowToolbar, bAlwaysOnTop, bCloseAfterFind, bHasFaves, bNoFindHidden;
 BOOL bCloseAfterReplace, bCloseAfterInsert;
 BOOL bTransparent, bInsertMode;
+BOOL bLineNumbers;
 BOOL gbNT;
 //BOOL bLinkMenu;
 UINT nMRUTop;

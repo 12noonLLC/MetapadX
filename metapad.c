@@ -81,6 +81,7 @@ void CleanUp(void)
 	FreeChrome();
 	UnloadLanguagePlugin();
 
+	FreeGutter();
 	DestroyWindow(client);
 	if (hmodRichEdit) {
 		FreeLibrary(hmodRichEdit);
@@ -114,7 +115,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	static PAGESETUPDLG psd;
 	static PROPSHEETHEADER psh;
 	static PROPSHEETPAGE pages[4];
-	static RECT rect;
 	static WINDOWPLACEMENT wp, wp2;
 	static option_struct tmpOptions;
 	static TCHAR gDummyBuf[1], gDummyBuf2[1];
@@ -185,7 +185,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		break;
 	case WM_SIZE:
 		if (client == NULL) break;
-		SetWindowPos(client, 0, 0, GetToolbarHeight(), LOWORD(lParam), HIWORD(lParam) - GetStatusHeight() - GetToolbarHeight(), SWP_SHOWWINDOW);
+		LayoutEditor();
 		if (bWordWrap) {
 			SetWindowLongPtr(client, GWL_STYLE, GetWindowLongPtr(client, GWL_STYLE) & ~WS_HSCROLL);
 			SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
@@ -761,8 +761,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					ShowWindow(toolbar, SW_HIDE);
 
 				SendMessage(toolbar, WM_SIZE, 0, 0);
-				GetClientRect(hwndMain, &rect);
-				SetWindowPos(client, 0, 0, bShowToolbar ? GetToolbarHeight() : rect.top - GetToolbarHeight(), rect.right - rect.left, rect.bottom - rect.top - GetStatusHeight() - GetToolbarHeight(), SWP_NOZORDER | SWP_SHOWWINDOW);
+				LayoutEditor();
 				break;
 			case ID_SHOWSTATUS:
 				if (!IsWindow(status))
@@ -775,9 +774,12 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				} else
 					ShowWindow(status, SW_HIDE);
 
-				GetClientRect(hwndMain, &rect);
-				SetWindowPos(client, 0, 0, GetToolbarHeight(), rect.right - rect.left, rect.bottom - rect.top - GetStatusHeight() - GetToolbarHeight(), SWP_NOMOVE | SWP_NOZORDER | SWP_SHOWWINDOW);
+				LayoutEditor();
 				SendMessage(status, WM_SIZE, 0, 0);
+				break;
+			case ID_SHOWLINENUMBERS:
+				bLineNumbers = !GetCheckedState(GetMenu(hwndMain), ID_SHOWLINENUMBERS, TRUE);
+				LayoutEditor();
 				break;
 			case ID_READONLY:
 				if (!options.bReadOnlyMenu || !SCNUL(szFile)[0]) break;
@@ -1791,6 +1793,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		return FALSE;
 	}
 	CreateClient(hwnd, NULL, bWordWrap);
+	CreateGutter();
 	if (!client) {
 		ReportLastError();
 		return FALSE;

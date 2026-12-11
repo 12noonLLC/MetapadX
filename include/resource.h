@@ -351,6 +351,7 @@ ID mapping:
 #define IDSS_INSERTARRAY				680
 #define IDSS_LASTDIRECTORY				681
 #define IDSS_DIGITGRP					682		//3.7
+#define IDSS_LINENUMBERS				683		//4.0
 
 /* IDSD_ setting defaults values (3.7+). Localizable. */
 #define IDSD_QUOTE						756
@@ -654,6 +655,7 @@ ID mapping:
 #define ID_ESCAPE_REP1					40228
 #define ID_SCROLLTO_SELA				40229
 #define ID_SCROLLTO_SELE				40230
+#define ID_SHOWLINENUMBERS				40231	//4.0
 
 /* IDM_ menu by-position text. Currently used for menu items which do not / cannot have IDs assigned. */
 #define IDM_BASE						41000	//(range)

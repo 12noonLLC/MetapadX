@@ -74,6 +74,9 @@
     <ClCompile Include="find_dialog.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="gutter.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="menus.c">
       <Filter>Source Files</Filter>
     </ClCompile>
