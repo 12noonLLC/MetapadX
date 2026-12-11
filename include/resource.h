@@ -198,10 +198,10 @@ ID mapping:
 //#define IDS_NEW_INSTANCE				105
 
 /* IDD_ dialog titles */
-#define IDD_PROPPAGE_GENERAL			112
+//#define IDD_PROPPAGE_GENERAL			112		//retired in 4.0: now IDD_SETTINGS_* (see below)
 #define IDD_ABORT_PRINT					113		//not associated with a string
 #define IDD_GOTO						114
-#define IDD_PROPPAGE_VIEW				124
+//#define IDD_PROPPAGE_VIEW				124		//retired in 4.0: now IDD_SETTINGS_* (see below)
 #define IDD_FAV_NAME					128
 
 /* IDR_ menus (NOT associated with a string but must still match up to language plugin rsrc IDs) */
@@ -392,68 +392,74 @@ ID mapping:
 #define IDC_TEXT_FIND					1091
 #define IDC_TEXT_REPLACE				1092
 
-/* IDC_ unique dialog by-command text (strings for these are assigned to respective IDDC_ ranges, rather than directly to the IDC_ ids, to avoid any conflicts) */
-#define IDC_CHECK_QUICKEXIT				1010	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_CHECK_SAVEWINDOWPLACEMENT   1011	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_CHECK_LAUNCH_CLOSE			1016	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_LAUNCH_SAVE0				1030	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_LAUNCH_SAVE1				1031	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_LAUNCH_SAVE2				1032	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_FIND_AUTO_WRAP				1033	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_AUTO_INDENT					1034	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_INSERT_SPACES				1035	//IDDC_PROPPAGE_GENERAL_BASE
+/* IDC_ unique dialog by-command text (strings for these are assigned to respective IDDC_ ranges, rather than directly to the IDC_ ids, to avoid any conflicts).
+   A Settings page's control gets its label from IDDC_SETTINGS_<page>_BASE plus its ID modulo 100, so the IDs on one page
+   must differ in their last two digits. */
+//Settings > General (IDDC_SETTINGS_GENERAL_BASE)
+#define IDC_CHECK_QUICKEXIT				1010
+#define IDC_CHECK_SAVEWINDOWPLACEMENT	1011
+#define IDC_CHECK_SAVEMENUSETTINGS		1038
+#define IDC_CAPTION_DIR					1042
+#define IDC_STICKY_WINDOW				1047
+#define IDC_BUTTON_STICK				1048
+#define IDC_FAVES						1058
+#define IDC_READONLY_MENU				1060
+//Settings > Appearance (IDDC_SETTINGS_APPEARANCE_BASE)
+#define IDC_FONT_PRIMARY				1018
+#define IDC_FONT_SECONDARY				1019
+#define IDC_FONT_PRIMARY_2				1020
+#define IDC_FONT_SECONDARY_2			1021
+#define IDC_BTN_FONT1					1023
+#define IDC_BTN_FONT2					1024
+#define IDC_THEME_SYSTEM				1025
+#define IDC_THEME_LIGHT					1026
+#define IDC_THEME_DARK					1027
+#define IDC_SECONDARY_PRINT_FONT		1049
+#define IDC_SYSTEM_COLOURS				1050
+#define IDC_SYSTEM_COLOURS2				1053
+#define IDC_STAT_WIND					1056
+#define IDC_STAT_FONT					1057
+#define IDC_STAT_WIND2					1058
+#define IDC_STAT_FONT2					1059
+#define IDC_SHOW_SCROLLBARS				1062	//4.0: renumbered from 1056, IDC_STAT_WIND's ID
+#define IDC_DIGITGRP					1067
+#define IDC_STAT_TRANS					1081
+//Settings > Editing (IDDC_SETTINGS_EDITING_BASE)
+#define IDC_AUTO_INDENT					1034
+#define IDC_INSERT_SPACES				1035
+#define IDC_SMARTHOME					1053
+#define IDC_UNDO_PROMPT					1055
+#define IDC_LINK_DC						1068
+#define IDC_CONTEXT_CURSOR				1070
+//Settings > Insert (IDDC_SETTINGS_INSERT_BASE)
+#define IDC_INSERT_TIME					1051
+//Settings > Find (IDDC_SETTINGS_FIND_BASE)
+#define IDC_FIND_AUTO_WRAP				1033
+#define IDC_CURRENT_FIND_FONT			1046
+#define IDC_SHOW_GOTO_OFFSET			1050
+#define IDC_SAVE_HISTORY				1057
+#define IDC_FIND_SELECT					1061
+#define IDC_BUTTON_CLEAR_FIND			1072
+//Settings > Files (IDDC_SETTINGS_FILES_BASE)
+#define IDC_CHECK_SAVEDIRECTORY			1041
+#define IDC_RECENT						1042
+#define IDC_WARNING_PROMPTS				1052
+#define IDC_AUTO_SAVE_EXTENSIONS		1054
+#define IDC_BUTTON_CLEAR_RECENT			1073
+#define IDC_BUTTON_FORMAT				1074
+#define IDC_KEEP_RECOVERY				1093
+//Settings > Viewers (IDDC_SETTINGS_VIEWERS_BASE)
+#define IDC_CHECK_LAUNCH_CLOSE			1016
+#define IDC_LAUNCH_SAVE0				1030
+#define IDC_LAUNCH_SAVE1				1031
+#define IDC_LAUNCH_SAVE2				1032
 //#define IDC_NO_CAPTION_DIR			1036	//IDDC_PROPPAGE_GENERAL_BASE. Retired in 4.0 (see "Retired check boxes" below): now IDC_CAPTION_DIR
-#define IDC_CHECK_SAVEMENUSETTINGS		1038	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_CHECK_SAVEDIRECTORY			1041	//IDDC_PROPPAGE_GENERAL_BASE
-#define IDC_CAPTION_DIR					1042	//IDDC_PROPPAGE_GENERAL_BASE 4.0
-#define IDC_FONT_PRIMARY				1018	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_FONT_SECONDARY				1019	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_FONT_PRIMARY_2				1020	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_FONT_SECONDARY_2			1021	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_BTN_FONT1					1023	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_BTN_FONT2					1024	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_THEME_SYSTEM				1025	//IDDC_PROPPAGE_VIEW_BASE. 4.0
-#define IDC_THEME_LIGHT					1026	//IDDC_PROPPAGE_VIEW_BASE. 4.0
-#define IDC_THEME_DARK					1027	//IDDC_PROPPAGE_VIEW_BASE. 4.0
-#define IDC_SYSTEM_COLOURS				1050	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_SYSTEM_COLOURS2				1053	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_STAT_WIND					1056	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_STAT_FONT					1057	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_STAT_WIND2					1058	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_STAT_FONT2					1059	//IDDC_PROPPAGE_VIEW_BASE
 //#define IDC_FLAT_TOOLBAR				1066	//IDDC_PROPPAGE_VIEW_BASE. Retired in 4.0: the toolbar has one style
-#define IDC_DIGITGRP					1067	//IDDC_PROPPAGE_VIEW_BASE 3.7
-#define IDC_STAT_TRANS					1081	//IDDC_PROPPAGE_VIEW_BASE
-#define IDC_NUM_MRU						1041	//IDDC_PROPPAGE_A1_BASE
-#define IDC_RECENT						1042	//IDDC_PROPPAGE_A1_BASE
-#define IDC_DEFAULT_PRINT				1045	//IDDC_PROPPAGE_A1_BASE
-#define IDC_CURRENT_FIND_FONT			1046	//IDDC_PROPPAGE_A1_BASE
-#define IDC_STICKY_WINDOW				1047	//IDDC_PROPPAGE_A1_BASE
-#define IDC_BUTTON_STICK				1048	//IDDC_PROPPAGE_A1_BASE
-#define IDC_SECONDARY_PRINT_FONT		1049	//IDDC_PROPPAGE_A1_BASE
-#define IDC_SHOW_GOTO_OFFSET			1050	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_INSERT_TIME					1051	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_WARNING_PROMPTS				1052	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_SMARTHOME					1053	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_AUTO_SAVE_EXTENSIONS		1054	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_UNDO_PROMPT					1055	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_SHOW_SCROLLBARS				1056	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_SAVE_HISTORY				1057	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_FAVES						1058	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_READONLY_MENU				1060	//IDDC_PROPPAGE_A1_BASE
-#define IDC_FIND_SELECT					1061	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_KEEP_RECOVERY				1093	//IDDC_PROPPAGE_A1_BASE 4.0
-#define IDC_ALWAYS_LAUNCH				1067	//IDDC_PROPPAGE_A1_BASE
-#define IDC_LINK_DC						1068	//IDDC_PROPPAGE_A1_BASE
-#define IDC_CONTEXT_CURSOR				1070	//IDDC_PROPPAGE_A1_BASE
-#define IDC_BUTTON_CLEAR_FIND			1072	//IDDC_PROPPAGE_A1_BASE
-#define IDC_BUTTON_CLEAR_RECENT			1073	//IDDC_PROPPAGE_A1_BASE
-#define IDC_BUTTON_FORMAT				1074	//IDDC_PROPPAGE_A1_BASE
 
 /* Retired check boxes. Until 4.0 these were phrased negatively ("Don't auto-save extensions"). 4.0 phrases them
    positively, so a checked box now means the opposite. Each got a new ID (above), because a metapad 3.7 language
    plugin holds the negative label under the old one, and would show it on a check box that now means the opposite.
-   Do not use these IDs again in their dialogs, for the same reason. */
+   The pages they were on are retired too (see IDD_SETTINGS_GENERAL), so no 3.7 label reaches the new pages. */
 //#define IDC_GOTO_HIDE_OFFSET			1036	//IDDC_PROPPAGE_A1_BASE. Now IDC_SHOW_GOTO_OFFSET
 //#define IDC_INSERT_TIME				1043	//IDDC_PROPPAGE_A1_BASE. Now 1051
 //#define IDC_PROMPT_BINARY				1044	//IDDC_PROPPAGE_A1_BASE. Now IDC_WARNING_PROMPTS
@@ -511,11 +517,21 @@ ID mapping:
 #define IDD_FIND						1540
 #define IDD_REPLACE						1541
 #define IDD_PAGE_SETUP					1546
-#define IDD_PROPPAGE_A1					1547
-#define IDD_PROPPAGE_A2					1549
+//#define IDD_PROPPAGE_A1					1547	//retired in 4.0: now IDD_SETTINGS_*
+//#define IDD_PROPPAGE_A2					1549	//retired in 4.0: now IDD_SETTINGS_*
 #define IDD_ABOUT_PLUGIN				1550
 #define IDD_INSERT						1551
 #define IDD_CP							1552
+/* The Settings pages, 4.0. metapad 3.7's four pages (IDD_PROPPAGE_*) were laid out again as seven, and given new IDs:
+   a 3.7 language plugin holds the old pages' labels by page and by position, and would put them on the wrong controls.
+   Don't reuse the old pages' IDs (112, 124, 1547, 1549) or their IDDC_ and IDDP_ ranges, for the same reason. */
+#define IDD_SETTINGS_GENERAL			1553
+#define IDD_SETTINGS_APPEARANCE			1554
+#define IDD_SETTINGS_EDITING			1555
+#define IDD_SETTINGS_INSERT				1556
+#define IDD_SETTINGS_FIND				1557
+#define IDD_SETTINGS_FILES				1558
+#define IDD_SETTINGS_VIEWERS			1559
 
 /* FC_ constants for various operational flags which are also associated with a string */
 #define FC_BASE							2000	//7d0	(range)
@@ -539,24 +555,38 @@ ID mapping:
 
 /* IDDC_ per-dialog by-command text (preferred, unless the text has already been manually assigned by program code) */
 #define IDDC_BASE						20000	//(range)
-#define IDDC_PROPPAGE_GENERAL_BASE		21200	//(range)
-#define IDDC_PROPPAGE_VIEW_BASE			22400	//(range)
+//#define IDDC_PROPPAGE_GENERAL_BASE	21200	//retired in 4.0
+//#define IDDC_PROPPAGE_VIEW_BASE		22400	//retired in 4.0
 #define IDDC_FIND_BASE					24000	//(range)
 #define IDDC_REPLACE_BASE				24100	//(range)
 #define IDDC_PAGE_SETUP_BASE			24600	//(range)
-#define IDDC_PROPPAGE_A1_BASE			24700	//(range)
+//#define IDDC_PROPPAGE_A1_BASE		24700	//retired in 4.0
 #define IDDC_INSERT_BASE				25100	//(range)
+#define IDDC_SETTINGS_GENERAL_BASE		25300	//(range)
+#define IDDC_SETTINGS_APPEARANCE_BASE	25400	//(range)
+#define IDDC_SETTINGS_EDITING_BASE		25500	//(range)
+#define IDDC_SETTINGS_INSERT_BASE		25600	//(range)
+#define IDDC_SETTINGS_FIND_BASE			25700	//(range)
+#define IDDC_SETTINGS_FILES_BASE		25800	//(range)
+#define IDDC_SETTINGS_VIEWERS_BASE		25900	//(range)
 
 /* IDDP_ per-dialog by-position text (fallback if IDDC_ matching failed) */
 #define IDDP_BASE						30000	//(range)
-#define IDDP_PROPPAGE_GENERAL_BASE		31200	//(range)
+//#define IDDP_PROPPAGE_GENERAL_BASE	31200	//retired in 4.0
 #define IDDP_ABORT_PRINT_BASE			31300	//(range)
 #define IDDP_GOTO_BASE					31400	//(range)
-#define IDDP_PROPPAGE_VIEW_BASE			32400	//(range)
+//#define IDDP_PROPPAGE_VIEW_BASE		32400	//retired in 4.0
 #define IDDP_REPLACE_BASE				34100	//(range)
-#define IDDP_PROPPAGE_A2_BASE			34900	//(range)
+//#define IDDP_PROPPAGE_A2_BASE		34900	//retired in 4.0
 #define IDDP_ABOUT_PLUGIN_BASE			35000	//(range)
 #define IDDP_INSERT_BASE				35100	//(range)
+#define IDDP_SETTINGS_GENERAL_BASE		35300	//(range)
+#define IDDP_SETTINGS_APPEARANCE_BASE	35400	//(range)
+#define IDDP_SETTINGS_EDITING_BASE		35500	//(range)
+#define IDDP_SETTINGS_INSERT_BASE		35600	//(range)
+#define IDDP_SETTINGS_FIND_BASE			35700	//(range)
+#define IDDP_SETTINGS_FILES_BASE		35800	//(range)
+#define IDDP_SETTINGS_VIEWERS_BASE		35900	//(range)
 
 /* ID_ menu commands */
 #define ID_MENUCMD_BASE					40000	//(range)

@@ -93,9 +93,7 @@
 109		&Recover
 110		&Delete
 111		&Not now
-112		General
 114		Go To Line
-124		View
 128		Add Favorite
 199		Error
 200		\nError 0x%08X
@@ -164,11 +162,16 @@
 1540	Find
 1541	Replace
 1546	Page Setup
-1547	Advanced
-1549	Buffers && Language
 1550	Language Plugin
 1551	Insert
 1552	Enter code page number
+1553	General
+1554	Appearance
+1555	Editing
+1556	Insert
+1557	Find
+1558	Files
+1559	Viewers
 2039	DOS
 2040	Unix
 2048	Mac
@@ -179,35 +182,6 @@
 2111	ANSI
 2112	Binary
 2118	CP%d
-21210	&Enable quick exit (Esc key)
-21211	Save &window placement
-21216	E&xit Metapad X after viewer is launched
-21230	Prompt to sa&ve
-21231	Automatica&lly save
-21232	&Discard changes
-21233	Aut&o-search at end of file
-21234	A&uto-indent text
-21235	&Insert tabs as spaces
-21238	Save options &menu states
-21241	Remem&ber last folder
-21242	S&how directory in caption
-22418	S&ystem fixed width
-22419	ANSI fi&xed width
-22420	&Custom:
-22421	Cust&om:
-22423	Font &1
-22424	Font &2
-22425	Follow &Windows
-22426	&Light
-22427	&Dark
-22450	&Use system colors
-22453	Us&e system colors
-22456	Background color:
-22457	Font color:
-22458	Background color:
-22459	Font color:
-22467	Use digit &grouping
-22481	&Transparency %:
 24001	&Find Next
 24002	Close
 24056	&Up
@@ -223,51 +197,67 @@
 24604	&Top:
 24605	&Bottom:
 24675	Margins
-24741	Recent files to re&member:
-24742	&Separate recent files menu
-24746	F&ind/replace use current font
-24747	Use fi&xed window position:
-24748	Sa&ve Window Position
-24749	Pri&nt using secondary font
-24750	Show &go to offset
-24751	Insert &time with date
-24752	Show load &warning prompts
-24753	Enable smart &home
-24754	A&uto-save extensions
-24755	Show undo buffer &prompt
-24756	Always show scro&llbars
-24757	S&ave find history
-24758	Ena&ble favorites menu
-24760	&Enable read-only menu item
-24761	Aut&o-select on find
-24768	H&yperlinks require double-click
-24770	&Context menu moves cursor
-24772	Clear &Find History...
-24773	Clear &Recent Files...
-24774	Set &Default File Format...  `
-24793	&Keep unsaved text to recover after a crash
 25101	&Insert
 25102	Close
-31208	&Tab size:
-31210	&Quote with:
-31212	&Primary external viewer:
-31215	&Args:
-31217	&Secondary external viewer:
-31220	A&rgs:
-31222	When launching viewers:
+25310	Close Metapad X with the &Esc key
+25311	Remember the window's &position and size
+25313	&Browse...
+25338	Remember &Options menu settings
+25342	Show the &folder in the title bar
+25347	Use a fi&xed window position:
+25348	Sa&ve Current Position
+25358	Show the F&avorites menu
+25360	Show &Read-Only on the File menu
+25386	&Default (English)
+25387	&Language plugin:
+25418	S&ystem fixed width
+25419	ANSI fi&xed width
+25420	&Custom:
+25421	Cust&om:
+25423	Font &1
+25424	Font &2
+25425	Follow &Windows
+25426	&Light
+25427	&Dark
+25449	Use for &printing
+25450	&Use system colors
+25453	Us&e system colors
+25456	Background:
+25457	Text:
+25458	Background:
+25459	Text:
+25462	Always show scroll&bars
+25467	Use digit &grouping
+25481	&Transparency:
+25534	A&uto-indent new lines
+25535	Insert tabs as &spaces
+25553	Smart &Home key
+25555	&Warn before emptying the undo buffer
+25568	Open hyperlinks with a &double-click
+25570	&Right-click moves the cursor
+25651	Include the &time with the date (F6, F7)
+25733	&Wrap around without asking
+25746	Use the editor's &font
+25750	Show the &Offset box
+25757	&Remember search history
+25761	&Start with the word at the cursor
+25772	&Clear History...
+25841	Remember the last &folder
+25842	Show Recent on the &menu bar
+25852	Show &warnings when opening a file
+25854	&Add a file name extension when saving
+25873	&Clear Recent Files...
+25874	Set &Default File Format...  `
+25893	&Keep unsaved text to recover after a crash
+25913	&Browse...
+25915	Br&owse...
+25916	E&xit Metapad X after launching the viewer
+25930	Prompt to sa&ve changes
+25931	Automatica&lly save changes
+25932	&Discard changes
 31301	Now printing
 31400	&Line #:
-32400	Primary font
-32409	Secondary font
-32418	Window
-32419	&Selection margin width:
-32424	Theme
 34109	Replace all in
-34900	Quick buffers (select text and set with Alt + Shift + number)
-34921	Language for menus, dialogs, and messages
-34926	Custom date formats:
-34927	&F12:
-34929	&Ctrl+F12:
 35001	Language:
 35003	Release:
 35005	Translator:
@@ -275,6 +265,38 @@
 35100	&Text:
 35103	&Repeat:
 35105	time(s)
+35300	Window
+35306	Menus
+35310	Language for menus, dialogs, and messages
+35400	Theme
+35404	Primary font
+35413	Secondary font
+35423	Window
+35424	&Selection margin:
+35426	pixels
+35429	%
+35500	Tabs and indents
+35501	&Tab size:
+35506	Mouse
+35509	Undo
+35600	Quick buffers
+35601	Select text and press Alt+Shift+number to put it in a buffer. Press Alt+number to insert the buffer's text.
+35622	Quote and date
+35623	&Quote with:
+35626	Custom date (&F12):
+35628	Custom date (&Ctrl+F12):
+35700	Find and Replace
+35706	Go To
+35800	Opening and saving
+35806	Recent files
+35807	&Number of files to remember:
+35900	Primary viewer (Ctrl+L)
+35901	&Program:
+35904	&Arguments:
+35906	Secondary viewer (Ctrl+J)
+35907	P&rogram:
+35910	Argu&ments:
+35912	When launching a viewer
 40002	&About...
 40003	&Open...
 40004	E&xit

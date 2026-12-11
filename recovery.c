@@ -21,7 +21,7 @@
 
 /**
  * @file recovery.c
- * @brief Recovery of unsaved text after a crash (Settings > Advanced, "Keep unsaved text to
+ * @brief Recovery of unsaved text after a crash (Settings > Files, "Keep unsaved text to
  * recover after a crash").
  *
  * While the document has changes that aren't saved, Metapad X keeps a copy of its text in a
@@ -251,7 +251,7 @@ void RecoveryBeforeShutdown(void)
 	}
 }
 
-/** Settings > Advanced, "Keep unsaved text to recover after a crash", changed. */
+/** Settings > Files, "Keep unsaved text to recover after a crash", changed. */
 void RecoveryOptionChanged(void)
 {
 	if (!options.bKeepRecovery)

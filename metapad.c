@@ -116,7 +116,20 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	static CHARRANGE cr, cr2;
 	static PAGESETUPDLG psd;
 	static PROPSHEETHEADER psh;
-	static PROPSHEETPAGE pages[4];
+	static const struct {
+		WORD idd;
+		DLGPROC proc;
+	} settingsPages[] = {
+		{ IDD_SETTINGS_GENERAL, (DLGPROC)GeneralPageProc },
+		{ IDD_SETTINGS_APPEARANCE, (DLGPROC)AppearancePageProc },
+		{ IDD_SETTINGS_EDITING, (DLGPROC)EditingPageProc },
+		{ IDD_SETTINGS_INSERT, (DLGPROC)InsertPageProc },
+		{ IDD_SETTINGS_FIND, (DLGPROC)FindPageProc },
+		{ IDD_SETTINGS_FILES, (DLGPROC)FilesPageProc },
+		{ IDD_SETTINGS_VIEWERS, (DLGPROC)ViewersPageProc },
+	};
+	static PROPSHEETPAGE pages[ARRLEN(settingsPages)];
+	static TCHAR szPageTitles[ARRLEN(settingsPages)][64];
 	static WINDOWPLACEMENT wp, wp2;
 	static option_struct tmpOptions;
 	static TCHAR gDummyBuf[1], gDummyBuf2[1];
@@ -838,40 +851,23 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				}
 				break;
 			case ID_VIEW_OPTIONS:
-				ZeroMemory(&pages[0], sizeof(pages[0]));
-				pages[0].dwSize = sizeof(PROPSHEETPAGE);
-				pages[0].dwFlags = PSP_DEFAULT | PSP_USETITLE;
-				pages[0].hInstance = hinstThis;
-				pages[0].pszTemplate = MAKEINTRESOURCE(IDD_PROPPAGE_GENERAL);
-				pages[0].pszTitle = GetString(IDD_PROPPAGE_GENERAL);
-				pages[0].pfnDlgProc = (DLGPROC)GeneralPageProc;
-				ZeroMemory(&pages[1], sizeof(pages[1]));
-				pages[1].dwSize = sizeof(PROPSHEETPAGE);
-				pages[1].hInstance = hinstThis;
-				pages[1].dwFlags = PSP_DEFAULT | PSP_USETITLE;
-				pages[1].pszTemplate = MAKEINTRESOURCE(IDD_PROPPAGE_VIEW);
-				pages[1].pszTitle = GetString(IDD_PROPPAGE_VIEW);
-				pages[1].pfnDlgProc = (DLGPROC)ViewPageProc;
-				ZeroMemory(&pages[2], sizeof(pages[2]));
-				pages[2].dwSize = sizeof(PROPSHEETPAGE);
-				pages[2].hInstance = hinstThis;
-				pages[2].dwFlags = PSP_DEFAULT | PSP_USETITLE;
-				pages[2].pszTemplate = MAKEINTRESOURCE(IDD_PROPPAGE_A2);
-				pages[2].pszTitle = GetString(IDD_PROPPAGE_A2);
-				pages[2].pfnDlgProc = (DLGPROC)Advanced2PageProc;
-				ZeroMemory(&pages[3], sizeof(pages[3]));
-				pages[3].dwSize = sizeof(PROPSHEETPAGE);
-				pages[3].hInstance = hinstThis;
-				pages[3].dwFlags = PSP_DEFAULT | PSP_USETITLE;
-				pages[3].pszTemplate = MAKEINTRESOURCE(IDD_PROPPAGE_A1);
-				pages[3].pszTitle = GetString(IDD_PROPPAGE_A1);
-				pages[3].pfnDlgProc = (DLGPROC)AdvancedPageProc;
+				for (l = 0; l < ARRLEN(settingsPages); l++) {
+					ZeroMemory(&pages[l], sizeof(pages[l]));
+					pages[l].dwSize = sizeof(PROPSHEETPAGE);
+					pages[l].dwFlags = PSP_DEFAULT | PSP_USETITLE;
+					pages[l].hInstance = hinstThis;
+					pages[l].pszTemplate = MAKEINTRESOURCE(settingsPages[l].idd);
+					// A copy: a language plugin's strings share one buffer.
+					StringCchCopy(szPageTitles[l], ARRLEN(szPageTitles[l]), GetString(settingsPages[l].idd));
+					pages[l].pszTitle = szPageTitles[l];
+					pages[l].pfnDlgProc = settingsPages[l].proc;
+				}
 
 				ZeroMemory(&psh, sizeof(psh));
 				psh.dwSize = sizeof(PROPSHEETHEADER);
 				psh.dwFlags = PSH_USECALLBACK | PSH_NOAPPLYNOW | PSH_PROPSHEETPAGE;
 				psh.hwndParent = hwndMain;
-				psh.nPages = 4;
+				psh.nPages = ARRLEN(settingsPages);
 				psh.pszCaption = GetString(IDS_SETTINGS_TITLE);
 				psh.ppsp = (LPCPROPSHEETPAGE) pages;
 				psh.pfnCallback = SheetInitProc;

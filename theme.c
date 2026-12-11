@@ -21,11 +21,11 @@
 
 /**
  * @file theme.c
- * @brief Light and dark mode (Settings > View > Theme: Follow Windows, Light, or Dark).
+ * @brief Light and dark mode (Settings > Appearance > Theme: Follow Windows, Light, or Dark).
  *
  * In dark mode the title bar is dark (DWMWA_USE_IMMERSIVE_DARK_MODE), and the toolbar, status
  * bar, gutter, and editor are drawn in dark colours. The editor keeps colours the user chose
- * (Settings > View, "Use system colors" cleared). In light mode everything has the system
+ * (Settings > Appearance, "Use system colors" cleared). In light mode everything has the system
  * colours, as before. High contrast always gets the system colours.
  *
  * Windows draws the menu bar, menus, scroll bars, and dialogs, and has no documented way to

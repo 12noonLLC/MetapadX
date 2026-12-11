@@ -257,7 +257,8 @@ namespace metapad_tests
 			// A label says what happens when its box is checked ("Auto-save extensions"), never what
 			// does not ("Don't auto-save extensions").
 			const wchar_t* negatives[] = { L"Don't", L"Do not", L"Disable", L"Hide", L"Suppress", L"Skip", L"Never", L"No " };
-			const WORD pages[] = { IDDC_PROPPAGE_GENERAL_BASE, IDDC_PROPPAGE_VIEW_BASE, IDDC_PROPPAGE_A1_BASE };
+			const WORD pages[] = { IDDC_SETTINGS_GENERAL_BASE, IDDC_SETTINGS_APPEARANCE_BASE, IDDC_SETTINGS_EDITING_BASE,
+				IDDC_SETTINGS_INSERT_BASE, IDDC_SETTINGS_FIND_BASE, IDDC_SETTINGS_FILES_BASE, IDDC_SETTINGS_VIEWERS_BASE };
 			for (WORD page : pages) {
 				for (WORD id = page; id < page + 100; id++) {
 					std::wstring label;
@@ -277,8 +278,31 @@ namespace metapad_tests
 			const WORD retired[] = { 21236, 24736, 24743, 24744, 24759, 24769, 24771, 24775, 24776, 24777, 24778 };
 			for (WORD id : retired)
 				Assert::AreEqual(L"", GetString(id));
-			Assert::AreEqual(L"A&uto-save extensions", GetString(IDDC_PROPPAGE_A1_BASE + IDC_AUTO_SAVE_EXTENSIONS % 100));
-			Assert::AreEqual(L"S&how directory in caption", GetString(IDDC_PROPPAGE_GENERAL_BASE + IDC_CAPTION_DIR % 100));
+			Assert::AreEqual(L"&Add a file name extension when saving", GetString(IDDC_SETTINGS_FILES_BASE + IDC_AUTO_SAVE_EXTENSIONS % 100));
+			Assert::AreEqual(L"Show the &folder in the title bar", GetString(IDDC_SETTINGS_GENERAL_BASE + IDC_CAPTION_DIR % 100));
+		}
+
+		TEST_METHOD(RetiredSettingsPagesHaveNoStrings)
+		{
+			// metapad 3.7's four Settings pages became seven in 4.0, with new IDs. A 3.7 language plugin holds
+			// the old pages' labels by page and by position, so the old IDs stay unused: the plugin's labels
+			// never reach the new pages (see IDD_SETTINGS_GENERAL in resource.h).
+			const WORD pages[] = { 112, 124, 1547, 1549 };
+			for (WORD id : pages)
+				Assert::AreEqual(L"", GetString(id));
+			const WORD ranges[] = { 21200, 22400, 24700, 31200, 32400, 34900 };
+			for (WORD base : ranges)
+				for (WORD id = base; id < base + 100; id++)
+					Assert::AreEqual(L"", GetString(id));
+		}
+
+		TEST_METHOD(SettingsPagesHaveTitles)
+		{
+			const WORD pages[] = { IDD_SETTINGS_GENERAL, IDD_SETTINGS_APPEARANCE, IDD_SETTINGS_EDITING,
+				IDD_SETTINGS_INSERT, IDD_SETTINGS_FIND, IDD_SETTINGS_FILES, IDD_SETTINGS_VIEWERS };
+			for (WORD id : pages)
+				Assert::AreNotEqual(L' ', *GetString(id));
+			Assert::AreEqual(L"Viewers", GetString(IDD_SETTINGS_VIEWERS));
 		}
 
 		TEST_METHOD(AcceleratorTextIsTakenFromTheOriginal)
