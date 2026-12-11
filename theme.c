@@ -161,13 +161,13 @@ void ThemeWindowFrame(HWND hwndFrame)
 }
 
 /**
- * The toolbar's NM_CUSTOMDRAW: in dark mode, a dark background and dark button highlights.
- * The glyphs come in the theme's colours from CreateToolbar.
+ * The toolbar's NM_CUSTOMDRAW: in dark mode, a dark background, dark button highlights, and
+ * button text in the theme's colours. The glyphs come in the theme's colours from CreateToolbar.
  */
 LRESULT ThemeToolbarCustomDraw(LPARAM lParam)
 {
 	LPNMTBCUSTOMDRAW cd = (LPNMTBCUSTOMDRAW)lParam;
-	const LRESULT buttonOnly = TBCDRF_NOBACKGROUND | TBCDRF_NOEDGES | TBCDRF_NOOFFSET | TBCDRF_NOETCHEDEFFECT;
+	const LRESULT buttonOnly = TBCDRF_NOBACKGROUND | TBCDRF_NOEDGES | TBCDRF_NOOFFSET | TBCDRF_NOETCHEDEFFECT | TBCDRF_USECDCOLORS;
 	RECT rc;
 
 	if (!bDark)
@@ -184,6 +184,7 @@ LRESULT ThemeToolbarCustomDraw(LPARAM lParam)
 			FillThemeColor(cd->nmcd.hdc, &cd->nmcd.rc, TC_CHROME_CHECKED);
 		else if (cd->nmcd.uItemState & CDIS_HOT)
 			FillThemeColor(cd->nmcd.hdc, &cd->nmcd.rc, TC_CHROME_HOT);
+		cd->clrText = ThemeColor((cd->nmcd.uItemState & CDIS_DISABLED) ? TC_CHROME_TEXT_DISABLED : TC_CHROME_TEXT);
 		return buttonOnly;
 	}
 	return CDRF_DODEFAULT;

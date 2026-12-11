@@ -230,6 +230,11 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		if ((BOOL)HIWORD(lParam) == TRUE)
 			break;
 
+		// Options > Zoom, wherever its menu is: nothing happens if hMenu doesn't have these.
+		EnableMenuItem(hMenu, ID_ZOOM_IN, MF_BYCOMMAND | (GetZoom() < ZOOM_MAX ? MF_ENABLED : MF_GRAYED));
+		EnableMenuItem(hMenu, ID_ZOOM_OUT, MF_BYCOMMAND | (GetZoom() > ZOOM_MIN ? MF_ENABLED : MF_GRAYED));
+		EnableMenuItem(hMenu, ID_ZOOM_RESET, MF_BYCOMMAND | (GetZoom() != 100 ? MF_ENABLED : MF_GRAYED));
+
 		if (nPos == MPOS_EDIT) {
 			ena = IsClipboardFormatAvailable(_CF_TEXT) ? MF_ENABLED : MF_GRAYED;
 			EnableMenuItem(hMenu, ID_MYEDIT_PASTE, MF_BYCOMMAND | ena);
@@ -285,6 +290,9 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_ALWAYSONTOP: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_ONTOP); break;
 					case ID_FILE_LAUNCHVIEWER: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_PRIMARYVIEWER); break;
 					case ID_LAUNCH_SECONDARY_VIEWER: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_SECONDARYVIEWER); break;
+					case ID_ZOOM_IN: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_ZOOMIN); break;
+					case ID_ZOOM_OUT: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_ZOOMOUT); break;
+					case ID_ZOOM_RESET: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_ZOOMRESET); break;
 				}
 				break;
 			case NM_CUSTOMDRAW:
@@ -299,7 +307,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				k = SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&pt);
 				//printf("%d,%d  %08X %d ----- ",pt.x,pt.y,k,k);
 				SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, k);
-				abort = (k >= (LONG)GetTextChars(NULL) || i-MulDiv(fontHt < 0 ? ScaleForDpi(15, GetDpiForSystem()) : fontHt, (int)DpiForWindow(hwndMain), (int)GetDpiForSystem())-2 > pt.y);
+				abort = (k >= (LONG)GetTextChars(NULL) || i-ScaleForEditorZoom(fontHt < 0 ? ScaleForDpi(15, GetDpiForSystem()) : fontHt)-2 > pt.y);
 				//printf("%d, %d,  %08X %d   -> %d,%d\n",i, fontHt, abort,(LONG)GetTextChars(NULL),pt.x,pt.y);
 				switch (pLink->msg) {
 					case WM_SETCURSOR:
@@ -967,6 +975,15 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case ID_BOOKMARK_CLEAR:
 				ClearBookmarks();
+				break;
+			case ID_ZOOM_IN:
+				ZoomBy(1);
+				break;
+			case ID_ZOOM_OUT:
+				ZoomBy(-1);
+				break;
+			case ID_ZOOM_RESET:
+				SetZoom(100);
 				break;
 			case ID_GOTOLINE:
 				DialogBox(hinstThis, MAKEINTRESOURCE(IDD_GOTO), hwndMain, (DLGPROC)GotoDialogProc);

@@ -130,6 +130,21 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 		}
 		return 0;
 	case WM_MOUSEWHEEL:
+		if (GET_KEYSTATE_WPARAM(wParam) & MK_CONTROL) {
+			// Ctrl+wheel (and a touchpad's pinch, which Windows sends as that) zooms: a step
+			// for each notch. A fine wheel or touchpad sends parts of a notch, which add up.
+			static int nDelta = 0;
+			int delta = GET_WHEEL_DELTA_WPARAM(wParam);
+
+			if ((delta > 0) != (nDelta > 0))
+				nDelta = 0;	//turned the other way
+			nDelta += delta;
+			if (nDelta / WHEEL_DELTA) {
+				ZoomBy(nDelta / WHEEL_DELTA);
+				nDelta %= WHEEL_DELTA;
+			}
+			return 0;
+		}
 		{
 			UINT i, nLines = 3;
 
@@ -146,6 +161,15 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 		return 0;
 	case WM_PASTE:
 		return 0;
+	case WM_SETTEXT:
+	case EM_SETTEXTEX:
+	case EM_STREAMIN:
+	case EM_SETCHARFORMAT:
+	case WM_SETFONT:
+		// Replacing all of the text sets the editor's zoom back to none (see KeepEditorZoom).
+		lRes = CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
+		KeepEditorZoom();
+		return lRes;
 
 	case WM_LBUTTONUP:
 	case WM_LBUTTONDOWN:
@@ -196,10 +220,10 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 			return 0;
 		}
 	case WM_KEYDOWN:
-		// Rich Edit formatting hot keys that metapad's accelerators don't take over: subscript
-		// (Ctrl+=), superscript (Ctrl+Shift+=), all caps (Ctrl+Shift+A) and bullets
-		// (Ctrl+Shift+L). They would format the text on screen only, since files are saved as
-		// plain text.
+		// Rich Edit formatting hot keys: subscript (Ctrl+=) and superscript (Ctrl+Shift+=), which
+		// the accelerators take for Zoom In before they get here, and all caps (Ctrl+Shift+A) and
+		// bullets (Ctrl+Shift+L), which they don't take over. They would format the text on screen
+		// only, since files are saved as plain text.
 		if ((GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000) &&
 			(wParam == VK_OEM_PLUS || ((GetKeyState(VK_SHIFT) & 0x8000) && (wParam == 'A' || wParam == 'L'))))
 			return 0;

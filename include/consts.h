@@ -69,7 +69,7 @@
 #define LARGEFILESIZEWARN 0x1000000
 #define LARGEPASTEWARN 0x400000
 
-#define NUMSTATPANES 6
+#define NUMSTATPANES 7
 #define THROTTLEMAX 768
 
 #define NUMFINDS 25
@@ -79,7 +79,11 @@
 #define SBPANE_SIZE 2
 #define SBPANE_LINE 3
 #define SBPANE_COL 4
-#define SBPANE_MESSAGE 5
+#define SBPANE_ZOOM 5
+#define SBPANE_MESSAGE 6
+#define ZOOM_MIN 10				//the editor's zoom, in percent: the least,
+#define ZOOM_MAX 300			//the most,
+#define ZOOM_STEP 10			//and the step for Zoom In and Zoom Out
 #define IDT_UPDATE 1
 #define IDT_RECOVERY 2			//copy the unsaved text (recovery.c)
 #define IDT_RECOVERY_OFFER 3	//offer the copies left by a crash

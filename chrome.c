@@ -61,7 +61,7 @@ int GetToolbarHeight(void){
 enum {
 	TBG_NEW, TBG_OPEN, TBG_SAVE, TBG_RELOAD, TBG_VIEWER, TBG_VIEWER2, TBG_PRINT,
 	TBG_FIND, TBG_REPLACE, TBG_CUT, TBG_COPY, TBG_PASTE, TBG_UNDO, TBG_REDO,
-	TBG_WORDWRAP, TBG_FONT, TBG_ONTOP, TBG_OPTIONS, TBG_COUNT
+	TBG_WORDWRAP, TBG_FONT, TBG_ONTOP, TBG_ZOOMOUT, TBG_ZOOMIN, TBG_OPTIONS, TBG_COUNT
 };
 static const WCHAR ToolbarGlyphs[TBG_COUNT] = {
 	0xE8A5,	// Document: New
@@ -81,16 +81,24 @@ static const WCHAR ToolbarGlyphs[TBG_COUNT] = {
 	0xE751,	// ReturnKey: Word wrap
 	0xE8D2,	// Font: primary/secondary font
 	0xE718,	// Pin: Always on top
+	0xE71F,	// ZoomOut
+	0xE8A3,	// ZoomIn
 	0xE713,	// Setting: Options
 };
 static HIMAGELIST himlToolbar = NULL, himlToolbarDisabled = NULL;
+static HFONT hfontToolbar = NULL;	//the font of the toolbar's one text button, for the window's DPI
 
 void CreateToolbar(void)
 {
 	// Flat: the buttons have no borders until the pointer is over them, and lines separate the groups.
-	DWORD dwStyle = WS_CHILD | WS_CLIPSIBLINGS | TBSTYLE_TOOLTIPS | TBSTYLE_FLAT;
+	// List: a button's text is beside its image. The one button with text, Restore Default Zoom
+	// ("100%"), has no image: the icon font has no glyph for a zoom of 100%, and its plain
+	// magnifier looks like Find's.
+	DWORD dwStyle = WS_CHILD | WS_CLIPSIBLINGS | TBSTYLE_TOOLTIPS | TBSTYLE_FLAT | TBSTYLE_LIST;
 	UINT dpi = DpiForWindow(hwnd);
 	int i, cxGlyph = ScaleForDpi(16, dpi);
+	TCHAR szZoomReset[16] = {0};	//the button's text, with the double null that TB_ADDSTRING ends at
+	HFONT hfont;
 	RECT rect;
 
 	TBBUTTON tbButtons [] = {
@@ -118,13 +126,21 @@ void CreateToolbar(void)
 	{TBG_FONT, ID_FONT_PRIMARY, TBSTATE_ENABLED, BTNS_BUTTON},
 	{TBG_ONTOP, ID_ALWAYSONTOP, TBSTATE_ENABLED, BTNS_BUTTON},
 	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
+	{TBG_ZOOMOUT, ID_ZOOM_OUT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_ZOOMIN, ID_ZOOM_IN, TBSTATE_ENABLED, BTNS_BUTTON},
+	{I_IMAGENONE, ID_ZOOM_RESET, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_SHOWTEXT | BTNS_AUTOSIZE},
+	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
 	{TBG_OPTIONS, ID_VIEW_OPTIONS, TBSTATE_ENABLED, BTNS_BUTTON},
 	};
 
 	for (i = 0; i < (int)ARRAYSIZE(tbButtons); i++) {
 		if (tbButtons[i].fsStyle & BTNS_SEP)
 			tbButtons[i].iBitmap = ScaleForDpi(8, dpi);	//separator width
+		// No text: with mixed buttons a button's text is also its tooltip, and string 0 is
+		// the zoom button's. These take their tooltips from TTN_NEEDTEXT.
+		tbButtons[i].iString = (tbButtons[i].fsStyle & BTNS_SHOWTEXT) ? 0 : -1;
 	}
+	StringCchPrintf(szZoomReset, ARRLEN(szZoomReset) - 1, GetString(IDS_ZOOM_PERCENT), 100);
 
 	// The toolbar does not own its image lists. The one these replace belonged to a toolbar that is gone.
 	if (himlToolbar) ImageList_Destroy(himlToolbar);
@@ -139,6 +155,13 @@ void CreateToolbar(void)
 		return;
 	}
 	SendMessage(toolbar, TB_BUTTONSTRUCTSIZE, (WPARAM)sizeof(TBBUTTON), 0);
+	SendMessage(toolbar, TB_SETEXTENDEDSTYLE, 0, (LPARAM)TBSTYLE_EX_MIXEDBUTTONS);	//only BTNS_SHOWTEXT buttons show their text
+	if ((hfont = CreateStatusFontForDpi(dpi)) != NULL) {
+		SendMessage(toolbar, WM_SETFONT, (WPARAM)hfont, FALSE);
+		if (hfontToolbar) DeleteObject(hfontToolbar);	//the old toolbar's, which is gone
+		hfontToolbar = hfont;
+	}
+	SendMessage(toolbar, TB_ADDSTRING, 0, (LPARAM)szZoomReset);	//string 0
 	SendMessage(toolbar, TB_SETIMAGELIST, 0, (LPARAM)himlToolbar);
 	SendMessage(toolbar, TB_SETDISABLEDIMAGELIST, 0, (LPARAM)himlToolbarDisabled);
 	SendMessage(toolbar, TB_SETPADDING, 0, MAKELPARAM(ScaleForDpi(7, dpi), ScaleForDpi(6, dpi)));
@@ -154,6 +177,14 @@ void CreateToolbar(void)
 
 static HFONT hfontStatus = NULL;	//the status bar's font, for the window's DPI
 static int nStatusCharWidth = 0;	//width of a digit in hfontStatus: the unit of the status bar's pane widths
+static int nZoomPaneWidth = 0;		//the zoom pane's width: room for the widest zoom, so it doesn't move as the zoom changes
+
+/** The zoom pane's text: the zoom in percent. */
+static void FormatZoomPane(LPTSTR sz, size_t cch, int nPercent)
+{
+	StringCchCopy(sz, cch, _T(" "));
+	StringCchPrintf(sz + 1, cch - 1, GetString(IDS_ZOOM_PERCENT), nPercent);
+}
 
 /**
  * Gives the status bar the system's status bar font, for the window's DPI, and measures it.
@@ -165,6 +196,7 @@ void SetStatusbarFont(void)
 	RECT rect;
 	SIZE sz;
 	HDC dc;
+	TCHAR szZoom[16];
 
 	if ((hfont = CreateStatusFontForDpi(dpi)) == NULL) return;
 	SendMessage(status, WM_SETFONT, (WPARAM)hfont, FALSE);
@@ -178,6 +210,8 @@ void SetStatusbarFont(void)
 	dc = GetDC(status);
 	hfontOld = (HFONT)SelectObject(dc, hfontStatus);
 	nStatusCharWidth = GetTextExtentPoint32(dc, _T("0"), 1, &sz) ? sz.cx : ScaleForDpi(6, dpi);
+	FormatZoomPane(szZoom, ARRLEN(szZoom), ZOOM_MAX);
+	nZoomPaneWidth = (GetTextExtentPoint32(dc, szZoom, lstrlen(szZoom), &sz) ? sz.cx : 5 * nStatusCharWidth) + 2 * nStatusCharWidth;
 	SelectObject(dc, hfontOld);
 	ReleaseDC(status, dc);
 
@@ -213,35 +247,77 @@ void SetEditorMargins(void)
 	SendMessage(client, EM_SETMARGINS, (WPARAM)EC_LEFTMARGIN, MAKELPARAM(ScaleForDpi(options.nSelectionMarginWidth, DpiForWindow(hwnd)), 0));
 }
 
-static UINT nEditorZoomDpi = 0;	//the window DPI the editor's zoom allows for; 0: the system DPI (no zoom)
+static int nZoom = 100;	//the user's zoom, in percent (ZOOM_MIN to ZOOM_MAX). Not saved: each window starts at 100%.
 
 /**
- * Keeps the editor's text the right size on a monitor whose DPI differs from the system DPI.
+ * Zooms the editor by the user's zoom, and by the window's DPI over the system DPI.
  *
  * The Rich Edit control turns point sizes into pixels at the system DPI (the DPI of the main
  * monitor when the user signed in), whatever monitor it is on. Zooming by the window's DPI over
- * that makes up the difference without setting the text again, which would empty the undo
- * buffer. Any zoom the user set (Ctrl+wheel) is kept.
+ * that keeps the text the right size on a monitor whose DPI differs, without setting the text
+ * again, which would empty the undo buffer.
  */
 void SyncEditorZoom(void)
 {
-	UINT dpi = DpiForWindow(hwnd);
-	UINT from = nEditorZoomDpi ? nEditorZoomDpi : GetDpiForSystem();
-	int num = 0, den = 0, a, b, t;
+	int num, den, a, b, t;
 
-	if (!client || dpi == from) {
-		nEditorZoomDpi = dpi;
+	if (!client)
 		return;
-	}
-	SendMessage(client, EM_GETZOOM, (WPARAM)&num, (LPARAM)&den);
-	if (num <= 0 || den <= 0) num = den = 1;	//0/0: no zoom
-	num *= (int)dpi;
-	den *= (int)from;
+	num = nZoom * (int)DpiForWindow(hwnd);
+	den = 100 * (int)GetDpiForSystem();
 	for (a = num, b = den; b; t = a % b, a = b, b = t) ;	//greatest common divisor
 	num /= a;
 	den /= a;
 	SendMessage(client, EM_SETZOOM, (WPARAM)(num == den ? 0 : num), (LPARAM)(num == den ? 0 : den));
-	nEditorZoomDpi = dpi;
+}
+
+/**
+ * Zooms the editor again if it lost its zoom: the Rich Edit control sets its zoom back to none
+ * when all of its text is replaced (a file loaded, the font changed).
+ */
+void KeepEditorZoom(void)
+{
+	int num = 0, den = 0;
+
+	if (!client)
+		return;
+	SendMessage(client, EM_GETZOOM, (WPARAM)&num, (LPARAM)&den);
+	if (num <= 0 || den <= 0) num = den = 1;	//0/0: no zoom
+	if ((LONGLONG)num * 100 * GetDpiForSystem() != (LONGLONG)den * nZoom * DpiForWindow(hwnd))
+		SyncEditorZoom();
+}
+
+/** The user's zoom, in percent. */
+int GetZoom(void)
+{
+	return nZoom;
+}
+
+/** Sets the user's zoom, in percent, within ZOOM_MIN and ZOOM_MAX. */
+void SetZoom(int nPercent)
+{
+	nPercent = MAX(ZOOM_MIN, MIN(nPercent, ZOOM_MAX));
+	if (nPercent == nZoom)
+		return;
+	nZoom = nPercent;
+	SyncEditorZoom();
+	UpdateStatus(TRUE);
+}
+
+/** Zooms in (nSteps > 0) or out (nSteps < 0) by ZOOM_STEP for each step. */
+void ZoomBy(int nSteps)
+{
+	SetZoom((nZoom / ZOOM_STEP + nSteps) * ZOOM_STEP);
+}
+
+/** A height in the editor's font, in pixels, at the size the editor draws it (see SyncEditorZoom). */
+int ScaleForEditorZoom(int n)
+{
+	int num = 0, den = 0;
+
+	if (client)
+		SendMessage(client, EM_GETZOOM, (WPARAM)&num, (LPARAM)&den);
+	return (num > 0 && den > 0) ? MulDiv(n, num, den) : n;	//0/0: no zoom
 }
 
 /**
@@ -286,14 +362,16 @@ void FreeChrome(void)
 	if (toolbar && IsWindow(toolbar)) {
 		SendMessage(toolbar, TB_SETIMAGELIST, 0, 0);
 		SendMessage(toolbar, TB_SETDISABLEDIMAGELIST, 0, 0);
+		SendMessage(toolbar, WM_SETFONT, 0, FALSE);
 	}
 	if (status && IsWindow(status))
 		SendMessage(status, WM_SETFONT, 0, FALSE);
 	if (himlToolbar) ImageList_Destroy(himlToolbar);
 	if (himlToolbarDisabled) ImageList_Destroy(himlToolbarDisabled);
+	if (hfontToolbar) DeleteObject(hfontToolbar);
 	if (hfontStatus) DeleteObject(hfontStatus);
 	himlToolbar = himlToolbarDisabled = NULL;
-	hfontStatus = NULL;
+	hfontToolbar = hfontStatus = NULL;
 	if (hwnd && IsWindow(hwnd))
 		FreeWindowIcons(hwnd);
 	FreeDpiResources();
@@ -447,6 +525,9 @@ void UpdateStatus(BOOL refresh) {
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_RELOAD_CURRENT, MAKELONG(SCNUL(szFile)[0] != _T('\0'), 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_UNDO, MAKELONG(SendMessage(client, EM_CANUNDO, 0, 0), 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_REDO, MAKELONG(SendMessage(client, EM_CANREDO, 0, 0), 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_ZOOM_IN, MAKELONG(nZoom < ZOOM_MAX, 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_ZOOM_OUT, MAKELONG(nZoom > ZOOM_MIN, 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_ZOOM_RESET, MAKELONG(nZoom != 100, 0));
 			}
 		}
 	}
@@ -456,6 +537,9 @@ void UpdateStatus(BOOL refresh) {
 		else 				StringCchCopy(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_OVR));
 		nPaneSizes[SBPANE_INS] = 4 * txtScale + ScaleForDpi(7, DpiForWindow(hwnd));
 		SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_INS, (LPARAM)(LPTSTR)szPane);
+		FormatZoomPane(szPane, ARRLEN(szPane), nZoom);
+		nPaneSizes[SBPANE_ZOOM] = nZoomPaneWidth ? nZoomPaneWidth : 7 * txtScale;
+		SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_ZOOM, (LPARAM)(LPTSTR)szPane);
 		statup = TRUE;
 	}
 

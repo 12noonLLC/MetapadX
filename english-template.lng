@@ -126,6 +126,10 @@
 225		Saving file...
 226		Normalize line endings now?
 227		The change in \"Always show scrollbars\" will be reflected upon restarting the program.
+228		Zoom In
+229		Zoom Out
+230		Restore Default Zoom
+231		%d%%
 441		Invalid code string length!
 442		Invalid code characters!
 490		Migration to INI completed.
@@ -377,6 +381,9 @@
 40233	&Next Bookmark
 40234	&Previous Bookmark
 40235	&Clear Bookmarks
+40236	Zoom &In
+40237	Zoom &Out
+40238	&Restore Default Zoom
 41110	&File
 41111	&Launch
 41112	F&ile Format
@@ -389,6 +396,7 @@
 41125	Boo&kmarks
 41130	F&avorites
 41140	&Options
+41141	&Zoom
 41150	&Help
 41211	&Make
 41212	&Insert Date

@@ -240,6 +240,10 @@ ID mapping:
 #define IDS_FILE_SAVING					225
 #define IDS_LFMT_NORMALIZE				226
 #define IDS_RESTART_SCROLLBARS			227		//4.0
+#define IDS_TB_ZOOMIN					228		//4.0
+#define IDS_TB_ZOOMOUT					229		//4.0
+#define IDS_TB_ZOOMRESET				230		//4.0
+#define IDS_ZOOM_PERCENT				231		//4.0
 
 #define IDS_DECODEBASE_BADLEN			441
 #define IDS_DECODEBASE_BADCHAR			442
@@ -672,6 +676,9 @@ ID mapping:
 #define ID_BOOKMARK_NEXT				40233	//4.0
 #define ID_BOOKMARK_PREV				40234	//4.0
 #define ID_BOOKMARK_CLEAR				40235	//4.0
+#define ID_ZOOM_IN						40236	//4.0
+#define ID_ZOOM_OUT						40237	//4.0
+#define ID_ZOOM_RESET					40238	//4.0
 
 /* IDM_ menu by-position text. Currently used for menu items which do not / cannot have IDs assigned. */
 #define IDM_BASE						41000	//(range)
