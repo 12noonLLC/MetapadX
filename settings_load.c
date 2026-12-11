@@ -82,7 +82,7 @@ void LoadOptions(void) {
 
 	options.nTabStops = 4;
 	options.rMargins.top = options.rMargins.bottom = options.rMargins.left = options.rMargins.right = 500;
-	options.nLaunchSave = options.nPrimaryFont = options.nSecondaryFont = 0;
+	options.nLaunchSave = options.nSecondaryFont = 0;
 	options.bFindAutoWrap = options.bSaveWindowPlacement = options.bLaunchClose = options.bQuickExit = TRUE;
 	options.bCaptionDir = FALSE;
 	options.bAutoIndent = TRUE;
@@ -102,6 +102,14 @@ void LoadOptions(void) {
 
 	ZeroMemory(&options.PrimaryFont, sizeof(LOGFONT));
 	ZeroMemory(&options.SecondaryFont, sizeof(LOGFONT));
+	// The primary font is Consolas 11 pt until the user chooses another: Windows 10 and 11 always
+	// have it, and it is Notepad's font. (The stock fixed-width font, nPrimaryFont 0, is a bitmap font.)
+	options.nPrimaryFont = 1;
+	options.PrimaryFont.lfHeight = FontHeightFromPoints(110);
+	options.PrimaryFont.lfWeight = FW_NORMAL;
+	options.PrimaryFont.lfCharSet = DEFAULT_CHARSET;
+	options.PrimaryFont.lfPitchAndFamily = FIXED_PITCH | FF_MODERN;
+	StringCchCopy(options.PrimaryFont.lfFaceName, ARRLEN(options.PrimaryFont.lfFaceName), _T("Consolas"));
 	ZeroMemory(&options.MacroArray, sizeof(options.MacroArray));
 	options.szFavDir = NULL;
 	options.szQuote = NULL;

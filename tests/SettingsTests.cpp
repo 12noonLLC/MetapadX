@@ -83,6 +83,24 @@ namespace metapad_tests
 			Assert::AreEqual(0, TestMessageCount());
 		}
 
+		TEST_METHOD(TheDefaultPrimaryFontIsConsolas)
+		{
+			LoadOptions();
+			const option_struct& o = *TestOptions();
+			Assert::AreEqual(1, o.nPrimaryFont);	// a font of the user's choice, not the stock fixed-width font
+			Assert::AreEqual(L"Consolas", o.PrimaryFont.lfFaceName);
+			Assert::AreEqual(-15L, o.PrimaryFont.lfHeight);	// 11 pt, in pixels at 96 DPI
+			Assert::AreEqual(0, o.nSecondaryFont);
+		}
+
+		// Someone who chose metapad's stock font keeps it.
+		TEST_METHOD(AStoredStockFontChoiceIsKept)
+		{
+			Store(L"nPrimaryFont", L"0");
+			LoadOptions();
+			Assert::AreEqual(0, TestOptions()->nPrimaryFont);
+		}
+
 		// metapad named these settings negatively. Metapad X reads them from settings it imported
 		// from metapad, and from a metapad.ini renamed to MetapadX.ini.
 		TEST_METHOD(MetapadsNegativeSettingsKeepTheirMeaning)
