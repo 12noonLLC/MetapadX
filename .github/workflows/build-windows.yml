@@ -7,6 +7,8 @@ name: Windows build
 #   uploaded as a workflow artifact. Open the run and download it under "Artifacts".
 # - A pushed tag v*: additionally creates a DRAFT GitHub release with the portable
 #   edition and symbols for each platform. Review it and publish it on GitHub.
+# - A manual run (workflow_dispatch): additionally takes screenshots of the main window
+#   (package/take-screenshots.ps1), uploaded as the artifact "screenshots".
 
 on:
   push:
@@ -123,6 +125,22 @@ jobs:
           } finally {
             Remove-AppxPackage $pkg.PackageFullName
           }
+
+      # A manual run (Actions > Windows build > Run workflow) also takes screenshots of the
+      # main window with a sample file open, for the Store listing and the website.
+      - name: Screenshots
+        if: matrix.platform == 'x64' && github.event_name == 'workflow_dispatch'
+        timeout-minutes: 5
+        shell: powershell
+        run: ./package/take-screenshots.ps1 -Exe bin\x64\Release\MetapadX.exe -OutDir screenshots
+
+      - name: Upload screenshots
+        if: matrix.platform == 'x64' && github.event_name == 'workflow_dispatch' && !cancelled()
+        uses: actions/upload-artifact@v6
+        with:
+          name: screenshots
+          path: screenshots/*.png
+          if-no-files-found: error
 
       # The solution builds the unit tests (tests/MetapadX.Tests.vcxproj) for x64 only.
       - name: Unit tests

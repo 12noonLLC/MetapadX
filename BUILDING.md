@@ -198,6 +198,11 @@ push to `main` (and on demand from the **Actions** tab). Each run's artifacts:
 The x64 job also installs the package from its layout, starts Metapad X from its Start menu
 entry, checks the alias, and uninstalls it.
 
+A manual run (Actions > Windows build > Run workflow) also takes screenshots of the main
+window with a sample file open (`package/take-screenshots.ps1`), for the Store listing and
+the website: the artifact `screenshots` has the window with the Consolas font and with the
+default font, and the whole screen.
+
 To publish a release, push a tag such as `v4.0.0`. The workflow then also creates a
 **draft** GitHub release containing, for each platform:
 
