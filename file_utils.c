@@ -122,6 +122,7 @@ void SetFileFormat(DWORD format, WORD reinterp) {
 
 void MakeNewFile(void) {
 	bLoading = TRUE;
+	ClearBookmarks();
 	SetWindowText(client, _T(""));
 	SwitchReadOnly(FALSE);
 	FREE(szFile);

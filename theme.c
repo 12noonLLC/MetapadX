@@ -106,6 +106,7 @@ COLORREF ThemeColor(int color)
 		case TC_CHROME_HOT:
 		case TC_CHROME_PRESSED:
 		case TC_CHROME_CHECKED:		return GetSysColor(COLOR_HIGHLIGHT);
+		case TC_BOOKMARK:			return HighContrastIsOn() ? GetSysColor(COLOR_HIGHLIGHT) : RGB(0x00, 0x5F, 0xB8);	//Fluent's accent blue
 		default:					return GetSysColor(COLOR_BTNFACE);	//TC_CHROME, TC_GUTTER
 		}
 	}
@@ -120,6 +121,7 @@ COLORREF ThemeColor(int color)
 	case TC_CHROME_LINE:			return RGB(70, 70, 70);
 	case TC_GUTTER_TEXT:			return RGB(120, 120, 120);
 	case TC_GUTTER_TEXT_CARET:		return RGB(220, 220, 220);
+	case TC_BOOKMARK:				return RGB(0x60, 0xCD, 0xFF);	//Fluent's accent blue, for dark backgrounds
 	default:						return RGB(32, 32, 32);	//TC_CHROME, TC_GUTTER
 	}
 }

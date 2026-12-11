@@ -21,8 +21,9 @@
 
 /**
  * @file gutter.c
- * @brief The line-number gutter: a panel at the editor's left with the number of each line in
- * view (Options > Show Line Numbers), and the layout of the editor beside it.
+ * @brief The gutter: a panel at the editor's left with the number of each line in view
+ * (Options > Show Line Numbers) and a marker beside each bookmarked line (bookmarks.c), and the
+ * layout of the editor beside it. It is shown while line numbers are on or there are bookmarks.
  *
  * The numbers count lines as the status bar and Go To Line do: with word wrap on, each row of
  * a wrapped line is a line. They are drawn in the editor's font, at the editor's zoom, level
@@ -57,6 +58,9 @@ static HFONT hfontGutter = NULL;	//the editor's font at the editor's zoom
 static HFONT hfontGutterFrom = NULL;	//the editor font that hfontGutter was made from
 static int nFontZoomNum = 0, nFontZoomDen = 0;	//and the zoom
 static LONG lDragAnchor = -1;		//while lines are selected by dragging over the gutter: the line the drag began on
+static HIMAGELIST himlMark = NULL;	//the bookmark marker, at nMarkSize pixels in crMark
+static int nMarkSize = 0;
+static COLORREF crMark = 0;
 static int nAsking = 0;				//while the gutter asks the editor about its text: GutterEditProc doesn't follow these messages
 
 static void GetEditorZoom(int* num, int* den)
@@ -116,14 +120,45 @@ static HFONT GutterFont(void)
 	return hfontGutter ? hfontGutter : (HFONT)GetStockObject(DEFAULT_GUI_FONT);
 }
 
-/** The gutter's width: the digits of the line count (two at least), a digit's width of margin before them, and half after. */
-static int GutterWidthFor(LONG lines, int cxDigit)
+/** The bookmark marker's size, for a digit of the numbers' font: two thirds of a line's height. */
+static int MarkSize(SIZE digit)
 {
-	int digits;
+	return MAX(digit.cy * 2 / 3, 6);
+}
 
-	for (digits = 1; lines >= 10; lines /= 10)
-		digits++;
-	return (MAX(digits, 2) + 1) * cxDigit + cxDigit / 2;
+/**
+ * The gutter's width: while there are bookmarks, a column for their markers, with half a digit's
+ * width either side; and with line numbers on, the digits of the line count (two at least), a
+ * digit's width of margin before them, and half after.
+ */
+static int GutterWidthFor(LONG lines, SIZE digit)
+{
+	int digits, width = 0;
+
+	if (HasBookmarks())
+		width += MarkSize(digit) + digit.cx;
+	if (bLineNumbers) {
+		for (digits = 1; lines >= 10; lines /= 10)
+			digits++;
+		width += (MAX(digits, 2) + 1) * digit.cx + digit.cx / 2;
+	}
+	return width;
+}
+
+/** The bookmark marker, a Fluent glyph (CircleFill), at size pixels in the theme's colour. */
+static HIMAGELIST MarkImage(int size)
+{
+	static const WCHAR glyph[] = {0xEA3B};
+	COLORREF color = ThemeColor(TC_BOOKMARK);
+
+	if (himlMark && size == nMarkSize && color == crMark)
+		return himlMark;
+	if (himlMark)
+		ImageList_Destroy(himlMark);
+	himlMark = CreateGlyphImageList(glyph, 1, size, color);
+	nMarkSize = size;
+	crMark = color;
+	return himlMark;
 }
 
 /** The width the gutter needs now, or 0 if it is hidden. */
@@ -134,7 +169,7 @@ static int MeasureGutter(void)
 	SIZE digit = {0, 0};
 	LONG lines;
 
-	if (!bLineNumbers || !gutter || !client)
+	if ((!bLineNumbers && !HasBookmarks()) || !gutter || !client)
 		return 0;
 	dc = GetDC(gutter);
 	fontOld = (HFONT)SelectObject(dc, GutterFont());
@@ -144,7 +179,7 @@ static int MeasureGutter(void)
 	nAsking++;
 	lines = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);
 	nAsking--;
-	return GutterWidthFor(lines, digit.cx);
+	return GutterWidthFor(lines, digit);
 }
 
 static void GutterColors(COLORREF* back, COLORREF* text, COLORREF* caretText)
@@ -162,7 +197,9 @@ static void PaintGutter(HDC dc, int width, int height)
 	TCHAR sz[16];
 	COLORREF back, text, caretText;
 	HFONT fontOld;
-	LONG line, lines, cp;
+	HIMAGELIST himl = NULL;
+	LONG line, lines, cp, cpNext;
+	int mark = 0;
 
 	GutterColors(&back, &text, &caretText);
 	SetRect(&rc, 0, 0, width, height);
@@ -175,24 +212,33 @@ static void PaintGutter(HDC dc, int width, int height)
 	fontOld = (HFONT)SelectObject(dc, GutterFont());
 	GetTextExtentPoint32(dc, _T("0"), 1, &digit);
 	lines = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);
-	if (GutterWidthFor(lines, digit.cx) != nGutterWidth)
+	if (GutterWidthFor(lines, digit) != nGutterWidth)
 		PostMessage(gutter, WM_GUTTER_LAYOUT, 0, 0);	//the line count gained or lost a digit
+	if (HasBookmarks()) {
+		mark = MarkSize(digit);
+		himl = MarkImage(mark);
+	}
 
 	GetClientRect(client, &rcEditor);
 	MapWindowPoints(client, gutter, &origin, 1);	//the editor's coordinates start inside its border
 	SetBkMode(dc, TRANSPARENT);
 	SetTextAlign(dc, TA_RIGHT | TA_TOP);
+	cpNext = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)shown.firstLine, 0);
 	for (line = shown.firstLine; line < lines; line++) {
-		cp = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)line, 0);
-		if (cp < 0)
+		if ((cp = cpNext) < 0)
 			break;
+		cpNext = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)(line + 1), 0);
 		pt.x = pt.y = 0;
 		SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, (LPARAM)cp);
 		if (pt.y >= rcEditor.bottom)
 			break;
-		StringCchPrintf(sz, ARRLEN(sz), _T("%ld"), line + 1);
-		SetTextColor(dc, line == shown.caretLine ? caretText : text);
-		TextOut(dc, width - digit.cx / 2, origin.y + pt.y, sz, lstrlen(sz));
+		if (himl && IsBookmarkOnLine(cp, cpNext))
+			ImageList_Draw(himl, 0, dc, digit.cx / 2, origin.y + pt.y + (digit.cy - mark) / 2, ILD_TRANSPARENT);
+		if (bLineNumbers) {
+			StringCchPrintf(sz, ARRLEN(sz), _T("%ld"), line + 1);
+			SetTextColor(dc, line == shown.caretLine ? caretText : text);
+			TextOut(dc, width - digit.cx / 2, origin.y + pt.y, sz, lstrlen(sz));
+		}
 	}
 	SelectObject(dc, fontOld);
 }
@@ -304,7 +350,7 @@ static LRESULT CALLBACK GutterProc(HWND hwndGutter, UINT uMsg, WPARAM wParam, LP
 }
 
 /**
- * Creates the gutter, hidden. LayoutEditor shows it when line numbers are on.
+ * Creates the gutter, hidden. LayoutEditor shows it when line numbers are on or there are bookmarks.
  */
 void CreateGutter(void)
 {
@@ -324,8 +370,8 @@ void CreateGutter(void)
 }
 
 /**
- * Places the editor, and the gutter at its left if line numbers are on, between the toolbar and
- * the status bar.
+ * Places the editor, and the gutter at its left if line numbers are on or there are bookmarks,
+ * between the toolbar and the status bar.
  */
 void LayoutEditor(void)
 {
@@ -364,6 +410,9 @@ void FreeGutter(void)
 	if (hfontGutter)
 		DeleteObject(hfontGutter);
 	hfontGutter = hfontGutterFrom = NULL;
+	if (himlMark)
+		ImageList_Destroy(himlMark);
+	himlMark = NULL;
 }
 
 /**
@@ -414,8 +463,12 @@ LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM 
 		bEditorRelaid = TRUE;
 		break;
 	}
+	if (uMsg == WM_SETTEXT)
+		BookmarksBeforeSetText();
 	depth++;
 	lRes = EditProc(hwndEdit, uMsg, wParam, lParam);
+	if (uMsg == WM_SETTEXT)
+		BookmarksAfterSetText();
 	if (depth == 1 && !nAsking && gutter && nGutterWidth && bEditorDraws)
 		GutterFollowEditor();
 	depth--;

@@ -660,6 +660,10 @@ ID mapping:
 #define ID_SCROLLTO_SELA				40229
 #define ID_SCROLLTO_SELE				40230
 #define ID_SHOWLINENUMBERS				40231	//4.0
+#define ID_BOOKMARK_TOGGLE				40232	//4.0
+#define ID_BOOKMARK_NEXT				40233	//4.0
+#define ID_BOOKMARK_PREV				40234	//4.0
+#define ID_BOOKMARK_CLEAR				40235	//4.0
 
 /* IDM_ menu by-position text. Currently used for menu items which do not / cannot have IDs assigned. */
 #define IDM_BASE						41000	//(range)

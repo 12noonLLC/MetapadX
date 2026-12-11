@@ -81,6 +81,7 @@ void CleanUp(void)
 	FreeChrome();
 	UnloadLanguagePlugin();
 
+	FreeBookmarks();
 	FreeGutter();
 	DestroyWindow(client);
 	if (hmodRichEdit) {
@@ -243,6 +244,10 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			EnableMenuItem(hMenu, ID_COPY_HEX, MF_BYCOMMAND | ena);
 			EnableMenuItem(hMenu, ID_MYEDIT_UNDO, MF_BYCOMMAND | (SendMessage(client, EM_CANUNDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
 			EnableMenuItem(hMenu, ID_MYEDIT_REDO, MF_BYCOMMAND | (SendMessage(client, EM_CANREDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
+			ena = HasBookmarks() ? MF_ENABLED : MF_GRAYED;
+			EnableMenuItem(hMenu, ID_BOOKMARK_NEXT, MF_BYCOMMAND | ena);
+			EnableMenuItem(hMenu, ID_BOOKMARK_PREV, MF_BYCOMMAND | ena);
+			EnableMenuItem(hMenu, ID_BOOKMARK_CLEAR, MF_BYCOMMAND | ena);
 		} else if (nPos == 0) {
 			ena = SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED;
 			EnableMenuItem(hMenu, ID_RELOAD_CURRENT, MF_BYCOMMAND | ena);
@@ -338,6 +343,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						*szStatusMessage = 0;
 						bDirtyShadow = bDirtyStatus = TRUE;
 						QueueUpdateStatus();
+						BookmarksTextChanged();
 						break;
 					case EN_STOPNOUNDO:
 						ERROROUT(GetString(IDS_CANT_UNDO_WARNING));
@@ -946,6 +952,16 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				cr.cpMin = cr.cpMax;
 				SetSelection(cr);
 				SelectWord(NULL, bSmartSelect, TRUE);
+				break;
+			case ID_BOOKMARK_TOGGLE:
+				ToggleBookmark();
+				break;
+			case ID_BOOKMARK_NEXT:
+			case ID_BOOKMARK_PREV:
+				GoToBookmark(LOWORD(wParam) == ID_BOOKMARK_NEXT);
+				break;
+			case ID_BOOKMARK_CLEAR:
+				ClearBookmarks();
 				break;
 			case ID_GOTOLINE:
 				DialogBox(hinstThis, MAKEINTRESOURCE(IDD_GOTO), hwndMain, (DLGPROC)GotoDialogProc);

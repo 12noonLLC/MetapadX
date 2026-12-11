@@ -108,6 +108,7 @@
     <None Include="metapad.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="bookmarks.c" />
     <ClCompile Include="chrome.c" />
     <ClCompile Include="dialogs.c" />
     <ClCompile Include="dpi.c" />

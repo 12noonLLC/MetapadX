@@ -206,10 +206,21 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow);
 
 
+// bookmarks.c //
+BOOL HasBookmarks(void);
+BOOL IsBookmarkOnLine(LONG cpStart, LONG cpEnd);
+void ToggleBookmark(void);
+void GoToBookmark(BOOL bNext);
+void ClearBookmarks(void);
+void FreeBookmarks(void);
+void BookmarksBeforeSetText(void);
+void BookmarksAfterSetText(void);
+void BookmarksTextChanged(void);
+
 // theme.c //
 enum {	//the colours of ThemeColor
 	TC_CHROME, TC_CHROME_TEXT, TC_CHROME_TEXT_DISABLED, TC_CHROME_HOT, TC_CHROME_PRESSED, TC_CHROME_CHECKED, TC_CHROME_LINE,
-	TC_EDITOR, TC_EDITOR_TEXT, TC_GUTTER, TC_GUTTER_TEXT, TC_GUTTER_TEXT_CARET
+	TC_EDITOR, TC_EDITOR_TEXT, TC_GUTTER, TC_GUTTER_TEXT, TC_GUTTER_TEXT_CARET, TC_BOOKMARK
 };
 BOOL UpdateTheme(void);
 BOOL IsDarkTheme(void);

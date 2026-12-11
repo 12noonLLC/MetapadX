@@ -218,6 +218,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 				SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)(LPTSTR)szBuffer);
 		} else {
 			SetTabStops();
+			ClearBookmarks();
 			SetWindowText(client, lChars ? szBuffer : _T(""));
 			if (bLoading) {
 				SetFileFormat(cfmt, 0);

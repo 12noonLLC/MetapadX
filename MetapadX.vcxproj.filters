@@ -65,6 +65,9 @@
     <ClCompile Include="external_viewers.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="bookmarks.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="chrome.c">
       <Filter>Source Files</Filter>
     </ClCompile>

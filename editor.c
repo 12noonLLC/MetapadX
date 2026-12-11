@@ -147,39 +147,6 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 	case WM_PASTE:
 		return 0;
 
-#ifdef USE_BOOKMARKS
-	case WM_PAINT:
-		{
-			HDC clientDC = GetDC(client);
-			TEXTMETRIC tm;
-			LRESULT lRes = CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
-			INT nFontHeight, nVis;
-
-			INT nLine = 5;
-
-			SelectObject (clientDC, hfontmain);
-
-			if (!GetTextMetrics(clientDC, &tm))
-				ReportLastError();
-			/** @fixme Commented out code. */
-			nFontHeight = (tm.tmHeight /*- tm.tmInternalLeading*/);
-
-			nVis = CallWindowProc(wpOrigEditProc, hwndEdit, EM_GETFIRSTVISIBLELINE, 0, 0);
-
-			if (nVis < nLine) {
-				nLine -= nVis;
-				SetPixel(clientDC, 4, -(nFontHeight/2) + nFontHeight * nLine, RGB(255, 0, 255));
-				SetPixel(clientDC, 3, -(1+nFontHeight/2) + nFontHeight * nLine, RGB(255, 0, 255));
-				SetPixel(clientDC, 4, -(1+nFontHeight/2) + nFontHeight * nLine, RGB(255, 0, 255));
-				SetPixel(clientDC, 5, -(1+nFontHeight/2) + nFontHeight * nLine, RGB(255, 0, 255));
-				SetPixel(clientDC, 4, -(2+nFontHeight/2) + nFontHeight * nLine, RGB(255, 0, 255));
-			}
-
-			ReleaseDC(client, clientDC);
-			return lRes;
-		}
-		break;
-#endif
 	case WM_LBUTTONUP:
 	case WM_LBUTTONDOWN:
 			lRes = CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);

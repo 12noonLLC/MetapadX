@@ -366,6 +366,10 @@
 40229	Go To Selection
 40230	Go To Caret
 40231	Show &Line Numbers
+40232	&Toggle Bookmark
+40233	&Next Bookmark
+40234	&Previous Bookmark
+40235	&Clear Bookmarks
 41110	&File
 41111	&Launch
 41112	F&ile Format
@@ -375,6 +379,7 @@
 41122	&Block
 41123	C&onvert Selected
 41124	Insert &Date/Time
+41125	Boo&kmarks
 41130	F&avorites
 41140	&Options
 41150	&Help

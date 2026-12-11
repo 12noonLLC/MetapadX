@@ -138,3 +138,7 @@ void SwitchReadOnly(BOOL bNewVal)
 {
 	bReadOnly = bNewVal;
 }
+
+void ClearBookmarks(void)
+{
+}
