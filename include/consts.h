@@ -34,13 +34,14 @@
 #define VI_NAME		"Metapad X"			//product name, as users see it
 #define VI_FILENAME	"MetapadX"			//base name of the .exe and its INI file (no spaces)
 #define VI_FULLNAME	VI_NAME VI_KIND
-#define VI_VER		"4.0.0" VI_BUILD	//major.minor.patch: the first three parts of VI_VERVI
-#define VI_VERVI	4,0,0,0
+//The version, the company, and its copyright notice and web site come from Directory.Build.props,
+//which defines these macros for the compiler and the resource compiler.
+#if !defined(VI_VERSION) || !defined(VI_VERVI) || !defined(VI_BUILDER) || !defined(VI_COPY_OWNER) || !defined(VI_URL_COMPANY)
+#error Directory.Build.props defines the version and company macros: build with MSBuild, or see unix/version-macros.py
+#endif
+#define VI_VER		VI_VERSION VI_BUILD
 //Language plugins built for metapad 3.7 still fit this string table, so keep accepting them.
 #define VI_VERSYNC	"3.7"
-#define VI_BUILDER	"12noon LLC"
-#define VI_COPY_OWNER	"\xa9 2026 12noon LLC"
-#define VI_URL_COMPANY	"https://12noon.com"
 #define VI_URL_PRODUCT	VI_URL_COMPANY "/apps/metapad-x/"	//the product page, which links to the source code on GitHub
 //The original authors' copyright notices (GPLv3: keep intact).
 #define VI_COPY_ORIGINAL	"\xa9 1999-2011 Alexander Davidson\n\xa9 2013 Mario Rugiero\n\xa9 2021 SoBiT Corp"

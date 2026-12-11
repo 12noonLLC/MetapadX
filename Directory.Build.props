@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+
+	<PropertyGroup>
+		<Company>12noon LLC</Company>
+		<Year>$([System.DateTime]::UtcNow.Year)</Year>
+		<Copyright>© 2026-$(Year) 12noon LLC</Copyright>
+		<Copyright Condition="'$(Year)' == '2026'">© 2026 12noon LLC</Copyright>
+		<PackageProjectUrl>https://12noon.com</PackageProjectUrl>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<VersionPrefix>4.0.0</VersionPrefix>
+
+		<!-- Windows file properties A.B.C.0, and the Store package version (package/make-msix.ps1) -->
+		<FileVersion>$(VersionPrefix).0</FileVersion>
+	</PropertyGroup>
+
+	<!--
+		A C++ project does not read the properties above by itself: they reach the code and metapad.rc
+		as these macros (see include/consts.h). The copyright sign is written as an escape, as the
+		code and the resource compiler read their text in different code pages.
+		unix/version-macros.py reads them too, for the builds that do not use MSBuild.
+	-->
+	<PropertyGroup>
+		<MetapadVersionMacros>VI_VERSION="$(VersionPrefix)";VI_VERVI=$(FileVersion.Replace('.', ','));VI_BUILDER="$(Company)";VI_COPY_OWNER="$(Copyright.Replace('©', '\xa9'))";VI_URL_COMPANY="$(PackageProjectUrl)"</MetapadVersionMacros>
+	</PropertyGroup>
+
+	<ItemDefinitionGroup>
+		<ClCompile>
+			<PreprocessorDefinitions>$(MetapadVersionMacros);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+		</ClCompile>
+		<!-- The compiler's task escapes the quotes in a definition, but the resource compiler's does not. -->
+		<ResourceCompile>
+			<PreprocessorDefinitions>$([MSBuild]::Unescape($(MetapadVersionMacros.Replace('"', '\"'))));%(PreprocessorDefinitions)</PreprocessorDefinitions>
+		</ResourceCompile>
+	</ItemDefinitionGroup>
+
+</Project>

@@ -16,12 +16,14 @@ defs=(-DUNICODE -D_UNICODE -DBUILD_METAPAD_UNICODE)
 root=$(cd "$(dirname "$0")/.." && pwd)
 out="$root/obj/mingw-test"
 mkdir -p "$out"
+# The version and company macros, which MSBuild takes from Directory.Build.props.
+python3 -I "$root/unix/version-macros.py" > "$out/version-macros.h"
 
 cc=x86_64-w64-mingw32-gcc
 cxx=x86_64-w64-mingw32-g++
 # As in mingw-build.sh. -include: record metapad's message boxes instead of showing them.
-cflags=(-O1 -g -fcommon -I"$root/include" -include "$root/tests/test_hooks.h" "${defs[@]}")
-cxxflags=(-O1 -g -std=c++17 -Wall -I"$root/tests/shim" -include "$root/tests/test_hooks.h" "${defs[@]}")
+cflags=(-O1 -g -fcommon -I"$root/include" -include "$out/version-macros.h" -include "$root/tests/test_hooks.h" "${defs[@]}")
+cxxflags=(-O1 -g -std=c++17 -Wall -I"$root/tests/shim" -include "$out/version-macros.h" -include "$root/tests/test_hooks.h" "${defs[@]}")
 
 objs=()
 for src in "$root"/encoding.c "$root"/dpi.c "$root"/strings.c "$root"/file_utils.c "$root"/settings_load.c "$root"/settings_save.c "$root"/tests/stubs.c; do

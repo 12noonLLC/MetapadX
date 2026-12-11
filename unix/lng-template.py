@@ -40,6 +40,11 @@ def defines(path, pattern):
 
 
 MACROS = defines(ROOT / "include" / "consts.h", r"VI_\w+")
+# Directory.Build.props defines the version and company macros for the compiler (consts.h checks for
+# them). Only strings the template leaves out (the About box) may use them, so a stand-in will do.
+BUILD_MACRO = "\x01"
+for name in re.findall(r"defined\((VI_\w+)\)", (ROOT / "include" / "consts.h").read_text(encoding="latin-1")):
+    MACROS.setdefault(name, f'"{BUILD_MACRO}{name}"')
 RANGE = defines(ROOT / "include" / "resource.h", r"NONLOCALIZED_\w+|IDC_BASE")
 NONLOCALIZED = range(int(RANGE["NONLOCALIZED_BASE"]), int(RANGE["NONLOCALIZED_END"]) + 1)
 IDC_BASE = int(RANGE["IDC_BASE"])  # from here on, GetString keeps the built-in text after a tab
@@ -94,7 +99,7 @@ for entry, ansi in zip(table, entries(source, unicode=False)):
     entry[1] = entry[1] or ansi[1]
 
 lines = [
-    f"#Sample translation file for {literal('VI_NAME')} {literal('VI_VER')}.",
+    f"#Sample translation file for {literal('VI_NAME')}.",
     "#Please take care not to modify or reorder the ID numbers to the left of the texts.",
     "#Deleting unwanted lines is OK.",
     f"1\t\t{literal('VI_VERSYNC')}",
@@ -112,6 +117,8 @@ for i, (num, value) in enumerate(table):
         value = value.split("\\t")[0]
     if num <= 5 or num in NONLOCALIZED or not value:
         continue
+    if BUILD_MACRO in value:
+        sys.exit(f"string {num} uses a macro that Directory.Build.props defines: a plugin cannot replace it")
     if value.startswith(" "):
         value = "`" + value
     if value.endswith(" "):

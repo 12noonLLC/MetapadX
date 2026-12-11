@@ -14,11 +14,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 
-# The package version is VI_VERVI. The Store keeps the fourth part for itself: it must be 0.
-$consts = Get-Content "$root\include\consts.h" -Raw
-if ($consts -notmatch '(?m)^#define\s+VI_VERVI\s+(\d+),\s*(\d+),\s*(\d+),\s*(\d+)') { throw 'VI_VERVI not found in include\consts.h' }
-if ($Matches[4] -ne '0') { throw "VI_VERVI is $($Matches[1..4] -join ','): its fourth part must be 0 for the Store" }
-$version = "$($Matches[1]).$($Matches[2]).$($Matches[3]).0"
+# The package version is VersionPrefix in Directory.Build.props, A.B.C, and a fourth part of 0,
+# which the Store keeps for itself.
+$prefix = ([xml](Get-Content "$root\Directory.Build.props" -Raw)).SelectSingleNode('/Project/PropertyGroup/VersionPrefix').InnerText
+if ($prefix -notmatch '^\d+\.\d+\.\d+$') { throw "VersionPrefix in Directory.Build.props is '$prefix', not A.B.C" }
+$version = "$prefix.0"
 
 $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Directory |
 	Where-Object { $_.Name -match '^10\.' -and (Test-Path "$($_.FullName)\x64\makeappx.exe") } |
@@ -36,6 +36,9 @@ function Invoke-Tool {
 $arch = $Platform.ToLower()
 $exe = "$root\bin\$Platform\Release\MetapadX.exe"
 if (-not (Test-Path $exe)) { throw "$exe not found: build Release|$Platform first" }
+$vi = (Get-Item $exe).VersionInfo
+$built = "$($vi.FileMajorPart).$($vi.FileMinorPart).$($vi.FileBuildPart).$($vi.FilePrivatePart)"
+if ($built -ne $version) { throw "$exe is version $built, not $version (Directory.Build.props): build it again" }
 
 # The layout: the program, its licence, the images and the manifest.
 $layout = "$root\obj\msix\$arch"

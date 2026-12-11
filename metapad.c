@@ -77,7 +77,6 @@ void CleanUp(void)
 	if (hrecentmenu) DestroyMenu(hrecentmenu);
 	if (hfontmain) DeleteObject(hfontmain);
 	if (hfontfind) DeleteObject(hfontfind);
-	if (hthread) CloseHandle(hthread);
 	FreeChrome();
 	UnloadLanguagePlugin();
 
@@ -1546,21 +1545,17 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	return FALSE;
 }
 
-DWORD WINAPI LoadThread(LPVOID lpParameter) {
-	if (LoadFile(SCNUL(szFile), TRUE, TRUE, FALSE, 0, NULL)) {
-		if (lpParameter != NULL) {
-			GotoLine(((CHARRANGE*)lpParameter)->cpMin, ((CHARRANGE*)lpParameter)->cpMax);
-		} else {
-			SendMessage(client, EM_SCROLLCARET, 0, 0);
-		}
-	} else {
-		bQuit = TRUE;
-		return 1;
-	}
-	SendMessage(client, EM_SETREADONLY, (WPARAM)FALSE, 0);
-	EnableWindow(hwnd, TRUE);
-	SendMessage(hwnd, WM_ACTIVATE, 0, 0);
-	return 0;
+/**
+ * Loads the file named on the command line, then goes to the line and column of /g or the end of /e.
+ * It runs on the window's thread once the window shows, as File > Open does: the status bar, the
+ * bookmarks, and the text cache are not safe to share with another thread.
+ * Returns FALSE if the file did not load (it could not be read, or the person canceled).
+ */
+static BOOL LoadStartFile(const CHARRANGE* lineCol) {
+	if (!LoadFile(SCNUL(szFile), TRUE, TRUE, FALSE, 0, NULL))
+		return FALSE;
+	GotoLine(lineCol->cpMin, lineCol->cpMax);
+	return TRUE;
 }
 
 /**
@@ -1632,6 +1627,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	CHARRANGE crLineCol = {-1, -1};
 	BOOL bSkipLanguagePlugin = FALSE;
 	BOOL bRecover = FALSE;	//command line /r: recover the text in a recovery file
+	BOOL bLoadStartFile = FALSE;	//the command line names a file to load
 	LPTSTR szRecovery = NULL;	//the recovery file
 	TCHAR *bufFn = gTmpBuf, *pch;
 	TCHAR chOption;
@@ -1659,7 +1655,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		}
 	}
 
-	bLoading = bStarted = bQuit = FALSE;
+	bLoading = bStarted = FALSE;
 	ZeroMemory(&options, sizeof(options));
 	hwnd = client = status = toolbar = hdlgCancel = hdlgFind = NULL;
 	hrecentmenu = NULL;
@@ -1915,28 +1911,18 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 			GetFullPathName(szFile, MAXFN, bufFn, NULL);
 			if (bufFn[0])
 				SSTRCPY(szFile, bufFn);
-
-			{
-				DWORD dwID;
-				UpdateCaption();
-				SendMessage(client, EM_SETREADONLY, (WPARAM)TRUE, 0);
-				EnableWindow(hwnd, FALSE);
-				hthread = CreateThread(NULL, 0, LoadThread, (LPVOID)&(crLineCol), 0, &dwID);
-			}
+			UpdateCaption();
+			bLoadStartFile = TRUE;	//once the window shows
 		}
 	}
 
-	if (bQuit)
-		PostQuitMessage(0);
-	else {
-		ShowWindow(hwnd, nCmdShow);
-		bStarted = TRUE;
-		if (szRecovery) {	//now that UpdateStatus runs, it marks the recovered text unsaved, and the copy is kept
-			if (!RecoverFrom(szRecovery))
-				ReportLastError();
-		} else	//a window started to recover text leaves other copies to the window that started it
-			SetTimer(hwnd, IDT_RECOVERY_OFFER, 500, NULL);
-	}
+	ShowWindow(hwnd, nCmdShow);
+	bStarted = TRUE;
+	if (szRecovery) {	//now that UpdateStatus runs, it marks the recovered text unsaved, and the copy is kept
+		if (!RecoverFrom(szRecovery))
+			ReportLastError();
+	} else	//a window started to recover text leaves other copies to the window that started it
+		SetTimer(hwnd, IDT_RECOVERY_OFFER, 500, NULL);
 	FREE(szRecovery);
 
 	//SetWindowLongPtr(hwnd, GWL_EXSTYLE, GetWindowLongPtr(hwnd, GWL_EXSTYLE) | WS_CLIPCHILDREN);	//prevent flicker at expense of CPU time (no effect on Aero?)
@@ -1945,6 +1931,12 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	SetEditorMargins();
 	SyncEditorZoom();
 	SetFocus(client);
+
+	if (bLoadStartFile) {
+		UpdateWindow(hwnd);	//show the window before a large file keeps this thread busy
+		if (!LoadStartFile(&crLineCol))
+			DestroyWindow(hwnd);	//it could not be read, or the person canceled: close, as metapad meant to
+	}
 
 	while (GetMessage(&msg, NULL, 0,0)) {
 		if (hdlgFind && (msg.message == WM_KEYDOWN || msg.message == WM_SYSCOMMAND) && GetActiveWindow() == hdlgFind && FindProc(hdlgFind, msg.message, msg.wParam, msg.lParam)) continue;

@@ -145,9 +145,10 @@ the Store refuses a package with any others. The package:
 - puts Metapad X in **Open with** for `.txt .text .log .ini .inf .cfg .conf .md .nfo .diz`
   (each file opens in its own window). It does not make it the default: only the user can.
 
-The package version is `VI_VERVI` with the fourth part 0, which the Store keeps for itself.
-Every submission needs a higher version than the last, so raise `VI_VERVI` (and `VI_VER`)
-before submitting.
+The package version is `VersionPrefix` in `Directory.Build.props` with a fourth part of 0,
+which the Store keeps for itself. Every submission needs a higher version than the last, so
+raise `VersionPrefix` before submitting. `make-msix.ps1` stops if the program's version
+resource has another version.
 
 CI makes the packages on every push (see below). To make one yourself, build Release and run
 `package\make-msix.ps1 -Platform x64` (it needs the Windows SDK).
@@ -266,11 +267,19 @@ unix/mingw-build.sh
 
 ## Version and name
 
-The product name, version and copyright notices are defined once, in `include/consts.h`
-(`VI_NAME`, `VI_FILENAME`, `VI_VER`, `VI_VERVI`, ...). The version resource, window
-titles and About box use them. `VI_VER` is the first three parts of `VI_VERVI` (`4.0.0`),
-and the release tag is `v` and `VI_VER` (`v4.0.0`). The Store package's version is
-`VI_VERVI` (see "Microsoft Store package").
+The version and the company's details are in `Directory.Build.props`, as in 12noon's other
+projects: `VersionPrefix` (A.B.C), `Company`, `Copyright`, and `PackageProjectUrl` (the
+company's web site). The copyright year runs to the year of the build. A C++ project does not
+read these properties by itself, so `Directory.Build.props` passes them to the compiler and the
+resource compiler as macros (`MetapadVersionMacros`: `VI_VERSION`, `VI_VERVI`, `VI_BUILDER`,
+`VI_COPY_OWNER`, and `VI_URL_COMPANY`). The MinGW-w64 scripts take the same macros from
+`unix/version-macros.py`, which reads `Directory.Build.props`.
+
+The product name and the program's file name are in `include/consts.h` (`VI_NAME` and
+`VI_FILENAME`), with the original authors' copyright notices. The version resource, window
+titles, and About box use all of these. `VI_VER` is `VersionPrefix` (`4.0.0`), and the
+release tag is `v` and `VersionPrefix` (`v4.0.0`). `VersionPrefix` is also the Store
+package's version, with a fourth part of 0 (see "Microsoft Store package").
 
 `VI_VERSYNC` stays `3.7`: it is the string-table version that metapad language plugins are
 checked against, and plugins built for metapad 3.7 still fit.
