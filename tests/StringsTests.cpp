@@ -275,11 +275,13 @@ namespace metapad_tests
 			// metapad 3.7 language plugins hold these check boxes' old, negative labels ("Disable smart home").
 			// The boxes now mean the opposite and have new IDs. The old IDs stay unused, or a plugin's label
 			// would appear on a check box that does the opposite (see "Retired check boxes" in resource.h).
-			const WORD retired[] = { 21236, 24736, 24743, 24744, 24759, 24769, 24771, 24775, 24776, 24777, 24778 };
+			const WORD retired[] = { 21236, 24736, 24743, 24744, 24759, 24769, 24771, 24775, 24776, 24777, 24778,
+				40102 };	// the escape sequence menu's "Disabled", now "Use Escape Sequences" (ID_ESCAPE_ENABLE)
 			for (WORD id : retired)
 				Assert::AreEqual(L"", GetString(id));
 			Assert::AreEqual(L"&Add a file name extension when saving", GetString(IDDC_SETTINGS_FILES_BASE + IDC_AUTO_SAVE_EXTENSIONS % 100));
 			Assert::AreEqual(L"Show the &folder in the title bar", GetString(IDDC_SETTINGS_GENERAL_BASE + IDC_CAPTION_DIR % 100));
+			Assert::AreEqual(L"Use Escape Sequences", GetString(ID_ESCAPE_ENABLE));
 		}
 
 		TEST_METHOD(RetiredSettingsPagesHaveNoStrings)

@@ -253,7 +253,7 @@ void SaveMenusAndData(void)
 		SaveOption(key, GetString(IDSS_CLOSEAFTERFIND), REG_DWORD, (LPBYTE)&bCloseAfterFind, sizeof(BOOL));
 		SaveOption(key, GetString(IDSS_CLOSEAFTERREPLACE), REG_DWORD, (LPBYTE)&bCloseAfterReplace, sizeof(BOOL));
 		SaveOption(key, GetString(IDSS_CLOSEAFTERINSERT), REG_DWORD, (LPBYTE)&bCloseAfterInsert, sizeof(BOOL));
-		SaveOption(key, GetString(IDSS_NOFINDHIDDEN), REG_DWORD, (LPBYTE)&bNoFindHidden, sizeof(BOOL));
+		SaveOption(key, GetString(IDSS_ESCAPESEQUENCES), REG_DWORD, (LPBYTE)&bEscapeSequences, sizeof(BOOL));
 	}
 
 	if (options.bSaveHistory) {

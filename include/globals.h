@@ -62,7 +62,10 @@ BOOL bLoading, bStarted, bQuit;
 BOOL bDirtyShadow, bDirtyStatus;
 BOOL bDirtyFile, bMatchCase, bDown, bWholeWord, bReadOnly;
 BOOL bWordWrap, bPrimaryFont, bPrint, bSmartSelect, bShowStatus;
-BOOL bShowToolbar, bAlwaysOnTop, bCloseAfterFind, bHasFaves, bNoFindHidden;
+BOOL bShowToolbar, bAlwaysOnTop, bCloseAfterFind, bHasFaves;
+/** The Find, Replace, and Insert boxes read escape sequences (\n, \t, and others): the "\" button's menu,
+    Use Escape Sequences. */
+BOOL bEscapeSequences;
 BOOL bCloseAfterReplace, bCloseAfterInsert;
 BOOL bTransparent, bInsertMode;
 BOOL bLineNumbers;

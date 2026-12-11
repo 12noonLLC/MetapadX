@@ -19,6 +19,8 @@ stay in step. After adding, removing or renumbering a string, run:
 
 Both branches of an `#ifdef UNICODE ... #else ... #endif` block in the table must
 yield the same IDs, since one index serves both.
+
+strings.c keeps its line endings: CRLF in a Windows checkout (Git's core.autocrlf), LF otherwise.
 """
 import re
 import sys
@@ -57,7 +59,9 @@ def entry_ids(lines, unicode):
     return ids
 
 
-text = SRC.read_text(encoding="latin-1")
+raw = SRC.read_bytes().decode("latin-1")
+eol = "\r\n" if "\r\n" in raw else "\n"
+text = raw.replace("\r\n", "\n")
 start = text.index('static const CHAR strings[] = ""')
 end = text.index('\n"";', start)
 table = text[start:end].split("\n")[1:]
@@ -82,5 +86,5 @@ if current.group(0) == line:
     sys.exit(0)
 if "--check" in sys.argv:
     sys.exit(f"stringsidx is out of date ({len(ids)} entries): run unix/strings-index.py")
-SRC.write_bytes(pat.sub(lambda _: line, text, count=1).encode("latin-1"))
+SRC.write_bytes(pat.sub(lambda _: line, text, count=1).replace("\n", eol).encode("latin-1"))
 print(f"stringsidx rewritten ({len(ids)} entries)")

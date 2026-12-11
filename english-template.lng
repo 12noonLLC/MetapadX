@@ -116,8 +116,8 @@
 217		About to insert %s characters of text.\nThis may take a very long time!\nContinue?
 218		Replaced %s item(s) in %s iteration(s).
 219		Reinterpret the current text as %s?
-220		This text has mixed line endings.\nYou can normalize the line endings in the File > Format menu.
-221		Mixed line endings have been normalized.\nYou can change this function in the File > Format menu.
+220		This text has mixed line endings.\nYou can normalize the line endings in the File > File Format menu.
+221		Mixed line endings have been normalized.\nYou can change the line endings in the File > File Format menu.
 222		Note that all files without a Byte-Order Mark will now be interpreted as %s!
 223		This code page is not available on your system.
 224		Error converting to the selected code page!\nThe data was instead saved as ANSI.
@@ -244,7 +244,7 @@
 25772	&Clear History...
 25841	Remember the last &folder
 25842	Show Recent on the &menu bar
-25852	Show &warnings when opening a file
+25852	&Warn about large text, binary files, and mixed line endings
 25854	&Add a file name extension when saving
 25873	&Clear Recent Files...
 25874	Set &Default File Format...  `
@@ -365,7 +365,6 @@
 40099	Newline
 40100	&Insert File...
 40101	Backslash
-40102	Disabled
 40105	&Secondary Viewer
 40109	UTF-&8
 40110	Tab
@@ -407,6 +406,7 @@
 40236	Zoom &In
 40237	Zoom &Out
 40238	&Restore Default Zoom
+40239	Use Escape Sequences
 41110	&File
 41111	&Launch
 41112	F&ile Format

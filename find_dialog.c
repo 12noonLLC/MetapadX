@@ -71,12 +71,9 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					break;
 			}
 
-			if (bNoFindHidden) {
-				MENUITEMINFO mio;
-				mio.cbSize = sizeof(MENUITEMINFO);
-				mio.fMask = MIIM_STATE;
-				mio.fState = MFS_CHECKED;
-				SetMenuItemInfo(hsub, ID_ESCAPE_DISABLE, FALSE, &mio);
+			if (bEscapeSequences)
+				CheckMenuItem(hsub, ID_ESCAPE_ENABLE, MF_BYCOMMAND | MF_CHECKED);
+			else {
 				EnableMenuItem(hsub, ID_ESCAPE_NEWLINE, MF_BYCOMMAND | MF_GRAYED);
 				EnableMenuItem(hsub, ID_ESCAPE_TAB, MF_BYCOMMAND | MF_GRAYED);
 				EnableMenuItem(hsub, ID_ESCAPE_BACKSLASH, MF_BYCOMMAND | MF_GRAYED);
@@ -117,8 +114,8 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 				case ID_ESCAPE_HEXSU: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\U\\")); j = 1; break;
 				case ID_ESCAPE_B64S: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\S\\")); j = 1; break;
 				case ID_ESCAPE_B64SU: 		StringCchCat(szTmp, GTMPBUF_LEN, _T("\\W\\")); j = 1; break;
-				case ID_ESCAPE_DISABLE:
-					bNoFindHidden = !GetCheckedState(hsub, ID_ESCAPE_DISABLE, TRUE);
+				case ID_ESCAPE_ENABLE:
+					bEscapeSequences = !GetCheckedState(hsub, ID_ESCAPE_ENABLE, TRUE);
 					break;
 			}
 
@@ -152,10 +149,10 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 				EnableWindow(GetDlgItem(hdlgFind, 1024), bOkEna);
 				EnableWindow(GetDlgItem(hdlgFind, 1025), bOkEna);
 				SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, WM_GETTEXT, MAXFIND, (WPARAM)szTmp);
-				if (!bNoFindHidden) bOkEna &= ParseForEscapeSeqs(szTmp, NULL, NULL);
+				if (bEscapeSequences) bOkEna &= ParseForEscapeSeqs(szTmp, NULL, NULL);
 				i = lstrlen(szTmp);
 				SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, WM_GETTEXT, MAXFIND, (WPARAM)szTmp);
-				if (!bNoFindHidden) bOkEna &= ParseForEscapeSeqs(szTmp, NULL, NULL);
+				if (bEscapeSequences) bOkEna &= ParseForEscapeSeqs(szTmp, NULL, NULL);
 				j = lstrlen(szTmp);
 				bOkEna &= i > j;
 				EnableWindow(GetDlgItem(hdlgFind, 1026), bOkEna);
@@ -178,7 +175,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					}
 					SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_INSERTSTRING, 0, (WPARAM)szTmp);
 					SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_SETCURSEL, (LPARAM)0, 0);
-					if (!bNoFindHidden && !ParseForEscapeSeqs(szTmp, &pbReplaceTextSpec, GetString(IDS_ESCAPE_CTX_REPLACE))) return FALSE;
+					if (bEscapeSequences && !ParseForEscapeSeqs(szTmp, &pbReplaceTextSpec, GetString(IDS_ESCAPE_CTX_REPLACE))) return FALSE;
 					SSTRCPY(szReplaceText, szTmp);
 				case ID_FIND:
 					SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, WM_GETTEXT, MAXFIND, (WPARAM)szTmp);
@@ -194,7 +191,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					bWholeWord = SendDlgItemMessage(hdlgFind, 0x410, BM_GETCHECK, 0, 0);
 					bMatchCase = SendDlgItemMessage(hdlgFind, 0x411, BM_GETCHECK, 0, 0);
 					bDown = (frDlgId != ID_FIND || SendDlgItemMessage(hdlgFind, 0x421, BM_GETCHECK, 0, 0));
-					if (!bNoFindHidden && !ParseForEscapeSeqs(szTmp, &pbFindTextSpec, GetString(IDS_ESCAPE_CTX_FIND))) return FALSE;
+					if (bEscapeSequences && !ParseForEscapeSeqs(szTmp, &pbFindTextSpec, GetString(IDS_ESCAPE_CTX_FIND))) return FALSE;
 					SSTRCPY(szFindText, szTmp);
 					break;
 				case ID_INSERT_TEXT:
@@ -216,7 +213,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 						SendDlgItemMessage(hdlgFind, IDC_DROP_INSERT, CB_INSERTSTRING, 0, (WPARAM)szTmp);
 						SendDlgItemMessage(hdlgFind, IDC_DROP_INSERT, CB_SETCURSEL, (LPARAM)0, 0);
 					}
-					if (!bNoFindHidden && !ParseForEscapeSeqs(szTmp, NULL, GetString(IDS_ESCAPE_CTX_INSERT))) return FALSE;
+					if (bEscapeSequences && !ParseForEscapeSeqs(szTmp, NULL, GetString(IDS_ESCAPE_CTX_INSERT))) return FALSE;
 					if (!(i = lstrlen(szTmp)))
 						return FALSE;
 					SSTRCPY(szInsert, szTmp);

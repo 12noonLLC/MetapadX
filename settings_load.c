@@ -62,6 +62,32 @@ static void LoadOptionBinary(HKEY hKey, LPCTSTR name, LPBYTE lpData, DWORD cbDat
  * @param legacyName The name metapad stored the opposite value under.
  * @param value The setting, which keeps its value if neither name is stored.
  */
+static int CALLBACK FoundFont(const LOGFONT* lf, const TEXTMETRIC* tm, DWORD type, LPARAM lParam)
+{
+	UNREFERENCED_PARAMETER(lf);
+	UNREFERENCED_PARAMETER(tm);
+	UNREFERENCED_PARAMETER(type);
+	*(BOOL*)lParam = TRUE;
+	return 0;	//one is enough
+}
+
+/** Whether a font family is installed. */
+static BOOL IsFontInstalled(LPCTSTR face)
+{
+	LOGFONT lf;
+	BOOL found = FALSE;
+	HDC dc = GetDC(NULL);
+
+	if (!dc)
+		return FALSE;
+	ZeroMemory(&lf, sizeof(lf));
+	lf.lfCharSet = DEFAULT_CHARSET;
+	StringCchCopy(lf.lfFaceName, ARRLEN(lf.lfFaceName), face);
+	EnumFontFamiliesEx(dc, &lf, (FONTENUMPROC)FoundFont, (LPARAM)&found, 0);
+	ReleaseDC(NULL, dc);
+	return found;
+}
+
 static void LoadOptionRenamed(HKEY hKey, WORD id, LPCTSTR legacyName, BOOL* value)
 {
 	BOOL legacy;
@@ -82,7 +108,7 @@ void LoadOptions(void) {
 
 	options.nTabStops = 4;
 	options.rMargins.top = options.rMargins.bottom = options.rMargins.left = options.rMargins.right = 500;
-	options.nLaunchSave = options.nSecondaryFont = 0;
+	options.nLaunchSave = 0;
 	options.bFindAutoWrap = options.bSaveWindowPlacement = options.bLaunchClose = options.bQuickExit = TRUE;
 	options.bCaptionDir = FALSE;
 	options.bAutoIndent = TRUE;
@@ -102,7 +128,6 @@ void LoadOptions(void) {
 	options.bFaves = TRUE;
 
 	ZeroMemory(&options.PrimaryFont, sizeof(LOGFONT));
-	ZeroMemory(&options.SecondaryFont, sizeof(LOGFONT));
 	// The primary font is Consolas 11 pt until the user chooses another: Windows 10 and 11 always
 	// have it, and it is Notepad's font. (The stock fixed-width font, nPrimaryFont 0, is a bitmap font.)
 	options.nPrimaryFont = 1;
@@ -111,6 +136,12 @@ void LoadOptions(void) {
 	options.PrimaryFont.lfCharSet = DEFAULT_CHARSET;
 	options.PrimaryFont.lfPitchAndFamily = FIXED_PITCH | FF_MODERN;
 	StringCchCopy(options.PrimaryFont.lfFaceName, ARRLEN(options.PrimaryFont.lfFaceName), _T("Consolas"));
+	// The secondary font is Cascadia Mono 11 pt, Windows Terminal's font, which Windows 11 has. Windows 10
+	// doesn't, so there it is Consolas. (The stock ANSI fixed-width font, nSecondaryFont 0, is a bitmap font.)
+	options.nSecondaryFont = 1;
+	options.SecondaryFont = options.PrimaryFont;
+	if (IsFontInstalled(_T("Cascadia Mono")))
+		StringCchCopy(options.SecondaryFont.lfFaceName, ARRLEN(options.SecondaryFont.lfFaceName), _T("Cascadia Mono"));
 	ZeroMemory(&options.MacroArray, sizeof(options.MacroArray));
 	options.szFavDir = NULL;
 	options.szQuote = NULL;
@@ -349,7 +380,7 @@ void LoadMenusAndData(void) {
 		LoadOptionNumeric(key, GetString(IDSS_CLOSEAFTERFIND), (LPBYTE)&bCloseAfterFind, sizeof(BOOL));
 		LoadOptionNumeric(key, GetString(IDSS_CLOSEAFTERREPLACE), (LPBYTE)&bCloseAfterReplace, sizeof(BOOL));
 		LoadOptionNumeric(key, GetString(IDSS_CLOSEAFTERINSERT), (LPBYTE)&bCloseAfterInsert, sizeof(BOOL));
-		LoadOptionNumeric(key, GetString(IDSS_NOFINDHIDDEN), (LPBYTE)&bNoFindHidden, sizeof(BOOL));
+		LoadOptionNumeric(key, GetString(IDSS_ESCAPESEQUENCES), (LPBYTE)&bEscapeSequences, sizeof(BOOL));
 	}
 	LoadOptionStringDefault(key, GetString(IDSS_FILEFILTER), &szCustomFilter, MAXMACRO, GetString(IDS_DEFAULT_FILTER));
 

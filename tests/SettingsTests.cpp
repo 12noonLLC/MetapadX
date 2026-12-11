@@ -92,7 +92,17 @@ namespace metapad_tests
 			Assert::AreEqual(1, o.nPrimaryFont);	// a font of the user's choice, not the stock fixed-width font
 			Assert::AreEqual(L"Consolas", o.PrimaryFont.lfFaceName);
 			Assert::AreEqual(-15L, o.PrimaryFont.lfHeight);	// 11 pt, in pixels at 96 DPI
-			Assert::AreEqual(0, o.nSecondaryFont);
+		}
+
+		TEST_METHOD(TheDefaultSecondaryFontIsCascadiaMono)
+		{
+			LoadOptions();
+			const option_struct& o = *TestOptions();
+			Assert::AreEqual(1, o.nSecondaryFont);	// not the stock ANSI fixed-width font
+			// Windows 11 has Cascadia Mono; Windows 10 doesn't, and gets Consolas.
+			std::wstring face = o.SecondaryFont.lfFaceName;
+			Assert::IsTrue(face == L"Cascadia Mono" || face == L"Consolas", face.c_str());
+			Assert::AreEqual(-15L, o.SecondaryFont.lfHeight);	// 11 pt
 		}
 
 		// Someone who chose metapad's stock font keeps it.

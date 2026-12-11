@@ -354,7 +354,7 @@ ID mapping:
 #define IDSS_CLOSEAFTERFIND				673
 #define IDSS_CLOSEAFTERREPLACE			674
 #define IDSS_CLOSEAFTERINSERT			675
-#define IDSS_NOFINDHIDDEN				676
+#define IDSS_ESCAPESEQUENCES			676		//4.0: was bNoFindHidden, which meant the opposite
 #define IDSS_FILEFILTER					677
 #define IDSS_FINDARRAY					678
 #define IDSS_REPLACEARRAY				679
@@ -646,7 +646,7 @@ ID mapping:
 #define ID_SHOWTOOLBAR					40075
 #define ID_TABIFY						40078
 #define ID_UNTABIFY						40079
-#define ID_HACKER						40080	//not associated with a string. used by accelerator only
+//#define ID_HACKER					40080	//retired in 4.0: Ctrl+NumPad* turned the selection into leet speak
 #define ID_NEW_INSTANCE					40081
 #define ID_ALWAYSONTOP					40082
 #define ID_STRIP_CR_SPACE				40084
@@ -665,7 +665,7 @@ ID mapping:
 #define ID_ESCAPE_NEWLINE				40099
 #define ID_INSERT_FILE					40100
 #define ID_ESCAPE_BACKSLASH				40101
-#define ID_ESCAPE_DISABLE				40102
+//#define ID_ESCAPE_DISABLE			40102	//retired in 4.0: "Disabled". Now ID_ESCAPE_ENABLE, which means the opposite
 #define ID_LAUNCH_SECONDARY_VIEWER		40105
 #define ID_ENC_UTF8						40109
 #define ID_ESCAPE_TAB					40110	//3.7 moved from 40100 due to conflict
@@ -709,6 +709,7 @@ ID mapping:
 #define ID_ZOOM_IN						40236	//4.0
 #define ID_ZOOM_OUT						40237	//4.0
 #define ID_ZOOM_RESET					40238	//4.0
+#define ID_ESCAPE_ENABLE				40239	//4.0: was ID_ESCAPE_DISABLE
 
 /* IDM_ menu by-position text. Currently used for menu items which do not / cannot have IDs assigned. */
 #define IDM_BASE						41000	//(range)

@@ -1228,7 +1228,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (b)
 					SendMessage(hwnd, WM_COMMAND, MAKEWPARAM(ID_FONT_PRIMARY, 0), 0);
 				break;
-			case ID_HACKER:
 			case ID_STRIP_CR:
 			case ID_STRIP_CR_SPACE:
 			case ID_MAKE_LOWER:
@@ -1262,43 +1261,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						}
 					}
 					cr.cpMax -= i - j;
-					break;
-				case ID_HACKER:
-					StringCchCopy(szNew, k, szOld);
-					for (i = 0; i < k; i++) {
-						if (_istascii(szNew[i])) {
-							switch (szNew[i]) {
-							case _T('a'):
-							case _T('A'):
-							szNew[i] = _T('4');
-								break;
-							case _T('T'):
-							case _T('t'):
-								szNew[i] = _T('7');
-								break;
-							case _T('E'):
-							case _T('e'):
-								szNew[i] = _T('3');
-								break;
-							case _T('L'):
-							case _T('l'):
-								szNew[i] = _T('1');
-								break;
-							case _T('S'):
-							case _T('s'):
-								szNew[i] = _T('5');
-								break;
-							case _T('G'):
-							case _T('g'):
-								szNew[i] = _T('6');
-								break;
-							case _T('O'):
-							case _T('o'):
-								szNew[i] = _T('0');
-								break;
-							}
-						}
-					}
 					break;
 				case ID_MAKE_LOWER:
 					StringCchCopy(szNew, k, szOld);
@@ -1797,7 +1759,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	bShowToolbar = TRUE;
 	bAlwaysOnTop = FALSE;
 	bCloseAfterFind = bCloseAfterReplace = bCloseAfterInsert = FALSE;
-	bNoFindHidden = TRUE;
+	bEscapeSequences = FALSE;
 	bTransparent = FALSE;
 	bDirtyFile = FALSE;
 	bDown = TRUE;
