@@ -123,6 +123,7 @@ typedef struct tag_options {
 	BOOL bPrintWithSecondaryFont;
 	BOOL bSaveHistory;
 	BOOL bFindAutoSelect;
+	BOOL bKeepRecovery;	//keep a copy of unsaved text to recover after a crash (recovery.c)
 	BOOL bDigitGrp;
 	UINT nAppTheme;	//APPTHEME_SYSTEM, APPTHEME_LIGHT, or APPTHEME_DARK
 	LPTSTR szLangPlugin;
@@ -216,6 +217,16 @@ void FreeBookmarks(void);
 void BookmarksBeforeSetText(void);
 void BookmarksAfterSetText(void);
 void BookmarksTextChanged(void);
+
+// recovery.c //
+void RecoveryTextChanged(void);
+void RecoveryTimer(void);
+void RecoveryDocumentSaved(void);
+void RecoveryBeforeShutdown(void);
+void RecoveryOptionChanged(void);
+void FreeRecovery(void);
+BOOL RecoverFrom(LPCTSTR path);
+void OfferRecovery(void);
 
 // theme.c //
 enum {	//the colours of ThemeColor

@@ -105,6 +105,7 @@ void SaveOptions(void)
 	writeSucceeded &= SaveOption(key, GetString(IDSS_PRINTWITHSECONDARYFONT), REG_DWORD, (LPBYTE)&options.bPrintWithSecondaryFont, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_SAVEHISTORY), REG_DWORD, (LPBYTE)&options.bSaveHistory, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_FINDAUTOSELECT), REG_DWORD, (LPBYTE)&options.bFindAutoSelect, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_KEEPRECOVERY), REG_DWORD, (LPBYTE)&options.bKeepRecovery, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_RECENTONOWN), REG_DWORD, (LPBYTE)&options.bRecentOnOwn, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_INSERTTIME), REG_DWORD, (LPBYTE)&options.bInsertTime, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_WARNINGPROMPTS), REG_DWORD, (LPBYTE)&options.bWarningPrompts, sizeof(BOOL));

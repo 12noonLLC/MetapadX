@@ -82,6 +82,8 @@
 #define SBPANE_COL 4
 #define SBPANE_MESSAGE 5
 #define IDT_UPDATE 1
+#define IDT_RECOVERY 2			//copy the unsaved text (recovery.c)
+#define IDT_RECOVERY_OFFER 3	//offer the copies left by a crash
 
 #define MPOS_FILE_READONLY 4
 #define MPOS_FILE_FORMAT_STATIC 8

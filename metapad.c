@@ -81,6 +81,7 @@ void CleanUp(void)
 	FreeChrome();
 	UnloadLanguagePlugin();
 
+	FreeRecovery();
 	FreeBookmarks();
 	FreeGutter();
 	DestroyWindow(client);
@@ -218,6 +219,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		DestroyWindow(hwndMain);
 		break;
 	case WM_QUERYENDSESSION:
+		RecoveryBeforeShutdown();	//in case Windows ends Metapad X before the changes are saved
 		if (!SaveIfDirty())
 			return FALSE;
 		else
@@ -344,6 +346,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						bDirtyShadow = bDirtyStatus = TRUE;
 						QueueUpdateStatus();
 						BookmarksTextChanged();
+						RecoveryTextChanged();
 						break;
 					case EN_STOPNOUNDO:
 						ERROROUT(GetString(IDS_CANT_UNDO_WARNING));
@@ -912,6 +915,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					SetEditorMargins();
 					if (tmpOptions.nAppTheme != options.nAppTheme && UpdateTheme())
 						ApplyTheme();
+					if (tmpOptions.bKeepRecovery != options.bKeepRecovery)
+						RecoveryOptionChanged();
 					if (bTransparent) {
 						SetLWA(hwnd, 0, (BYTE)((255 * (100 - options.nTransparentPct)) / 100), LWA_ALPHA);
 					}
@@ -1550,6 +1555,12 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (bLoading) break;
 				UpdateStatus(FALSE);
 				break;
+			case IDT_RECOVERY:
+				RecoveryTimer();
+				break;
+			case IDT_RECOVERY_OFFER:
+				OfferRecovery();
+				break;
 		}
 		break;
 	default:
@@ -1643,6 +1654,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	HMODULE hmod;
 	CHARRANGE crLineCol = {-1, -1};
 	BOOL bSkipLanguagePlugin = FALSE;
+	BOOL bRecover = FALSE;	//command line /r: recover the text in a recovery file
+	LPTSTR szRecovery = NULL;	//the recovery file
 	TCHAR *bufFn = gTmpBuf, *pch;
 	TCHAR chOption;
 #ifdef _DEBUG
@@ -1892,6 +1905,13 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 
 				crLineCol.cpMax = crLineCol.cpMin = 0x7fffffff;
 				break;
+			case _T('r'):	//recover the text in a recovery file (recovery.c)
+				if (szCmdLine[0] == _T('\"') && szCmdLine[nCmdLen - 1] == _T('\"'))
+					StringCchCopyN(szFile, cchFile, szCmdLine + 1, MAX(nCmdLen - 2, 0));
+				else
+					StringCchCopyN(szFile, cchFile, szCmdLine, nCmdLen);
+				bRecover = TRUE;
+				break;
 			default:
 				ERROROUT(GetString(IDS_COMMAND_LINE_OPTIONS));
 				CleanUp();
@@ -1910,26 +1930,37 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 			}
 		}
 
-		bufFn[0] = _T('\0');
-		GetFullPathName(szFile, MAXFN, bufFn, NULL);
-		if (bufFn[0])
-			SSTRCPY(szFile, bufFn);
-		
-		{
-			DWORD dwID;
-			UpdateCaption();
-			SendMessage(client, EM_SETREADONLY, (WPARAM)TRUE, 0);
-			EnableWindow(hwnd, FALSE);
-			hthread = CreateThread(NULL, 0, LoadThread, (LPVOID)&(crLineCol), 0, &dwID);
+		if (bRecover) {
+			szRecovery = szFile;	//recovered once the window has started
+			szFile = NULL;
+		} else {
+			bufFn[0] = _T('\0');
+			GetFullPathName(szFile, MAXFN, bufFn, NULL);
+			if (bufFn[0])
+				SSTRCPY(szFile, bufFn);
+
+			{
+				DWORD dwID;
+				UpdateCaption();
+				SendMessage(client, EM_SETREADONLY, (WPARAM)TRUE, 0);
+				EnableWindow(hwnd, FALSE);
+				hthread = CreateThread(NULL, 0, LoadThread, (LPVOID)&(crLineCol), 0, &dwID);
+			}
 		}
-	} 
-	
+	}
+
 	if (bQuit)
 		PostQuitMessage(0);
 	else {
 		ShowWindow(hwnd, nCmdShow);
 		bStarted = TRUE;
+		if (szRecovery) {	//now that UpdateStatus runs, it marks the recovered text unsaved, and the copy is kept
+			if (!RecoverFrom(szRecovery))
+				ReportLastError();
+		} else	//a window started to recover text leaves other copies to the window that started it
+			SetTimer(hwnd, IDT_RECOVERY_OFFER, 500, NULL);
 	}
+	FREE(szRecovery);
 
 	//SetWindowLongPtr(hwnd, GWL_EXSTYLE, GetWindowLongPtr(hwnd, GWL_EXSTYLE) | WS_CLIPCHILDREN);	//prevent flicker at expense of CPU time (no effect on Aero?)
 	UpdateStatus(TRUE);

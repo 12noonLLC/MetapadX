@@ -87,6 +87,12 @@
 102		Text (*.*)|*.*|
 103		new file
 104		Selection is larger than maximum quick buffer length.
+106		Recover unsaved text?
+107		Metapad X closed before saving the changes to %s. It has a copy of the text as it was on %s at %s.
+108		a new document
+109		&Recover
+110		&Delete
+111		&Not now
 112		General
 114		Go To Line
 124		View
@@ -235,6 +241,7 @@
 24772	Clear &Find History...
 24773	Clear &Recent Files...
 24774	Set &Default File Format...  `
+24793	&Keep unsaved text to recover after a crash
 25101	&Insert
 25102	Close
 31208	&Tab size:

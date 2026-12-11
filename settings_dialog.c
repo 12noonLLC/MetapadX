@@ -53,6 +53,7 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 		SendDlgItemMessage(hwndDlg, IDC_AUTO_SAVE_EXTENSIONS, BM_SETCHECK, (WPARAM) options.bAutoSaveExt, 0);
 		SendDlgItemMessage(hwndDlg, IDC_SAVE_HISTORY, BM_SETCHECK, (WPARAM) options.bSaveHistory, 0);
 		SendDlgItemMessage(hwndDlg, IDC_FIND_SELECT, BM_SETCHECK, (WPARAM) options.bFindAutoSelect, 0);
+		SendDlgItemMessage(hwndDlg, IDC_KEEP_RECOVERY, BM_SETCHECK, (WPARAM) options.bKeepRecovery, 0);
 		SendDlgItemMessage(hwndDlg, IDC_FAVES, BM_SETCHECK, (WPARAM) options.bFaves, 0);
 		SendDlgItemMessage(hwndDlg, IDC_INSERT_TIME, BM_SETCHECK, (WPARAM) options.bInsertTime, 0);
 		SendDlgItemMessage(hwndDlg, IDC_WARNING_PROMPTS, BM_SETCHECK, (WPARAM) options.bWarningPrompts, 0);
@@ -96,6 +97,7 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			options.bAutoSaveExt = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_AUTO_SAVE_EXTENSIONS, BM_GETCHECK, 0, 0));
 			options.bSaveHistory = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_SAVE_HISTORY, BM_GETCHECK, 0, 0));
 			options.bFindAutoSelect = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_FIND_SELECT, BM_GETCHECK, 0, 0));
+			options.bKeepRecovery = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_KEEP_RECOVERY, BM_GETCHECK, 0, 0));
 			options.bFaves = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_FAVES, BM_GETCHECK, 0, 0));
 			options.bInsertTime = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_INSERT_TIME, BM_GETCHECK, 0, 0));
 			options.bWarningPrompts = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_WARNING_PROMPTS, BM_GETCHECK, 0, 0));

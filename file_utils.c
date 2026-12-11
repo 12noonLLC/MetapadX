@@ -474,6 +474,7 @@ void UpdateSavedInfo() {
 	memcpy_s(savedHead, sizeof(savedHead), buf, l = MIN(m = (lChars*sizeof(TCHAR)), sizeof(savedHead)));
 	memcpy_s(savedFoot, sizeof(savedFoot), ((LPBYTE)(buf + lChars)) - l, l);
 	if (m > 64) EvaHash(((LPBYTE)buf)+32, m-64, savedHash);
+	RecoveryDocumentSaved();
 }
 
 

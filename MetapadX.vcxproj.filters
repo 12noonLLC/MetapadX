@@ -92,6 +92,9 @@
     <ClCompile Include="print.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="recovery.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="settings_dialog.c">
       <Filter>Source Files</Filter>
     </ClCompile>

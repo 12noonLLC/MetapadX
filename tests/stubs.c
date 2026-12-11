@@ -142,3 +142,7 @@ void SwitchReadOnly(BOOL bNewVal)
 void ClearBookmarks(void)
 {
 }
+
+void RecoveryDocumentSaved(void)
+{
+}

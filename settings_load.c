@@ -98,6 +98,7 @@ void LoadOptions(void) {
 	options.bPrintWithSecondaryFont = FALSE;
 	options.bSaveHistory = TRUE;
 	options.bFindAutoSelect = TRUE;
+	options.bKeepRecovery = TRUE;
 	options.bFaves = TRUE;
 
 	ZeroMemory(&options.PrimaryFont, sizeof(LOGFONT));
@@ -161,6 +162,7 @@ void LoadOptions(void) {
 	LoadOptionNumeric(key, GetString(IDSS_PRINTWITHSECONDARYFONT), (LPBYTE)&options.bPrintWithSecondaryFont, dwBufferSize);
 	LoadOptionRenamed(key, IDSS_SAVEHISTORY, _T("bNoSaveHistory"), &options.bSaveHistory);
 	LoadOptionRenamed(key, IDSS_FINDAUTOSELECT, _T("bNoFindAutoSelect"), &options.bFindAutoSelect);
+	LoadOptionNumeric(key, GetString(IDSS_KEEPRECOVERY), (LPBYTE)&options.bKeepRecovery, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_RECENTONOWN), (LPBYTE)&options.bRecentOnOwn, dwBufferSize);
 	LoadOptionRenamed(key, IDSS_INSERTTIME, _T("bDontInsertTime"), &options.bInsertTime);
 	LoadOptionRenamed(key, IDSS_WARNINGPROMPTS, _T("bNoWarningPrompt"), &options.bWarningPrompts);

@@ -78,6 +78,7 @@ namespace metapad_tests
 			Assert::IsTrue(o.bWarningPrompts != FALSE);
 			Assert::IsTrue(o.bAlwaysShowScrollbars != FALSE);
 			Assert::IsTrue(o.bUndoBufferPrompt != FALSE);
+			Assert::IsTrue(o.bKeepRecovery != FALSE);	// keeps unsaved text to recover after a crash
 			Assert::IsTrue(o.bCaptionDir == FALSE);	// metapad shows the file's name alone
 			Assert::AreEqual(4, o.nTabStops);
 			Assert::AreEqual(0, (int)o.nAppTheme);	// light or dark as Windows is

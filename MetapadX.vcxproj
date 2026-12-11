@@ -126,6 +126,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="print.c" />
+    <ClCompile Include="recovery.c" />
     <ClCompile Include="settings_dialog.c" />
     <ClCompile Include="settings_load.c" />
     <ClCompile Include="settings_save.c" />
