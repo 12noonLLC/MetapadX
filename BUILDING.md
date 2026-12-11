@@ -256,8 +256,9 @@ unix/mingw-build.sh
 
 The product name, version and copyright notices are defined once, in `include/consts.h`
 (`VI_NAME`, `VI_FILENAME`, `VI_VER`, `VI_VERVI`, ...). The version resource, window
-titles and About box use them. The release tag should match `VI_VER`. The Store package's
-version is `VI_VERVI` (see "Microsoft Store package").
+titles and About box use them. `VI_VER` is the first three parts of `VI_VERVI` (`4.0.0`),
+and the release tag is `v` and `VI_VER` (`v4.0.0`). The Store package's version is
+`VI_VERVI` (see "Microsoft Store package").
 
 `VI_VERSYNC` stays `3.7`: it is the string-table version that metapad language plugins are
 checked against, and plugins built for metapad 3.7 still fit.
