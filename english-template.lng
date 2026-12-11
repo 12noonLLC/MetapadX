@@ -289,7 +289,8 @@
 35706	Go To
 35800	Opening and saving
 35806	Recent files
-35807	&Number of files to remember:
+35807	Remember the &last
+35809	files
 35900	Primary viewer (Ctrl+L)
 35901	&Program:
 35904	&Arguments:
