@@ -254,13 +254,12 @@ namespace metapad_tests
 
 		TEST_METHOD(SettingsCheckBoxesArePhrasedPositively)
 		{
-			// A check box's label says what happens when it is checked ("Auto-save extensions"), never what
-			// does not ("Don't auto-save extensions"). "Don't save" is a radio button: one choice of three.
+			// A label says what happens when its box is checked ("Auto-save extensions"), never what
+			// does not ("Don't auto-save extensions").
 			const wchar_t* negatives[] = { L"Don't", L"Do not", L"Disable", L"Hide", L"Suppress", L"Skip", L"Never", L"No " };
 			const WORD pages[] = { IDDC_PROPPAGE_GENERAL_BASE, IDDC_PROPPAGE_VIEW_BASE, IDDC_PROPPAGE_A1_BASE };
 			for (WORD page : pages) {
 				for (WORD id = page; id < page + 100; id++) {
-					if (id == IDDC_PROPPAGE_GENERAL_BASE + IDC_LAUNCH_SAVE2 % 100) continue;
 					std::wstring label;
 					for (LPCTSTR p = GetString(id); *p; p++)
 						if (*p != L'&') label += *p;	// without the access key's marker

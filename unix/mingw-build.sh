@@ -28,6 +28,7 @@ for src in "$root"/*.c; do
 	objs+=("$obj")
 done
 python3 -I "$root/unix/strings-index.py" --check
+python3 -I "$root/unix/lng-template.py" --check
 # MinGW-w64's libuser32.a predates some Windows 10 exports that the Windows SDK's user32.lib has.
 printf 'LIBRARY user32.dll\nEXPORTS\nSetDialogControlDpiChangeBehavior\n' > "$out/user32-win10.def"
 x86_64-w64-mingw32-dlltool -d "$out/user32-win10.def" -l "$out/libuser32-win10.a"

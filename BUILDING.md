@@ -287,6 +287,13 @@ unix/strings-index.py
 
 `unix/mingw-build.sh` runs `unix/strings-index.py --check` and fails if the list is out of date.
 
+`english-template.lng`, the file translators start from, lists the strings a language plugin
+may replace. It is generated from the table, so after changing a string that users see, run:
+
+```bash
+unix/lng-template.py
+```
+
 A language plugin replaces strings by ID, and plugins made for metapad 3.7 still load. So when
 a string's meaning changes, not just its wording, give it a new ID and retire the old one:
 otherwise the plugin shows its translation of the old meaning. That is why the Settings check

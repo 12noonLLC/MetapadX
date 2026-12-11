@@ -1,4 +1,4 @@
-#Sample translation file for metapad 3.7.
+#Sample translation file for Metapad X 4.0.
 #Please take care not to modify or reorder the ID numbers to the left of the texts.
 #Deleting unwanted lines is OK.
 1		3.7
@@ -8,20 +8,20 @@
 5		(Translator Contact Info)
 8		All Textual File Types|*.txt;*.htm;*.html;*.c;*.cpp;*.h;*.java|Text Files (*.txt)|*.txt|HTML (*.html; *.htm)|*.html;*.htm|Source Code (*.c; *.cpp; *.h; *.java)|*.c;*.cpp;*.h;*.java|All Files (*.*)|*.*|
 9		Save changes to %s?
-10		Error writing to file - it may be locked or read only.
+10		Error writing to file - it may be locked or read-only.
 11		Search string not found.
-12		Warning - you have chosen not to save AND to close metapad on external launch.\n\nThis could cause you to lose data!
-13		(read only)
+12		Warning - you have chosen not to save AND to close Metapad X on external launch.\n\nThis could cause you to lose data!
+13		(read-only)
 15		Error in favorites file. It may have been modified and is not synchronized.
 16		Loading file...
-17		This file is read only. You must save to a different file.
+17		This file is read-only. You must save to a different file.
 18		Printer not found!\n(Perhaps try reinstalling the printer.)
 19		Error initializing printing. (CommDlgExtendedError: %#04x)
-20		Error aborting printing
+20		Error aborting printing.
 21		StartDoc printing error. Printing canceled.
 22		Error calling DrawText.
 23		There was an error during printing. Print canceled.
-24		Error launching external viewer
+24		Error launching external viewer.
 26		External viewer is not configured.
 28		No viewer associated with this file type.
 30		Missing window placement registry values - using default settings.
@@ -29,25 +29,25 @@
 34		File creation error.
 35		File not found.
 36		File is locked by another process.
-37		Error converting from Unicode file
+37		Error converting from Unicode file.
 38		Detected non-ANSI characters in this Unicode file.\n\nData will be lost if this file is saved!
 39		This is a binary file.\nConvert any NULL terminators to spaces and load anyway?
-40		Error converting to Unicode string
-41		Error writing BOM
+40		Error converting to Unicode string.
+41		Error writing BOM.
 42		Applying new font settings. This action will empty the undo buffer.
 43		Couldn't get char width.
 44		Couldn't set para format.
 45		Reached end of file. Continue searching from the top?
 46		Reached beginning of file. Continue searching from the bottom?
 47		&Recent
-49		Enter a maximum Recent File size between 0 and 16
+49		Enter a maximum Recent File size between 0 and 16.
 50		Main window will now always start up with its current size and position.
 51		This action will clear find, replace, and insert histories.
-52		This action will clear the recent files history
+52		This action will clear the recent files history.
 53		Select a language plugin or choose Default (English).
-55		Enter a margin width between 0 and 300
-56		Enter a transparency mode percent between 1 and 99
-57		Enter a tab size between 1 and 100
+55		Enter a margin width between 0 and 300.
+56		Enter a transparency mode percent between 1 and 99.
+57		Enter a tab size between 1 and 100.
 59		New File
 60		Open File
 61		Save File
@@ -68,20 +68,21 @@
 76		Launch Secondary Viewer
 77		Can't undo this action!
 78		Reached memory limit at %s bytes!
-79		This version of Windows does not support loading files this large into an Edit window.\nLaunch in external viewer?
-80		Reached memory limit!\nSave file now and use another editor (metapad full not LE)!
 81		Updating hyperlinks. This action will empty the undo buffer.
-82		Unable to change the readonly attribute for this file.
+82		Unable to change the read-only attribute for this file.
 83		Settings
 84		No selected text.
 86		Replaced %s item(s).
 87		&Language Plugin...
-88		metapad requires RICHED20.DLL to be installed on your system.\n\nSee the FAQ on the website for further information.
-89		Usage: metapad [/i | /m | /v | /s] [/p | /g row:col | /e] [filename]\n\nOption descriptions:\n\n\t/i - force INI mode for settings\n\t/m - migrate all registry settings to INI file\n\t/g row:col - goto position at row and column\n\t/e - goto end of file\n\t/p - print file\n\t/v - disable plugin version checking\n\t/s - skip loading language plugin
+88		Metapad X could not load the Windows Rich Edit control (MSFTEDIT.DLL).
+89		Usage: MetapadX [/i | /m | /v | /s] [/p | /g row:col | /e] [filename]\n\nOption descriptions:\n\n\t/i - force INI mode for settings\n\t/m - migrate all registry settings to INI file\n\t/g row:col - go to position at row and column\n\t/e - go to end of file\n\t/p - print file\n\t/v - disable plugin version checking\n\t/s - skip loading language plugin
 90		GlobalLock failed
 91		Error unlocking clipboard memory.
 92		Error opening clipboard.
 93		Error reading file.
+97		Error loading language plugin. It is probably not a valid metapad language plugin.
+98		Error fetching version string resource from plugin. It is probably not a valid metapad language plugin.
+99		Your language plugin is for metapad %s, but this version of Metapad X needs a plugin for metapad %s.\n\nSome menu or dialog texts may not be translated.
 100		All Rights Reserved
 102		Text (*.*)|*.*|
 103		new file
@@ -93,10 +94,10 @@
 199		Error
 200		\nError 0x%08X
 201		Some characters in this text cannot be saved in the selected encoding!\n\nWould you like to save this file as UTF-8?
-202		Error converting file to Unicode
+202		Error converting file to Unicode.
 203		Detected unsupported or invalid code points.\n\nData will be lost if this file is saved!
 204		This is a binary file. Load anyway?\nNull terminators will be preserved unless the File Format is changed.
-205		This file is very large ( >16 MB). Loading it may take a long time.\nLoad anyway?
+205		This file is very large (>16 MB). Loading it may take a long time.\nLoad anyway?
 206		Error converting string to Unicode
 207		%s in '%s' near:\n
 208		Invalid characters in base-%d string
@@ -114,8 +115,8 @@
 220		This text has mixed line endings.\nYou can normalize the line endings in the File > Format menu.
 221		Mixed line endings have been normalized.\nYou can change this function in the File > Format menu.
 222		Note that all files without a Byte-Order Mark will now be interpreted as %s!
-223		This codepage is not available on your system.
-224		Error converting to the selected codepage!\nThe data was instead saved as ANSI.
+223		This code page is not available on your system.
+224		Error converting to the selected code page!\nThe data was instead saved as ANSI.
 225		Saving file...
 226		Normalize line endings now?
 227		The change in \"Always show scrollbars\" will be reflected upon restarting the program.
@@ -157,7 +158,7 @@
 1549	Buffers && Language
 1550	Language Plugin
 1551	Insert
-1552	Enter codepage number
+1552	Enter code page number
 2039	DOS
 2040	Unix
 2048	Mac
@@ -170,11 +171,11 @@
 2118	CP%d
 21210	&Enable quick exit (Esc key)
 21211	Save &window placement
-21216	E&xit metapad after viewer is launched
+21216	E&xit Metapad X after viewer is launched
 21230	Prompt to sa&ve
 21231	Automatica&lly save
-21232	Do&n't save
-21233	Aut&o-search at end of file 
+21232	&Discard changes
+21233	Aut&o-search at end of file
 21234	A&uto-indent text
 21235	&Insert tabs as spaces
 21238	Save options &menu states
@@ -192,7 +193,6 @@
 22457	Font color:
 22458	Background color:
 22459	Font color:
-22466	Use def&ault toolbar style
 22467	Use digit &grouping
 22481	&Transparency %:
 24001	&Find Next
@@ -212,7 +212,6 @@
 24675	Margins
 24741	Recent files to re&member:
 24742	&Separate recent files menu
-24745	Use default &printer font
 24746	F&ind/replace use current font
 24747	Use fi&xed window position:
 24748	Sa&ve Window Position
@@ -226,10 +225,9 @@
 24756	Always show scro&llbars
 24757	S&ave find history
 24758	Ena&ble favorites menu
-24760	&Enable read only menu item
+24760	&Enable read-only menu item
 24761	Aut&o-select on find
-24767	&Launch viewer for large files
-24768	H&yperlinks require doubleclick
+24768	H&yperlinks require double-click
 24770	&Context menu moves cursor
 24772	Clear &Find History...
 24773	Clear &Recent Files...
@@ -251,7 +249,7 @@
 32419	&Selection margin width:
 34109	Replace all in
 34900	Quick buffers (select text and set with Alt + Shift + number)
-34921	Language for menus, dialogs and messages
+34921	Language for menus, dialogs, and messages
 34926	Custom date formats:
 34927	&F12:
 34929	&Ctrl+F12:
@@ -295,7 +293,7 @@
 40052	Text Encoding:
 40053	&Refresh/Revert
 40054	&Redo
-40055	R&ead Only
+40055	R&ead-Only
 40057	Show Status &Bar
 40058	&Long Format
 40059	Find Next &Word
@@ -335,8 +333,8 @@
 40110	Tab
 40111	&ANSI
 40112	Bi&nary (Preserve NULLs)
-40118	Codepage %d
-40119	Enter &Codepage...
+40118	Code Page %d
+40119	Enter &Code Page...
 40204	Custom Format &1
 40205	Custom Format &2
 40206	Paste Mu&ltiple...
