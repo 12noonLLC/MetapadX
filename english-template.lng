@@ -82,7 +82,6 @@
 91		Error unlocking clipboard memory.
 92		Error opening clipboard.
 93		Error reading file.
-94		The change in \"Hide scrollbars when possible\" will be reflected upon restarting the program.
 100		All Rights Reserved
 102		Text (*.*)|*.*|
 103		new file
@@ -119,6 +118,7 @@
 224		Error converting to the selected codepage!\nThe data was instead saved as ANSI.
 225		Saving file...
 226		Normalize line endings now?
+227		The change in \"Always show scrollbars\" will be reflected upon restarting the program.
 441		Invalid code string length!
 442		Invalid code characters!
 490		Migration to INI completed.
@@ -177,9 +177,9 @@
 21233	Aut&o-search at end of file 
 21234	A&uto-indent text
 21235	&Insert tabs as spaces
-21236	&Hide directory in caption
 21238	Save options &menu states
 21241	Remem&ber last folder
+21242	S&how directory in caption
 22418	S&ystem fixed width
 22419	ANSI fi&xed width
 22420	&Custom:
@@ -210,30 +210,30 @@
 24604	&Top:
 24605	&Bottom:
 24675	Margins
-24736	Hide &go to offset
 24741	Recent files to re&member:
 24742	&Separate recent files menu
-24743	Don't insert &time with date
-24744	Skip load &warning prompts
 24745	Use default &printer font
 24746	F&ind/replace use current font
 24747	Use fi&xed window position:
 24748	Sa&ve Window Position
 24749	Pri&nt using secondary font
-24759	Disable smart &home
+24750	Show &go to offset
+24751	Insert &time with date
+24752	Show load &warning prompts
+24753	Enable smart &home
+24754	A&uto-save extensions
+24755	Show undo buffer &prompt
+24756	Always show scro&llbars
+24757	S&ave find history
+24758	Ena&ble favorites menu
 24760	&Enable read only menu item
+24761	Aut&o-select on find
 24767	&Launch viewer for large files
 24768	H&yperlinks require doubleclick
-24769	Don't a&uto-save extensions
 24770	&Context menu moves cursor
-24771	Su&ppress undo buffer prompt
 24772	Clear &Find History...
 24773	Clear &Recent Files...
 24774	Set &Default File Format...  `
-24775	Hide scro&llbars when possible
-24776	Don't s&ave find history
-24777	Disa&ble favorites menu
-24778	D&on't auto-select on find
 25101	&Insert
 25102	Close
 31208	&Tab size:

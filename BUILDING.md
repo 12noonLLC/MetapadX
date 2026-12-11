@@ -183,6 +183,12 @@ the import moves a 3.7 secondary font to the right name. A 3.7 portable INI file
 secondary font under `PrimaryFont`, so after renaming it the secondary font resets to the
 default once.
 
+Some settings keep metapad's negative names and values (`bNoAutoSaveExt`, `bHideScrollbars`,
+`bNoCaptionDir`, and others), so that the registry values and INI files stay interchangeable
+with metapad's. Their check boxes in the Settings dialog are phrased positively
+(**Auto-save extensions**), as every check box should be: `settings_dialog.c` checks the box
+when the setting is off, and stores the opposite of the box.
+
 ## Continuous integration and releases
 
 `.github/workflows/build-windows.yml` builds Debug and Release for both platforms on every
@@ -279,6 +285,13 @@ unix/strings-index.py
 ```
 
 `unix/mingw-build.sh` runs `unix/strings-index.py --check` and fails if the list is out of date.
+
+A language plugin replaces strings by ID, and plugins made for metapad 3.7 still load. So when
+a string's meaning changes, not just its wording, give it a new ID and retire the old one:
+otherwise the plugin shows its translation of the old meaning. That is why the Settings check
+boxes that were phrased negatively until 4.0 ("Don't auto-save extensions") have new control
+IDs (see "Retired check boxes" in `include/resource.h`). With a 3.7 plugin, those check boxes
+are in English.
 
 ## App icon
 

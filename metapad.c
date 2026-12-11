@@ -895,7 +895,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						SetLWA(hwnd, 0, (BYTE)((255 * (100 - options.nTransparentPct)) / 100), LWA_ALPHA);
 					}
 					if (tmpOptions.bHideScrollbars != options.bHideScrollbars)
-						ERROROUT(GetString(IDS_RESTART_HIDE_SB));
+						ERROROUT(GetString(IDS_RESTART_SCROLLBARS));
 					if (tmpOptions.bNoFaves != options.bNoFaves || lstrcmp(SCNUL(tmpOptions.szLangPlugin), SCNUL(options.szLangPlugin))) {
 						FindAndLoadLanguagePlugin();
 						CreateMainMenu(hwnd);
