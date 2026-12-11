@@ -301,7 +301,7 @@ namespace metapad_tests
 			const WORD pages[] = { IDD_SETTINGS_GENERAL, IDD_SETTINGS_APPEARANCE, IDD_SETTINGS_EDITING,
 				IDD_SETTINGS_INSERT, IDD_SETTINGS_FIND, IDD_SETTINGS_FILES, IDD_SETTINGS_VIEWERS };
 			for (WORD id : pages)
-				Assert::AreNotEqual(L' ', *GetString(id));
+				Assert::AreNotEqual(L'\0', *GetString(id));
 			Assert::AreEqual(L"Viewers", GetString(IDD_SETTINGS_VIEWERS));
 		}
 
