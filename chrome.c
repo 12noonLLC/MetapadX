@@ -87,13 +87,13 @@ static HIMAGELIST himlToolbar = NULL, himlToolbarDisabled = NULL;
 
 void CreateToolbar(void)
 {
-	DWORD dwStyle = WS_CHILD | WS_CLIPSIBLINGS | TBSTYLE_TOOLTIPS;
+	// Flat: the buttons have no borders until the pointer is over them, and lines separate the groups.
+	DWORD dwStyle = WS_CHILD | WS_CLIPSIBLINGS | TBSTYLE_TOOLTIPS | TBSTYLE_FLAT;
 	UINT dpi = DpiForWindow(hwnd);
 	int i, cxGlyph = ScaleForDpi(16, dpi);
 	RECT rect;
 
 	TBBUTTON tbButtons [] = {
-	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
 	{TBG_NEW, ID_MYFILE_NEW, TBSTATE_ENABLED, BTNS_BUTTON},
 	{TBG_OPEN, ID_MYFILE_OPEN, TBSTATE_ENABLED, BTNS_BUTTON},
 	{TBG_SAVE, ID_MYFILE_SAVE, TBSTATE_ENABLED, BTNS_BUTTON},
@@ -121,8 +121,6 @@ void CreateToolbar(void)
 	{TBG_OPTIONS, ID_VIEW_OPTIONS, TBSTATE_ENABLED, BTNS_BUTTON},
 	};
 
-	if (!options.bUnFlatToolbar)
-		dwStyle |= TBSTYLE_FLAT;
 	for (i = 0; i < (int)ARRAYSIZE(tbButtons); i++) {
 		if (tbButtons[i].fsStyle & BTNS_SEP)
 			tbButtons[i].iBitmap = ScaleForDpi(8, dpi);	//separator width
@@ -144,6 +142,7 @@ void CreateToolbar(void)
 	SendMessage(toolbar, TB_SETIMAGELIST, 0, (LPARAM)himlToolbar);
 	SendMessage(toolbar, TB_SETDISABLEDIMAGELIST, 0, (LPARAM)himlToolbarDisabled);
 	SendMessage(toolbar, TB_SETPADDING, 0, MAKELPARAM(ScaleForDpi(7, dpi), ScaleForDpi(6, dpi)));
+	SendMessage(toolbar, TB_SETINDENT, (WPARAM)ScaleForDpi(4, dpi), 0);	//the left margin
 	SendMessage(toolbar, TB_ADDBUTTONS, (WPARAM)ARRAYSIZE(tbButtons), (LPARAM)tbButtons);
 	SendMessage(toolbar, TB_AUTOSIZE, 0, 0);
 	if (bShowToolbar)

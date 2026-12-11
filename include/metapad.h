@@ -101,7 +101,6 @@ typedef struct tag_options {
 	BOOL bRecentOnOwn;
 	BOOL bInsertTime;
 	BOOL bWarningPrompts;
-	BOOL bUnFlatToolbar;
 	BOOL bStickyWindow;
 	BOOL bReadOnlyMenu;
 //	UINT nStatusFontWidth;

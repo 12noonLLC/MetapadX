@@ -344,7 +344,6 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				EnableWindow(GetDlgItem(hwndDlg, IDC_EDIT_TRANSPARENT), FALSE);
 			}
 
-			SendDlgItemMessage(hwndDlg, IDC_FLAT_TOOLBAR, BM_SETCHECK, (WPARAM) options.bUnFlatToolbar, 0);
 			SendDlgItemMessage(hwndDlg, IDC_DIGITGRP, BM_SETCHECK, (WPARAM) options.bDigitGrp, 0);
 			SendDlgItemMessage(hwndDlg, IDC_SYSTEM_COLOURS, BM_SETCHECK, (WPARAM) options.bSystemColours, 0);
 			SendDlgItemMessage(hwndDlg, IDC_SYSTEM_COLOURS2, BM_SETCHECK, (WPARAM) options.bSystemColours2, 0);
@@ -432,7 +431,6 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 				else
 					options.bSystemColours2 = FALSE;
 
-				options.bUnFlatToolbar = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_FLAT_TOOLBAR, BM_GETCHECK, 0, 0));
 				options.bDigitGrp = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_DIGITGRP, BM_GETCHECK, 0, 0));
 				options.PrimaryFont = TmpPrimaryFont;
 				options.SecondaryFont = TmpSecondaryFont;

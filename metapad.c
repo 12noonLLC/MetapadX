@@ -862,10 +862,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						FixMRUMenus();
 						PopulateMRUList();
 					}
-					if (tmpOptions.bUnFlatToolbar != options.bUnFlatToolbar) {
-						DestroyWindow(toolbar);
-						CreateToolbar();
-					}
 					if ((memcmp((LPVOID)(LPVOID)(bPrimaryFont ? &tmpOptions.PrimaryFont : &tmpOptions.SecondaryFont), (LPVOID)(bPrimaryFont ? &options.PrimaryFont : &options.SecondaryFont), sizeof(LOGFONT)) != 0) ||
 						(tmpOptions.nTabStops != options.nTabStops) ||
 						((bPrimaryFont && tmpOptions.nPrimaryFont != options.nPrimaryFont) || (!bPrimaryFont && tmpOptions.nSecondaryFont != options.nSecondaryFont)) ||

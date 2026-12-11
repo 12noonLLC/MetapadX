@@ -116,7 +116,6 @@ void LoadOptions(void) {
 	options.bRecentOnOwn = FALSE;
 	options.bInsertTime = TRUE;
 	options.bWarningPrompts = TRUE;
-	options.bUnFlatToolbar = TRUE;
 	options.bDigitGrp = TRUE;
 	options.bStickyWindow = FALSE;
 	options.bReadOnlyMenu = FALSE;
@@ -156,7 +155,6 @@ void LoadOptions(void) {
 	LoadOptionNumeric(key, GetString(IDSS_RECENTONOWN), (LPBYTE)&options.bRecentOnOwn, dwBufferSize);
 	LoadOptionRenamed(key, IDSS_INSERTTIME, _T("bDontInsertTime"), &options.bInsertTime);
 	LoadOptionRenamed(key, IDSS_WARNINGPROMPTS, _T("bNoWarningPrompt"), &options.bWarningPrompts);
-	LoadOptionNumeric(key, GetString(IDSS_UNFLATTOOLBAR), (LPBYTE)&options.bUnFlatToolbar, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_DIGITGRP), (LPBYTE)&options.bDigitGrp, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_STICKYWINDOW), (LPBYTE)&options.bStickyWindow, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_READONLYMENU), (LPBYTE)&options.bReadOnlyMenu, dwBufferSize);

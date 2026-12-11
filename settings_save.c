@@ -108,7 +108,6 @@ void SaveOptions(void)
 	writeSucceeded &= SaveOption(key, GetString(IDSS_RECENTONOWN), REG_DWORD, (LPBYTE)&options.bRecentOnOwn, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_INSERTTIME), REG_DWORD, (LPBYTE)&options.bInsertTime, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_WARNINGPROMPTS), REG_DWORD, (LPBYTE)&options.bWarningPrompts, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_UNFLATTOOLBAR), REG_DWORD, (LPBYTE)&options.bUnFlatToolbar, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_DIGITGRP), REG_DWORD, (LPBYTE)&options.bDigitGrp, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_STICKYWINDOW), REG_DWORD, (LPBYTE)&options.bStickyWindow, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_READONLYMENU), REG_DWORD, (LPBYTE)&options.bReadOnlyMenu, sizeof(BOOL));
