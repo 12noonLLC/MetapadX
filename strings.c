@@ -761,7 +761,7 @@ BOOL LoadLng(LPTSTR filename, LPTSTR* str, WORD** stridx, WORD** strofs){
 	*strofs = (WORD*)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, smax * sizeof(WORD));
 	for (st=0, os=ds=*str; *os && ct < smax; os++, pc=c) {
 		if (st == 9) {
-			StringCchPrintf(err, ARRLEN(err), GetString(IDS_LOADLNG_ERROR), FormatNumber(lin, options.bDigitGrp, 0, 0));
+			StringCchPrintf(err, ARRLEN(err), GetString(IDS_LOADLNG_ERROR), FormatNumber(lin, options.bDigitGrp, 0));
 			ERROROUT(err);
 			return FALSE;
 		}

@@ -642,20 +642,47 @@ void EvaHash(LPBYTE buf, DWORD len, LPBYTE hash) {							//Originally by Bob Jen
 	*bb++=a; *bb++=b; *bb++=c; *bb++=d; *bb++=e; *bb++=f; *bb++=g; *bb++=h;
 }
 
-LPTSTR FormatNumber(LONGLONG num, BOOL group, TCHAR sep, WORD buffer){
-	static TCHAR buf[28*2] = {0};
-	INT i, j, c;
-	LPTSTR bp = buf + buffer*28;
-	if (!sep) sep = _T('\'');
-	_i64tot_s(num, bp, 28, 10);
-	if (!group || (num >= -9999 && num <= 9999)) return bp;
-	// The grouped number is written backwards to end at bp[26] (at most 20 characters and 6
-	// separators). Terminate it: the Debug C runtime fills all of bp past the digits.
-	bp[27] = 0;
-	for (i=lstrlen(bp), j=26, c=0; i--; ) {
-		bp[j--] = bp[i];
-		if (!(++c % 3) && i && (i > 1 || bp[i-1] != _T('-')))
-			bp[j--] = sep;
+/**
+ * Writes a whole number as a locale writes it: with its digit grouping (or with none) and its
+ * negative sign. The text is in one of two buffers (0 or 1), so that two numbers can be used at
+ * once.
+ *
+ * @param szLocale A locale name, for that locale's standard format, or LOCALE_NAME_USER_DEFAULT
+ *                 (NULL) for the user's own (Settings > Time & language > Language & region).
+ */
+LPTSTR FormatNumberForLocale(LPCWSTR szLocale, LONGLONG num, BOOL group, WORD buffer){
+	static WCHAR buf[2][64];
+	WCHAR digits[24], szDecimal[8], szThousand[8], szGrouping[16];
+	LCTYPE flags = szLocale ? LOCALE_NOUSEROVERRIDE : 0;	//the user's format keeps the changes they made to it
+	LPWSTR bp = buf[buffer & 1];
+	NUMBERFMTW fmt;
+	LPCWSTR s;
+	UINT n = 0;
+
+	_i64tow_s(num, digits, ARRLEN(digits), 10);
+	ZeroMemory(&fmt, sizeof(fmt));
+	fmt.lpDecimalSep = szDecimal;
+	fmt.lpThousandSep = szThousand;
+	fmt.NegativeOrder = 1;	//"-1"
+	szThousand[0] = L'\0';
+	if (!GetLocaleInfoEx(szLocale, flags | LOCALE_SDECIMAL, szDecimal, ARRLEN(szDecimal)))
+		StringCchCopyW(szDecimal, ARRLEN(szDecimal), L".");
+	GetLocaleInfoEx(szLocale, flags | LOCALE_INEGNUMBER | LOCALE_RETURN_NUMBER, (LPWSTR)&fmt.NegativeOrder, sizeof(fmt.NegativeOrder) / sizeof(WCHAR));
+	if (group && GetLocaleInfoEx(szLocale, flags | LOCALE_STHOUSAND, szThousand, ARRLEN(szThousand)) &&
+			GetLocaleInfoEx(szLocale, flags | LOCALE_SGROUPING, szGrouping, ARRLEN(szGrouping))) {
+		// The locale's groups, "3;0" (threes), "3;2;0" (three, then twos) or "3" (one group of
+		// three), are the Grouping 3, 32 or 30.
+		for (s = szGrouping; *s; s++)
+			if (*s >= L'0' && *s <= L'9')
+				n = n * 10 + (*s - L'0');
+		fmt.Grouping = (n % 10) ? n * 10 : n / 10;
 	}
-	return bp+j+1;
+	if (!GetNumberFormatEx(szLocale, 0, digits, &fmt, bp, ARRLEN(buf[0])))
+		StringCchCopyW(bp, ARRLEN(buf[0]), digits);
+	return bp;
+}
+
+/** Writes a whole number as the user's format does, with digit grouping or none (see FormatNumberForLocale). */
+LPTSTR FormatNumber(LONGLONG num, BOOL group, WORD buffer){
+	return FormatNumberForLocale(LOCALE_NAME_USER_DEFAULT, num, group, buffer);
 }

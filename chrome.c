@@ -484,7 +484,7 @@ void UpdateStatus(BOOL refresh) {
 					nFormat |= (1<<30);
 				}
 				if (!bLoading) {
-					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(bytes = CalcTextSize(NULL, NULL, 0, nFormat, TRUE, &chars), options.bDigitGrp, 0, 0));
+					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(bytes = CalcTextSize(NULL, NULL, 0, nFormat, TRUE, &chars), options.bDigitGrp, 0));
 					nPaneSizes[SBPANE_SIZE] = txtScale * (lstrlen(szPane) - 1);
 					SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_SIZE, (LPARAM)(LPTSTR)szPane);
 				}
@@ -556,7 +556,7 @@ void UpdateStatus(BOOL refresh) {
 			//printf("s");
 			oldcr = full ? cr : ecr;
 			lLines = SendMessage(client, EM_GETLINECOUNT, 0, 0);
-			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_LINE), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), FormatNumber(lLines, options.bDigitGrp, 0, 1));
+			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_LINE), FormatNumber(lLine+1, options.bDigitGrp, 0), FormatNumber(lLines, options.bDigitGrp, 1));
 			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_LINE, (LPARAM)(LPTSTR)szPane);
 			nPaneSizes[SBPANE_LINE] = txtScale * lstrlen(szPane);
 			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_COL), lCol);
@@ -566,11 +566,11 @@ void UpdateStatus(BOOL refresh) {
 			if (cr.cpMax > cr.cpMin) {
 				*szPane = 0;
 				if (full)
-					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(CalcTextSize(NULL, &cr, 0, nFormat, FALSE, NULL), options.bDigitGrp, 0, 0));
+					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(CalcTextSize(NULL, &cr, 0, nFormat, FALSE, NULL), options.bDigitGrp, 0));
 				i = GetColNum(cr.cpMin, -1, NULL, &lLine, NULL);
 				j = GetColNum(cr.cpMax, -1, NULL, &lLines, NULL);
-				StringCchPrintf(szPane+24, ARRLEN(szPane)-24, GetString(IDS_STATFMT_LINES), FormatNumber(lLines-lLine+1, options.bDigitGrp, 0, 0));
-				StringCchPrintf(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_STATFMT_SEL), FormatNumber(lLine+1, options.bDigitGrp, 0, 0), i, FormatNumber(lLines+1, options.bDigitGrp, 0, 1), j, szPane+24, szPane);
+				StringCchPrintf(szPane+24, ARRLEN(szPane)-24, GetString(IDS_STATFMT_LINES), FormatNumber(lLines-lLine+1, options.bDigitGrp, 0));
+				StringCchPrintf(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_STATFMT_SEL), FormatNumber(lLine+1, options.bDigitGrp, 0), i, FormatNumber(lLines+1, options.bDigitGrp, 1), j, szPane+24, szPane);
 			} else
 				*szStatusMessage = 0;
 		}

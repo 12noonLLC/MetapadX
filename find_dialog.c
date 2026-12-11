@@ -221,7 +221,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 						return FALSE;
 					SSTRCPY(szInsert, szTmp);
 					if (options.bWarningPrompts && (LONGLONG)i * j > LARGEPASTEWARN) {
-						StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDS_LARGE_PASTE_WARNING), FormatNumber((LONGLONG)i * j, options.bDigitGrp, 0, 0));
+						StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDS_LARGE_PASTE_WARNING), FormatNumber((LONGLONG)i * j, options.bDigitGrp, 0));
 						nPos = MessageBox(hdlgFind, szTmp, GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL);
 						if (nPos == IDCANCEL)
 							return FALSE;

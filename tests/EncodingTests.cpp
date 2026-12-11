@@ -845,46 +845,56 @@ namespace metapad_tests
 	TEST_CLASS(NumberFormatTests)
 	{
 	public:
-		TEST_METHOD(FourDigitsAreNotGrouped)
+		TEST_METHOD(NumbersAreGroupedInThreesInEnglish)
 		{
-			Assert::AreEqual(L"1234", FormatNumber(1234, TRUE, L',', 0));
-			Assert::AreEqual(L"-9999", FormatNumber(-9999, TRUE, L',', 0));
-		}
-
-		TEST_METHOD(FiveDigitsAndMoreAreGroupedInThrees)
-		{
-			Assert::AreEqual(L"12,345", FormatNumber(12345, TRUE, L',', 0));
-			Assert::AreEqual(L"1,234,567", FormatNumber(1234567, TRUE, L',', 0));
-			Assert::AreEqual(L"100,000", FormatNumber(100000, TRUE, L',', 0));
+			Assert::AreEqual(L"999", FormatNumberForLocale(L"en-US", 999, TRUE, 0));
+			Assert::AreEqual(L"1,234", FormatNumberForLocale(L"en-US", 1234, TRUE, 0));
+			Assert::AreEqual(L"12,345", FormatNumberForLocale(L"en-US", 12345, TRUE, 0));
+			Assert::AreEqual(L"1,234,567", FormatNumberForLocale(L"en-US", 1234567, TRUE, 0));
+			Assert::AreEqual(L"100,000", FormatNumberForLocale(L"en-US", 100000, TRUE, 0));
 		}
 
 		TEST_METHOD(NegativeNumbersHaveNoSeparatorAfterTheSign)
 		{
-			Assert::AreEqual(L"-123,456", FormatNumber(-123456, TRUE, L',', 0));
-			Assert::AreEqual(L"-1,234,567", FormatNumber(-1234567, TRUE, L',', 0));
+			Assert::AreEqual(L"-123,456", FormatNumberForLocale(L"en-US", -123456, TRUE, 0));
+			Assert::AreEqual(L"-1,234,567", FormatNumberForLocale(L"en-US", -1234567, TRUE, 0));
 		}
 
 		TEST_METHOD(GroupingCanBeTurnedOff)
 		{
-			Assert::AreEqual(L"1234567", FormatNumber(1234567, FALSE, L',', 0));
+			Assert::AreEqual(L"1234567", FormatNumberForLocale(L"en-US", 1234567, FALSE, 0));
+			Assert::AreEqual(L"1234567", FormatNumberForLocale(L"de-DE", 1234567, FALSE, 0));
 		}
 
-		TEST_METHOD(TheDefaultSeparatorIsAnApostrophe)
+		TEST_METHOD(TheLocaleChoosesTheSeparator)
 		{
-			Assert::AreEqual(L"12'345", FormatNumber(12345, TRUE, 0, 0));
+			Assert::AreEqual(L"1.234.567", FormatNumberForLocale(L"de-DE", 1234567, TRUE, 0));
+		}
+
+		TEST_METHOD(TheLocaleChoosesTheGroups)
+		{
+			// Indian grouping: three digits, then twos.
+			Assert::AreEqual(L"12,34,567", FormatNumberForLocale(L"hi-IN", 1234567, TRUE, 0));
+		}
+
+		TEST_METHOD(TheUsersFormatIsTheDefault)
+		{
+			LPTSTR a = FormatNumber(1234567, TRUE, 0);
+			LPTSTR b = FormatNumberForLocale(LOCALE_NAME_USER_DEFAULT, 1234567, TRUE, 1);
+			Assert::AreEqual((LPCWSTR)b, (LPCWSTR)a);
 		}
 
 		TEST_METHOD(TheExtremesFit)
 		{
-			Assert::AreEqual(L"9,223,372,036,854,775,807", FormatNumber(LLONG_MAX, TRUE, L',', 0));
-			Assert::AreEqual(L"-9,223,372,036,854,775,808", FormatNumber(LLONG_MIN, TRUE, L',', 0));
-			Assert::AreEqual(L"0", FormatNumber(0, TRUE, L',', 0));
+			Assert::AreEqual(L"9,223,372,036,854,775,807", FormatNumberForLocale(L"en-US", LLONG_MAX, TRUE, 0));
+			Assert::AreEqual(L"-9,223,372,036,854,775,808", FormatNumberForLocale(L"en-US", LLONG_MIN, TRUE, 0));
+			Assert::AreEqual(L"0", FormatNumberForLocale(L"en-US", 0, TRUE, 0));
 		}
 
 		TEST_METHOD(TwoBuffersCanBeUsedAtOnce)
 		{
-			LPTSTR a = FormatNumber(1000000, TRUE, L',', 0);
-			LPTSTR b = FormatNumber(2000000, TRUE, L',', 1);
+			LPTSTR a = FormatNumberForLocale(L"en-US", 1000000, TRUE, 0);
+			LPTSTR b = FormatNumberForLocale(L"en-US", 2000000, TRUE, 1);
 			Assert::AreEqual(L"1,000,000", a);
 			Assert::AreEqual(L"2,000,000", b);
 		}

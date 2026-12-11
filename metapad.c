@@ -361,7 +361,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						break;
 					case EN_ERRSPACE:
 					case EN_MAXTEXT:
-						StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDS_MEMORY_LIMIT), FormatNumber(GetTextChars(NULL), options.bDigitGrp, 0, 0));
+						StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDS_MEMORY_LIMIT), FormatNumber(GetTextChars(NULL), options.bDigitGrp, 0));
 						ERROROUT(szTmp);
 				}
 				break;

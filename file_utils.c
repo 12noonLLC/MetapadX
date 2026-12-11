@@ -852,7 +852,7 @@ DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* 
 	SetCursor(hCur);
 	if (owner && szMsgBuf) {
 		if(r) {
-			StringCchPrintf(szMsgBuf, MAXSTRING, GetString(recur ? IDS_ITEMS_REPLACED_ITER : IDS_ITEMS_REPLACED), FormatNumber(r, options.bDigitGrp, 0, 0), FormatNumber(ict-1, options.bDigitGrp, 0, 1));
+			StringCchPrintf(szMsgBuf, MAXSTRING, GetString(recur ? IDS_ITEMS_REPLACED_ITER : IDS_ITEMS_REPLACED), FormatNumber(r, options.bDigitGrp, 0), FormatNumber(ict-1, options.bDigitGrp, 1));
 			MessageBox(owner, szMsgBuf, GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);
 		} else
 			MessageBox(owner, GetString(IDS_ERROR_SEARCH), GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);
