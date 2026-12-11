@@ -135,9 +135,9 @@ static int MeasureGutter(void)
 
 static void GutterColors(COLORREF* back, COLORREF* text, COLORREF* caretText)
 {
-	*back = GetSysColor(COLOR_BTNFACE);
-	*text = GetSysColor(COLOR_GRAYTEXT);
-	*caretText = GetSysColor(COLOR_BTNTEXT);
+	*back = ThemeColor(TC_GUTTER);
+	*text = ThemeColor(TC_GUTTER_TEXT);
+	*caretText = ThemeColor(TC_GUTTER_TEXT_CARET);
 }
 
 static void PaintGutter(HDC dc, int width, int height)

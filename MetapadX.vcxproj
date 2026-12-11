@@ -64,7 +64,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comctl32.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
       <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -129,6 +129,7 @@
     <ClCompile Include="settings_load.c" />
     <ClCompile Include="settings_save.c" />
     <ClCompile Include="strings.c" />
+    <ClCompile Include="theme.c" />
     <ClCompile Include="w32crt.c" />
   </ItemGroup>
   <ItemGroup>

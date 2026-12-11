@@ -80,6 +80,7 @@ namespace metapad_tests
 			Assert::IsTrue(o.bUndoBufferPrompt != FALSE);
 			Assert::IsTrue(o.bCaptionDir == FALSE);	// metapad shows the file's name alone
 			Assert::AreEqual(4, o.nTabStops);
+			Assert::AreEqual(0, (int)o.nAppTheme);	// light or dark as Windows is
 			Assert::AreEqual(0, TestMessageCount());
 		}
 

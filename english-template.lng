@@ -187,6 +187,9 @@
 22421	Cust&om:
 22423	Font &1
 22424	Font &2
+22425	Follow &Windows
+22426	&Light
+22427	&Dark
 22450	&Use system colors
 22453	Us&e system colors
 22456	Background color:
@@ -247,6 +250,7 @@
 32409	Secondary font
 32418	Window
 32419	&Selection margin width:
+32424	Theme
 34109	Replace all in
 34900	Quick buffers (select text and set with Alt + Shift + number)
 34921	Language for menus, dialogs, and messages

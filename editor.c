@@ -29,6 +29,9 @@
  */
 
 #include "pch.h"
+#include <ole2.h>
+#include <richole.h>
+#include <tom.h>
 
 
 void SwitchReadOnly(BOOL bNewVal){
@@ -399,9 +402,10 @@ BOOL SetClientFont(BOOL bPrimary) {
 	TCHAR szFace[MAXFONT];
 	TEXTMETRIC tm;
 	CHARRANGE cr;
-	BOOL bUseSystem;
+	BOOL bUseSystem;	//the system's colours, which the editor follows by itself
+	COLORREF crBack, crText;
 
-	bUseSystem = bPrimary ? options.bSystemColours : options.bSystemColours2;
+	bUseSystem = GetEditorColors(bPrimary, &crBack, &crText);
 	//if (!bPrimary && options.bSecondarySystemColour) bUseSystem = TRUE;
 
 	if (SendMessage(client, EM_CANUNDO, 0, 0)) {
@@ -445,7 +449,7 @@ BOOL SetClientFont(BOOL bPrimary) {
 	if (bUseSystem)
 		cf.dwEffects |= CFE_AUTOCOLOR;
 	else
-		cf.crTextColor = bPrimary ? options.FontColour : options.FontColour2;
+		cf.crTextColor = crText;
 
 	bLoading = TRUE;
 	SendMessage(client, EM_SETCHARFORMAT, SCF_ALL, (LPARAM)&cf);
@@ -453,12 +457,60 @@ BOOL SetClientFont(BOOL bPrimary) {
 	ReleaseDC(client, clientDC);
 	UpdateWindowText();
 
-	SendMessage(client, EM_SETBKGNDCOLOR, (WPARAM)bUseSystem, (LPARAM)(bPrimary ? options.BackColour : options.BackColour2));
+	SendMessage(client, EM_SETBKGNDCOLOR, (WPARAM)bUseSystem, (LPARAM)crBack);
 	SendMessage(client, EM_EXSETSEL, 0, (LPARAM)&cr);
 	SendMessage(client, WM_SETREDRAW, (WPARAM)TRUE, 0);
 	InvalidateRect(hwnd, NULL, TRUE);
 	GutterFontChanged();
 	return TRUE;
+}
+
+/**
+ * The editor's Text Object Model document, or NULL. Release it when done.
+ */
+struct ITextDocument* GetEditorDocument(void)
+{
+	static const IID iidTextDocument = {0x8CC497C0, 0xA1DF, 0x11CE, {0x80, 0x98, 0x00, 0xAA, 0x00, 0x47, 0xBE, 0x5D}};
+	IRichEditOle* reo = NULL;
+	ITextDocument* doc = NULL;
+
+	if (client && SendMessage(client, EM_GETOLEINTERFACE, 0, (LPARAM)&reo) && reo) {
+		if (FAILED(reo->lpVtbl->QueryInterface(reo, &iidTextDocument, (void**)&doc)))
+			doc = NULL;
+		reo->lpVtbl->Release(reo);
+	}
+	return doc;
+}
+
+/**
+ * Colours the editor for the font in use and the theme (see GetEditorColors), as SetClientFont
+ * does, but without setting the font or adding to the undo buffer: a new colour is not an edit.
+ */
+void SetEditorColors(void)
+{
+	CHARFORMAT cf;
+	COLORREF crBack, crText;
+	BOOL bUseSystem = GetEditorColors(bPrimaryFont, &crBack, &crText);
+	BOOL bOldLoading = bLoading;
+	ITextDocument* doc = GetEditorDocument();
+
+	ZeroMemory(&cf, sizeof(cf));
+	cf.cbSize = sizeof(cf);
+	cf.dwMask = CFM_COLOR;
+	if (bUseSystem)
+		cf.dwEffects = CFE_AUTOCOLOR;
+	else
+		cf.crTextColor = crText;
+	if (doc)
+		doc->lpVtbl->Undo(doc, tomSuspend, NULL);
+	bLoading = TRUE;
+	SendMessage(client, EM_SETCHARFORMAT, SCF_ALL, (LPARAM)&cf);
+	bLoading = bOldLoading;
+	if (doc) {
+		doc->lpVtbl->Undo(doc, tomResume, NULL);
+		doc->lpVtbl->Release(doc);
+	}
+	SendMessage(client, EM_SETBKGNDCOLOR, (WPARAM)bUseSystem, (LPARAM)crBack);
 }
 
 void SetTabStops(void) {

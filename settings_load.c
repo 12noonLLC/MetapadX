@@ -132,6 +132,7 @@ void LoadOptions(void) {
 	options.nMaxMRU = 8;
 	options.nFormat = FC_ENC_ANSI | (FC_LFMT_DOS << 16);
 	options.nTransparentPct = 25;
+	options.nAppTheme = APPTHEME_SYSTEM;
 	options.BackColour = GetSysColor(COLOR_WINDOW);
 	options.FontColour = GetSysColor(COLOR_WINDOWTEXT);
 	options.BackColour2 = GetSysColor(COLOR_WINDOW);
@@ -164,6 +165,8 @@ void LoadOptions(void) {
 	LoadOptionRenamed(key, IDSS_INSERTTIME, _T("bDontInsertTime"), &options.bInsertTime);
 	LoadOptionRenamed(key, IDSS_WARNINGPROMPTS, _T("bNoWarningPrompt"), &options.bWarningPrompts);
 	LoadOptionNumeric(key, GetString(IDSS_DIGITGRP), (LPBYTE)&options.bDigitGrp, dwBufferSize);
+	LoadOptionNumeric(key, GetString(IDSS_APPTHEME), (LPBYTE)&options.nAppTheme, sizeof(UINT));
+	if (options.nAppTheme > APPTHEME_DARK) options.nAppTheme = APPTHEME_SYSTEM;
 	LoadOptionNumeric(key, GetString(IDSS_STICKYWINDOW), (LPBYTE)&options.bStickyWindow, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_READONLYMENU), (LPBYTE)&options.bReadOnlyMenu, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_SELECTIONMARGINWIDTH), (LPBYTE)&options.nSelectionMarginWidth, dwBufferSize);

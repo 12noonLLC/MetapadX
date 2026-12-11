@@ -129,8 +129,8 @@ void CreateToolbar(void)
 	// The toolbar does not own its image lists. The one these replace belonged to a toolbar that is gone.
 	if (himlToolbar) ImageList_Destroy(himlToolbar);
 	if (himlToolbarDisabled) ImageList_Destroy(himlToolbarDisabled);
-	himlToolbar = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, GetSysColor(COLOR_BTNTEXT));
-	himlToolbarDisabled = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, GetSysColor(COLOR_GRAYTEXT));
+	himlToolbar = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, ThemeColor(TC_CHROME_TEXT));
+	himlToolbarDisabled = CreateGlyphImageList(ToolbarGlyphs, TBG_COUNT, cxGlyph, ThemeColor(TC_CHROME_TEXT_DISABLED));
 
 	toolbar = CreateWindowEx(0, TOOLBARCLASSNAME, NULL, dwStyle, 0, 0, 0, 0,
 		hwnd, (HMENU)ID_TOOLBAR, hinstThis, NULL);
@@ -200,6 +200,7 @@ void CreateStatusbar(void)
 		hinstThis,
 		NULL);
 
+	ThemeStatusbar(status);
 	SetStatusbarFont();
 	SendMessage(status, SB_SETPARTS, NUMSTATPANES, (DWORD_PTR)(LPINT)nPaneSizes);
 }

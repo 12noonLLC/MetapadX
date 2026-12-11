@@ -139,6 +139,15 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	switch(Msg) {
 //	case WM_ERASEBKGND:
 //		return (LRESULT)1;
+	case WM_ERASEBKGND:
+		if (IsDarkTheme()) {	//behind the toolbar, which is transparent
+			RECT rc;
+
+			GetClientRect(hwndMain, &rc);
+			FillThemeColor((HDC)wParam, &rc, TC_CHROME);
+			return (LRESULT)1;
+		}
+		return DefWindowProc(hwndMain, Msg, wParam, lParam);
 	case WM_DESTROY:
 		if (options.bSaveWindowPlacement && !options.bStickyWindow)
 			SaveWindowPlacement(hwndMain);
@@ -174,6 +183,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	case WM_SETTINGCHANGE:
 		if (wParam == SPI_SETNONCLIENTMETRICS && client)	//the status bar font may have changed (Settings > Accessibility > Text size)
 			RefreshChrome();
+		if (client && (wParam == SPI_SETHIGHCONTRAST || (lParam && lstrcmpi((LPCTSTR)lParam, _T("ImmersiveColorSet")) == 0)) && UpdateTheme())
+			ApplyTheme();	//Windows switched between light and dark mode, or high contrast
 		break;
 	case WM_SYSCOLORCHANGE:
 		if (status && IsWindow(status))
@@ -268,6 +279,10 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_FILE_LAUNCHVIEWER: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_PRIMARYVIEWER); break;
 					case ID_LAUNCH_SECONDARY_VIEWER: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_SECONDARYVIEWER); break;
 				}
+				break;
+			case NM_CUSTOMDRAW:
+				if (((LPNMHDR)lParam)->hwndFrom == toolbar)
+					return ThemeToolbarCustomDraw(lParam);
 				break;
 			case EN_LINK:
 				pLink = (ENLINK *) lParam;
@@ -889,6 +904,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						UpdateCaption();
 					}
 					SetEditorMargins();
+					if (tmpOptions.nAppTheme != options.nAppTheme && UpdateTheme())
+						ApplyTheme();
 					if (bTransparent) {
 						SetLWA(hwnd, 0, (BYTE)((255 * (100 - options.nTransparentPct)) / 100), LWA_ALPHA);
 					}
@@ -1769,6 +1786,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	}
 	// The class icon is loaded once, at the system DPI: the window's own icons follow its DPI.
 	SetMainWindowIcon(IDI_PAD);
+	UpdateTheme();
+	ThemeWindowFrame(hwnd);
 	hmod = GetModuleHandleA("user32.dll");
 	SetLWA = (SLWA)(GetProcAddress(hmod, "SetLayeredWindowAttributes"));
 	if (SetLWA)
@@ -1794,6 +1813,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	}
 	CreateClient(hwnd, NULL, bWordWrap);
 	CreateGutter();
+	ThemeEditorFrame(client);
 	if (!client) {
 		ReportLastError();
 		return FALSE;

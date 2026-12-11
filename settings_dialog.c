@@ -345,6 +345,7 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			}
 
 			SendDlgItemMessage(hwndDlg, IDC_DIGITGRP, BM_SETCHECK, (WPARAM) options.bDigitGrp, 0);
+			CheckRadioButton(hwndDlg, IDC_THEME_SYSTEM, IDC_THEME_DARK, IDC_THEME_SYSTEM + (options.nAppTheme <= APPTHEME_DARK ? options.nAppTheme : APPTHEME_SYSTEM));
 			SendDlgItemMessage(hwndDlg, IDC_SYSTEM_COLOURS, BM_SETCHECK, (WPARAM) options.bSystemColours, 0);
 			SendDlgItemMessage(hwndDlg, IDC_SYSTEM_COLOURS2, BM_SETCHECK, (WPARAM) options.bSystemColours2, 0);
 			SendMessage(hwndDlg, WM_COMMAND, MAKEWPARAM(IDC_SYSTEM_COLOURS, 0), 0);
@@ -432,6 +433,12 @@ BOOL CALLBACK ViewPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 					options.bSystemColours2 = FALSE;
 
 				options.bDigitGrp = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_DIGITGRP, BM_GETCHECK, 0, 0));
+				if (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_THEME_DARK, BM_GETCHECK, 0, 0))
+					options.nAppTheme = APPTHEME_DARK;
+				else if (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_THEME_LIGHT, BM_GETCHECK, 0, 0))
+					options.nAppTheme = APPTHEME_LIGHT;
+				else
+					options.nAppTheme = APPTHEME_SYSTEM;
 				options.PrimaryFont = TmpPrimaryFont;
 				options.SecondaryFont = TmpSecondaryFont;
 				options.BackColour = TmpBackColour;

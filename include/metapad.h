@@ -124,6 +124,7 @@ typedef struct tag_options {
 	BOOL bSaveHistory;
 	BOOL bFindAutoSelect;
 	BOOL bDigitGrp;
+	UINT nAppTheme;	//APPTHEME_SYSTEM, APPTHEME_LIGHT, or APPTHEME_DARK
 	LPTSTR szLangPlugin;
 	LPTSTR MacroArray[10];
 	LPTSTR szFavDir;
@@ -170,6 +171,9 @@ void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect);
 void SetFont(HFONT* phfnt, BOOL bPrimary);
 BOOL SetClientFont(BOOL bPrimary);
 void SetTabStops(void);
+struct ITextDocument;
+struct ITextDocument* GetEditorDocument(void);
+void SetEditorColors(void);
 void GotoLine(LONG lLine, LONG lOffset);
 
 
@@ -200,6 +204,23 @@ void ReportError(UINT);
 void ReportLastError(void);
 LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam);
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow);
+
+
+// theme.c //
+enum {	//the colours of ThemeColor
+	TC_CHROME, TC_CHROME_TEXT, TC_CHROME_TEXT_DISABLED, TC_CHROME_HOT, TC_CHROME_PRESSED, TC_CHROME_CHECKED, TC_CHROME_LINE,
+	TC_EDITOR, TC_EDITOR_TEXT, TC_GUTTER, TC_GUTTER_TEXT, TC_GUTTER_TEXT_CARET
+};
+BOOL UpdateTheme(void);
+BOOL IsDarkTheme(void);
+COLORREF ThemeColor(int color);
+void FillThemeColor(HDC dc, const RECT* rc, int color);
+BOOL GetEditorColors(BOOL bPrimary, COLORREF* back, COLORREF* text);
+void ThemeWindowFrame(HWND hwndFrame);
+LRESULT ThemeToolbarCustomDraw(LPARAM lParam);
+void ThemeStatusbar(HWND hwndStatus);
+void ThemeEditorFrame(HWND hwndEdit);
+void ApplyTheme(void);
 
 
 // print.c //

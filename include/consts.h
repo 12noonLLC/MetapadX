@@ -95,6 +95,10 @@
 #define ID_TOOLBAR 102
 #define ID_GUTTER 103
 
+#define APPTHEME_SYSTEM 0	//options.nAppTheme: light or dark as Windows is
+#define APPTHEME_LIGHT 1
+#define APPTHEME_DARK 2
+
 #define LWA_COLORKEY 0x00000001
 #define LWA_ALPHA 0x00000002
 
