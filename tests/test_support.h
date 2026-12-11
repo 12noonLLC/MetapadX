@@ -62,4 +62,10 @@ LPVOID TestHeapAlloc(SIZE_T bytes);
 /** Frees memory the code under test allocated from metapad's heap. NULL is ignored. */
 void TestHeapFree(LPVOID p);
 
+/**
+ * Makes the edit control metapad's editor (the global "client"), with word wrap on or off as metapad sees it
+ * (bWordWrap), and has the code under test read its text afresh. NULL: no editor.
+ */
+void TestSetEditor(HWND edit, BOOL wordWrap);
+
 #endif

@@ -134,8 +134,8 @@
 491		` Bytes: %s `
 492		` Lines: %s `
 493		` Selected %s:%d  ->  %s:%d  %s  %s
-494		` Line: %s/%s
 495		` Col: %d
+496		` Line: %s
 498		` INS
 499		OVR
 756		> `

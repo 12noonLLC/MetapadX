@@ -80,6 +80,9 @@
     <ClCompile Include="gutter.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="lines.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="menus.c">
       <Filter>Source Files</Filter>
     </ClCompile>

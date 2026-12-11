@@ -32,8 +32,9 @@
  * goes back to the first character of its bookmark's line. A bookmark whose line is deleted moves
  * to the line after it, and becomes one with that line's bookmark, if it has one.
  *
- * Lines are counted as the status bar, the gutter, and Go To Line count them: with word wrap
- * on, each row of a wrapped line is a line.
+ * Lines are counted as the status bar, the gutter, and Go To Line count them (lines.c): a line
+ * that word wrap puts on several rows is one line, so a bookmark stays on its line, and on the
+ * line's first row, however wide the window is.
  *
  * Bookmarks last until another document is opened or a new one started; they aren't saved. The
  * gutter shows them (gutter.c).
@@ -69,13 +70,13 @@ static void PlaceMark(int i, LONG cp)
 
 static LONG LineOf(LONG cp)
 {
-	return (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cp);
+	return LineFromChar(cp);
 }
 
 /** The position where the line starts, or -1 if there is no such line. */
 static LONG LineStart(LONG line)
 {
-	return (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)line, 0);
+	return LineStartChar(line);
 }
 
 /** The line Toggle Bookmark marks, and Next and Previous Bookmark go from: where the selection starts. */

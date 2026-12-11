@@ -96,6 +96,15 @@ option_struct* TestOptions(void)
 	return &options;
 }
 
+void TestSetEditor(HWND edit, BOOL wordWrap)
+{
+	client = edit;
+	bWordWrap = wordWrap;
+	bLoading = FALSE;
+	bDirtyShadow = TRUE;
+	shadowLine = -1;
+}
+
 LPVOID TestHeapAlloc(SIZE_T bytes)
 {
 	return HeapAlloc(globalHeap, 0, bytes);

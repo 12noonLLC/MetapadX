@@ -254,12 +254,13 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 			szShadow += 8;	//The extra leading bytes are used in: EditProc() -> case WM_CHAR (autoindent newline insertion)
 		}
 		if (line < 0 && min <= max && max >= 0) {
-			line = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)min);
-			if (line != SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)max)) line = -1;
+			line = LineFromChar(min);
+			if (line != LineFromChar(max)) line = -1;
 		}
 		if (line >= 0) {
-			lcr.cpMin = SendMessage(client, EM_LINEINDEX, (WPARAM)line, 0);
-			lcr.cpMax = lcr.cpMin + SendMessage(client, EM_LINELENGTH, (WPARAM)lcr.cpMin, 0);
+			lcr.cpMin = LineStartChar(line);	//a line, not a row: lines.c
+			lcr.cpMax = LineEndChar(line);
+			if (lcr.cpMin < 0 || lcr.cpMax < lcr.cpMin) lcr.cpMin = lcr.cpMax = 0;
 			l = lcr.cpMax - lcr.cpMin;
 			if (linecr) *linecr = lcr;
 			if (max < min) { min = lcr.cpMin; max = lcr.cpMax; }
@@ -269,8 +270,9 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 			if (bDirtyShadow || shadowLine != line) {
 				//printf("l%d:%d-%d-",line,lcr.cpMin, l);
 				shadowRngEnd = 0;
-				*((LPWORD)(szShadow+lcr.cpMin)) = (USHORT)(l+2);
-				l = SendMessage(client, EM_GETLINE, (WPARAM)line, (LPARAM)(LPCTSTR)(szShadow+lcr.cpMin));
+				tr.chrg = lcr;
+				tr.lpstrText = szShadow + lcr.cpMin;
+				l = SendMessage(client, EM_GETTEXTRANGE, 0, (LPARAM)&tr);
 				szShadow[lcr.cpMin+l] = 0;
 				//wprintf(_T("%d:Er%d:%s#\n\n"), l,GetLastError(),szShadow+lcr.cpMin);
 			}
@@ -286,8 +288,9 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 		shadowLine = line;
 		bDirtyShadow = FALSE;
 	} else if (line >= 0) {
-		lcr.cpMin = SendMessage(client, EM_LINEINDEX, (WPARAM)line, 0);
-		lcr.cpMax = lcr.cpMin + SendMessage(client, EM_LINELENGTH, (WPARAM)lcr.cpMin, 0);
+		lcr.cpMin = LineStartChar(line);
+		lcr.cpMax = LineEndChar(line);
+		if (lcr.cpMin < 0 || lcr.cpMax < lcr.cpMin) lcr.cpMin = lcr.cpMax = 0;
 		l = lcr.cpMax - lcr.cpMin;
 		if (linecr) *linecr = lcr;
 		if (max < min) { min = lcr.cpMin; max = lcr.cpMax; }
@@ -316,12 +319,37 @@ LPCTSTR GetShadowSelection(DWORD* len, CHARRANGE* pcr) {
 	if (pcr) *pcr = cr;
 	return GetShadowRange(cr.cpMin, cr.cpMax, -1, len, NULL);
 }
+/**
+ * A line's text: up to its line ending, however many rows word wrap puts it on (lines.c).
+ *
+ * @param[in] line The line, or -1 for the line at cp (or, if cp is negative, where the selection starts).
+ */
 LPCTSTR GetShadowLine(LONG line, LONG cp, DWORD* len, LONG* lineout, CHARRANGE* pcr){
 	if (line < 0) {
-		line = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)MAX(cp, -1));
+		line = LineFromChar(cp);
 	}
 	if (lineout) *lineout = line;
 	return GetShadowRange(0, -1, line, len, pcr);
+}
+/**
+ * A row's text: with word wrap on, a line too long for the window takes several rows. For Home,
+ * which goes to the start of the row, and Commit Word Wrap, which makes each row a line.
+ *
+ * @param[in] row The row, or -1 for the row at cp (or, if cp is negative, the caret's).
+ */
+LPCTSTR GetShadowRow(LONG row, LONG cp, DWORD* len, CHARRANGE* pcr){
+	CHARRANGE cr;
+	if (row < 0) {
+		row = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)MAX(cp, -1));
+	}
+	cr.cpMin = SendMessage(client, EM_LINEINDEX, (WPARAM)row, 0);
+	cr.cpMax = cr.cpMin + SendMessage(client, EM_LINELENGTH, (WPARAM)cr.cpMin, 0);
+	if (pcr) *pcr = cr;
+	if (cr.cpMin < 0) {
+		if (len) *len = 0;
+		return _T("");
+	}
+	return GetShadowRange(cr.cpMin, cr.cpMax, -1, len, NULL);
 }
 LPCTSTR GetShadowBuffer(DWORD* len) {
 	return GetShadowRange(0, -1, -1, len, NULL);

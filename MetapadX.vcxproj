@@ -119,6 +119,7 @@
     <ClCompile Include="file_utils.c" />
     <ClCompile Include="find_dialog.c" />
     <ClCompile Include="gutter.c" />
+    <ClCompile Include="lines.c" />
     <ClCompile Include="menus.c" />
     <ClCompile Include="metapad.c" />
     <ClCompile Include="pch.c">

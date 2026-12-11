@@ -25,10 +25,11 @@
  * (Options > Show Line Numbers) and a marker beside each bookmarked line (bookmarks.c), and the
  * layout of the editor beside it. It is shown while line numbers are on or there are bookmarks.
  *
- * The numbers count lines as the status bar and Go To Line do: with word wrap on, each row of
- * a wrapped line is a line. They are drawn in the editor's font, at the editor's zoom, level
- * with the text. Clicking a number selects its line; dragging selects lines; Shift+click
- * selects from the line where the selection starts.
+ * The numbers count lines as the status bar and Go To Line do (lines.c): a line that word wrap
+ * puts on several rows is one line, with its number on its first row and a dot on the others.
+ * They are drawn in the editor's font, at the editor's zoom, level with the text. Clicking a
+ * number selects its line; dragging selects lines; Shift+click selects from the line where the
+ * selection starts.
  *
  * The Rich Edit control scrolls and redraws without telling its parent, so the gutter checks
  * the editor after each message the editor handles (GutterEditProc) and redraws when the
@@ -42,7 +43,7 @@
 
 /** What the editor shows, as far as the gutter is concerned. */
 typedef struct {
-	LONG firstLine;			//the first line in view
+	LONG firstRow;			//the first row in view
 	LONG firstTop;			//its top, in the editor's coordinates: it moves when the editor scrolls by pixels
 	LONG caretLine;			//the caret's line, whose number stands out
 	LONG chars;				//the text's length: lines come and go with it
@@ -82,11 +83,11 @@ static void GetEditorView(EditorView* view)
 	CHARRANGE cr;
 
 	nAsking++;
-	v.firstLine = (LONG)SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0);
-	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, SendMessage(client, EM_LINEINDEX, (WPARAM)v.firstLine, 0));
+	v.firstRow = (LONG)SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0);
+	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, SendMessage(client, EM_LINEINDEX, (WPARAM)v.firstRow, 0));
 	v.firstTop = pt.y;
 	SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-	v.caretLine = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax);	//the status bar's line
+	v.caretLine = LineFromChar(cr.cpMax);	//the status bar's line
 	v.chars = (LONG)GetTextChars(NULL);
 	GetEditorZoom(&v.zoomNum, &v.zoomDen);
 	nAsking--;
@@ -177,7 +178,7 @@ static int MeasureGutter(void)
 	SelectObject(dc, fontOld);
 	ReleaseDC(gutter, dc);
 	nAsking++;
-	lines = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);
+	lines = CountLines();
 	nAsking--;
 	return GutterWidthFor(lines, digit);
 }
@@ -189,6 +190,9 @@ static void GutterColors(COLORREF* back, COLORREF* text, COLORREF* caretText)
 	*caretText = ThemeColor(TC_GUTTER_TEXT_CARET);
 }
 
+/** The mark on a row that word wrap put the rest of a line on: a middle dot, where a number's last digit goes. */
+static const WCHAR szWrapMark[] = L"\x00B7";
+
 static void PaintGutter(HDC dc, int width, int height)
 {
 	RECT rc, rcEditor;
@@ -198,7 +202,7 @@ static void PaintGutter(HDC dc, int width, int height)
 	COLORREF back, text, caretText;
 	HFONT fontOld;
 	HIMAGELIST himl = NULL;
-	LONG line, lines, cp, cpNext;
+	LONG row, rows, line, lines, cp, cpNext;
 	int mark = 0;
 
 	GutterColors(&back, &text, &caretText);
@@ -211,7 +215,7 @@ static void PaintGutter(HDC dc, int width, int height)
 	GetEditorView(&shown);
 	fontOld = (HFONT)SelectObject(dc, GutterFont());
 	GetTextExtentPoint32(dc, _T("0"), 1, &digit);
-	lines = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);
+	lines = CountLines();
 	if (GutterWidthFor(lines, digit) != nGutterWidth)
 		PostMessage(gutter, WM_GUTTER_LAYOUT, 0, 0);	//the line count gained or lost a digit
 	if (HasBookmarks()) {
@@ -223,20 +227,27 @@ static void PaintGutter(HDC dc, int width, int height)
 	MapWindowPoints(client, gutter, &origin, 1);	//the editor's coordinates start inside its border
 	SetBkMode(dc, TRANSPARENT);
 	SetTextAlign(dc, TA_RIGHT | TA_TOP);
-	cpNext = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)shown.firstLine, 0);
-	for (line = shown.firstLine; line < lines; line++) {
+	rows = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);	//rows: with word wrap on, a line may take several
+	cpNext = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)shown.firstRow, 0);
+	for (row = shown.firstRow; row < rows; row++) {
 		if ((cp = cpNext) < 0)
 			break;
-		cpNext = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)(line + 1), 0);
+		cpNext = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)(row + 1), 0);
 		pt.x = pt.y = 0;
 		SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, (LPARAM)cp);
 		if (pt.y >= rcEditor.bottom)
 			break;
-		if (himl && IsBookmarkOnLine(cp, cpNext))
+		line = LineFromChar(cp);
+		SetTextColor(dc, line == shown.caretLine ? caretText : text);
+		if (LineStartChar(line) != cp) {	//word wrap put the rest of a line on this row
+			if (bLineNumbers)
+				TextOutW(dc, width - digit.cx / 2, origin.y + pt.y, szWrapMark, ARRLEN(szWrapMark) - 1);
+			continue;
+		}
+		if (himl && IsBookmarkOnLine(cp, LineStartChar(line + 1)))
 			ImageList_Draw(himl, 0, dc, digit.cx / 2, origin.y + pt.y + (digit.cy - mark) / 2, ILD_TRANSPARENT);
 		if (bLineNumbers) {
 			StringCchPrintf(sz, ARRLEN(sz), _T("%ld"), line + 1);
-			SetTextColor(dc, line == shown.caretLine ? caretText : text);
 			TextOut(dc, width - digit.cx / 2, origin.y + pt.y, sz, lstrlen(sz));
 		}
 	}
@@ -259,7 +270,7 @@ static LONG LineAtGutterPoint(int y)
 	ptl.y = pt.y;
 	nAsking++;
 	cp = (LONG)SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&ptl);
-	line = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cp);
+	line = LineFromChar(cp);
 	nAsking--;
 	return line;
 }
@@ -269,8 +280,8 @@ static void SelectLines(LONG anchor, LONG line)
 {
 	CHARRANGE cr;
 
-	cr.cpMin = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)MIN(anchor, line), 0);
-	cr.cpMax = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)(MAX(anchor, line) + 1), 0);
+	cr.cpMin = LineStartChar(MIN(anchor, line));
+	cr.cpMax = LineStartChar(MAX(anchor, line) + 1);
 	if (cr.cpMin < 0)
 		return;
 	if (cr.cpMax < 0)	//the last line: to the end of the text
@@ -318,7 +329,7 @@ static LRESULT CALLBACK GutterProc(HWND hwndGutter, UINT uMsg, WPARAM wParam, LP
 		lDragAnchor = line;
 		if (wParam & MK_SHIFT) {	//from the line where the selection starts
 			SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-			lDragAnchor = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin);
+			lDragAnchor = LineFromChar(cr.cpMin);
 		}
 		SetFocus(client);
 		SelectLines(lDragAnchor, line);
@@ -428,7 +439,7 @@ static void GutterFollowEditor(void)
 		return;
 	}
 	GetEditorView(&now);
-	if (now.firstLine != shown.firstLine || now.firstTop != shown.firstTop) {
+	if (now.firstRow != shown.firstRow || now.firstTop != shown.firstTop) {
 		InvalidateRect(gutter, NULL, FALSE);
 		UpdateWindow(gutter);	//scrolled: keep up with the editor, which moves its text at once
 	} else if (now.caretLine != shown.caretLine || now.chars != shown.chars ||
@@ -467,6 +478,8 @@ LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM 
 		BookmarksBeforeSetText();
 	depth++;
 	lRes = EditProc(hwndEdit, uMsg, wParam, lParam);
+	if (uMsg == WM_SETTEXT || uMsg == EM_SETTEXTEX || uMsg == EM_STREAMIN || uMsg == EM_REPLACESEL)
+		LinesTextChanged();	//as EN_CHANGE does, but surely before BookmarksAfterSetText counts the new text's lines
 	if (uMsg == WM_SETTEXT)
 		BookmarksAfterSetText();
 	if (depth == 1 && !nAsking && gutter && nGutterWidth && bEditorDraws)

@@ -280,8 +280,8 @@ void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect)
 	CHARRANGE cr, cr2;
 
 	SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-	lLine = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin);
-	if (lLine == SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax)) {
+	lLine = LineFromChar(cr.cpMin);
+	if (lLine == LineFromChar(cr.cpMax)) {
 		if (!*(szBuf = GetShadowLine(lLine, -1, &lLineLen, NULL, &cr2))) return;
 		cr.cpMin -= cr2.cpMin;
 		cr.cpMax -= cr2.cpMin;
@@ -551,7 +551,7 @@ void GotoLine(LONG lLine, LONG lOffset) {
 	DWORD l;
 	CHARRANGE cr;
 	if (lLine == -1 || lOffset == -1) return;
-	l = SendMessage(client, EM_GETLINECOUNT, 0, 0);
+	l = CountLines();
 	if (lLine > (LONG)l) lLine = l;
 	else if (lLine < 1) lLine = 1;
 	l = GetCharIndex(options.bShowGotoOffset ? lOffset : 1, lLine-1, -1, NULL, NULL, &cr);

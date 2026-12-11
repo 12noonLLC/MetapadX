@@ -251,8 +251,9 @@ ID mapping:
 #define IDS_STATFMT_BYTES				491
 #define IDS_STATFMT_LINES				492
 #define IDS_STATFMT_SEL					493
-#define IDS_STATFMT_LINE				494
+//#define IDS_STATFMT_LINE				494		//retired in 4.0: " Line: %s/%s", the caret's line and the number of lines. A 3.7 language plugin's would have two %s
 #define IDS_STATFMT_COL					495
+#define IDS_STATFMT_CARETLINE			496		//4.0: " Line: %s", in a cell of its own (the number of lines is in IDS_STATFMT_LINES's)
 #define IDS_STATFMT_INS					498
 #define IDS_STATFMT_OVR					499
 

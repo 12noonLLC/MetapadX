@@ -436,6 +436,7 @@ void QueueUpdateStatus(){
 
 void UpdateStatus(BOOL refresh) {
 	static TCHAR szPane[48];
+	TCHAR szLines[24];
 	static CHARRANGE oldcr = {0}, ecr = {0};
 	static int nPaneSizes[NUMSTATPANES] = {0};
 	int txtScale;
@@ -555,10 +556,15 @@ void UpdateStatus(BOOL refresh) {
 		if (!bLoading) {
 			//printf("s");
 			oldcr = full ? cr : ecr;
-			lLines = SendMessage(client, EM_GETLINECOUNT, 0, 0);
-			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_LINE), FormatNumber(lLine+1, options.bDigitGrp, 0), FormatNumber(lLines, options.bDigitGrp, 1));
+			// Lines end with a line ending: a line that word wrap puts on several rows is one line (lines.c).
+			StringCchCopy(szLines, ARRLEN(szLines), FormatNumber(CountLines(), options.bDigitGrp, 0));
+			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_LINES), szLines);
+			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_LINES, (LPARAM)(LPTSTR)szPane);
+			nPaneSizes[SBPANE_LINES] = txtScale * (lstrlen(szPane) - 1);
+			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_CARETLINE), FormatNumber(lLine+1, options.bDigitGrp, 0));
 			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_LINE, (LPARAM)(LPTSTR)szPane);
-			nPaneSizes[SBPANE_LINE] = txtScale * lstrlen(szPane);
+			// As wide as the last line's number needs, so the cell doesn't change width as the caret moves.
+			nPaneSizes[SBPANE_LINE] = txtScale * (lstrlen(szPane) + MAX(lstrlen(szLines) - lstrlen(FormatNumber(lLine+1, options.bDigitGrp, 0)), 0));
 			StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_COL), lCol);
 			SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_COL, (LPARAM)(LPTSTR)szPane);
 			nPaneSizes[SBPANE_COL] = txtScale * lstrlen(szPane) + ScaleForDpi(2, DpiForWindow(hwnd));

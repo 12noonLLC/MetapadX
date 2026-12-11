@@ -84,6 +84,7 @@ void CleanUp(void)
 	FreeRecovery();
 	FreeBookmarks();
 	FreeGutter();
+	FreeLines();
 	DestroyWindow(client);
 	if (hmodRichEdit) {
 		FreeLibrary(hmodRichEdit);
@@ -365,6 +366,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case EN_CHANGE:
 						*szStatusMessage = 0;
 						bDirtyShadow = bDirtyStatus = TRUE;
+						LinesTextChanged();
 						QueueUpdateStatus();
 						BookmarksTextChanged();
 						RecoveryTextChanged();
@@ -511,7 +513,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 							if (SCNUL(ReplaceArray[i])[0])
 								SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_ADDSTRING, 0, (LPARAM)ReplaceArray[i]);
 						if (options.bCurrentFindFont) SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, WM_SETFONT, (WPARAM)hfontfind, 0);
-						if (SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin) == SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax))
+						if (LineFromChar(cr.cpMin) == LineFromChar(cr.cpMax))
 							SendDlgItemMessage(hdlgFind, IDC_RADIO_WHOLE, BM_SETCHECK, (WPARAM)BST_CHECKED, 0);
 						else
 							SendDlgItemMessage(hdlgFind, IDC_RADIO_SELECTION, BM_SETCHECK, (WPARAM)BST_CHECKED, 0);
@@ -721,7 +723,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case ID_HOME:
 				cr = GetSelection();
-				szOld = GetShadowLine(-1, -1, &len, NULL, &cr2);
+				szOld = GetShadowRow(-1, -1, &len, &cr2);	//Home goes to the start of the row, as in Notepad
 				for (l = 0; l < len; l++) {
 					if (szOld[l] != _T('\t') && szOld[l] != _T(' '))
 						break;
@@ -1039,8 +1041,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_STRIP_TRAILING_WS:
 			case ID_QUOTE:
 				SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
-				i = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMin);
-				j = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)cr.cpMax);
+				i = LineFromChar(cr.cpMin);
+				j = LineFromChar(cr.cpMax);
 				if (i < j || LOWORD(wParam) != ID_INDENT) {
 					szOld = GetShadowBuffer(&l);
 					if (cr.cpMin == cr.cpMax){ cr.cpMin--; cr.cpMax++; }
@@ -1458,7 +1460,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					nPos = SendMessage(client, EM_GETLINECOUNT, 0, 0);
 					sz = szNew = (LPTSTR) HeapAlloc(globalHeap, 0, (l + nPos + 1) * sizeof(TCHAR));
 					for (i = 0; i < nPos; i++) {
-						szOld = GetShadowLine(i, -1, &sl, NULL, NULL);
+						szOld = GetShadowRow(i, -1, &sl, NULL);	//each row becomes a line
 						StringCchCopyN(sz, szNew + l + nPos + 1 - sz, szOld, sl);
 						sz += sl;
 						if (i < nPos - 1) {

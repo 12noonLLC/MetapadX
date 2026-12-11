@@ -191,6 +191,16 @@ void FreeGutter(void);
 LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 
+// lines.c //
+LONG LineFromChar(LONG cp);
+LONG LineStartChar(LONG line);
+LONG LineEndChar(LONG line);
+LONG CountLines(void);
+BOOL IsLineStart(LONG cp);
+void LinesTextChanged(void);
+void FreeLines(void);
+
+
 // find_dialog.c //
 LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -301,6 +311,7 @@ LPCTSTR GetShadowBuffer(DWORD* len);
 LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* linecr);
 LPCTSTR GetShadowSelection(DWORD* len, CHARRANGE* pcr);
 LPCTSTR GetShadowLine(LONG line, LONG cp, DWORD* len, LONG* lineout, CHARRANGE* pcr);
+LPCTSTR GetShadowRow(LONG row, LONG cp, DWORD* len, CHARRANGE* pcr);
 DWORD GetColNum(LONG cp, LONG line, DWORD* lineLen, LONG* lineout, CHARRANGE* pcr);
 DWORD GetCharIndex(DWORD col, LONG line, LONG cp, DWORD* lineLen, LONG* lineout, CHARRANGE* pcr);
 
