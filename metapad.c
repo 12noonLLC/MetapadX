@@ -1934,7 +1934,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 
 	if (bLoadStartFile) {
 		UpdateWindow(hwnd);	//show the window before a large file keeps this thread busy
-		if (!LoadStartFile(&crLineCol))
+		EnableWindow(hwnd, FALSE);	//no typing until it has loaded, even while a message box is open
+		if (LoadStartFile(&crLineCol)) {
+			EnableWindow(hwnd, TRUE);
+			SetFocus(client);
+		} else
 			DestroyWindow(hwnd);	//it could not be read, or the person canceled: close, as metapad meant to
 	}
 
