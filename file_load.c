@@ -34,7 +34,7 @@ DWORD LoadFileIntoBuffer(HANDLE hFile, LPBYTE* ppBuffer, DWORD* format) {
 
 	if (!ppBuffer || !format) return -1;
 	buflen = GetFileSize(hFile, NULL);
-	if (!options.bNoWarningPrompt && buflen > LARGEFILESIZEWARN && MessageBox(hwnd, GetString(IDS_LARGE_FILE_WARNING), GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL) == IDCANCEL) {
+	if (options.bWarningPrompts && buflen > LARGEFILESIZEWARN && MessageBox(hwnd, GetString(IDS_LARGE_FILE_WARNING), GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL) == IDCANCEL) {
 		return -1;
 	}
 	*ppBuffer = (LPBYTE)HeapAlloc(globalHeap, 0, buflen+sizeof(TCHAR));
@@ -184,9 +184,9 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 				SetWindowText(client, szBuffer);
 			}
 #ifdef UNICODE
-			if (!options.bNoWarningPrompt && MessageBox(hwnd, GetString(gbNT ? IDS_BINARY_FILE_WARNING_SAFE : IDS_BINARY_FILE_WARNING), GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL) != IDOK) {
+			if (options.bWarningPrompts && MessageBox(hwnd, GetString(gbNT ? IDS_BINARY_FILE_WARNING_SAFE : IDS_BINARY_FILE_WARNING), GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL) != IDOK) {
 #else
-			if (!options.bNoWarningPrompt && MessageBox(hwnd, GetString(IDS_BINARY_FILE_WARNING), GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL) != IDOK) {
+			if (options.bWarningPrompts && MessageBox(hwnd, GetString(IDS_BINARY_FILE_WARNING), GetString(STR_METAPAD), MB_ICONQUESTION|MB_OKCANCEL) != IDOK) {
 #endif
 				if (!insert) {
 					SetWindowText(client, tbuf);
@@ -205,7 +205,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 				cfmt &= 0x8000ffff;
 				cfmt |= nFormat & 0xfff0000;
 				ERROROUT(GetString(IDS_LFMT_FIXED));
-			} else if (!options.bNoWarningPrompt && ((nFormat >> 16) & 0xfff) != FC_LFMT_MIXED) {
+			} else if (options.bWarningPrompts && ((nFormat >> 16) & 0xfff) != FC_LFMT_MIXED) {
 				ERROROUT(GetString(IDS_LFMT_MIXED));
 			}
 		}
@@ -270,7 +270,7 @@ BOOL LoadFileFromMenu(WORD wMenu, BOOL bMRU) {
 	if (bMRU) {
 		if (options.bRecentOnOwn) 	hsub = GetSubMenu(hmenu, 1);
 		else 						hsub = GetSubMenu(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT);
-	} else if (!options.bNoFaves) {
+	} else if (options.bFaves) {
 		hsub = GetSubMenu(hmenu, MPOS_FAVE);
 	} else
 		return FALSE;

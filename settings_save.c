@@ -95,19 +95,19 @@ void SaveOptions(void)
 		}
 	}
 
-	writeSucceeded &= SaveOption(key, GetString(IDSS_HIDEGOTOOFFSET), REG_DWORD, (LPBYTE)&options.bHideGotoOffset, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_SHOWGOTOOFFSET), REG_DWORD, (LPBYTE)&options.bShowGotoOffset, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_SYSTEMCOLOURS), REG_DWORD, (LPBYTE)&options.bSystemColours, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_SYSTEMCOLOURS2), REG_DWORD, (LPBYTE)&options.bSystemColours2, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_NOSMARTHOME), REG_DWORD, (LPBYTE)&options.bNoSmartHome, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_NOAUTOSAVEEXT), REG_DWORD, (LPBYTE)&options.bNoAutoSaveExt, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_SMARTHOME), REG_DWORD, (LPBYTE)&options.bSmartHome, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_AUTOSAVEEXT), REG_DWORD, (LPBYTE)&options.bAutoSaveExt, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_CONTEXTCURSOR), REG_DWORD, (LPBYTE)&options.bContextCursor, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_CURRENTFINDFONT), REG_DWORD, (LPBYTE)&options.bCurrentFindFont, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_PRINTWITHSECONDARYFONT), REG_DWORD, (LPBYTE)&options.bPrintWithSecondaryFont, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_NOSAVEHISTORY), REG_DWORD, (LPBYTE)&options.bNoSaveHistory, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_NOFINDAUTOSELECT), REG_DWORD, (LPBYTE)&options.bNoFindAutoSelect, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_SAVEHISTORY), REG_DWORD, (LPBYTE)&options.bSaveHistory, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_FINDAUTOSELECT), REG_DWORD, (LPBYTE)&options.bFindAutoSelect, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_RECENTONOWN), REG_DWORD, (LPBYTE)&options.bRecentOnOwn, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_DONTINSERTTIME), REG_DWORD, (LPBYTE)&options.bDontInsertTime, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_NOWARNINGPROMPT), REG_DWORD, (LPBYTE)&options.bNoWarningPrompt, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_INSERTTIME), REG_DWORD, (LPBYTE)&options.bInsertTime, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_WARNINGPROMPTS), REG_DWORD, (LPBYTE)&options.bWarningPrompts, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_UNFLATTOOLBAR), REG_DWORD, (LPBYTE)&options.bUnFlatToolbar, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_DIGITGRP), REG_DWORD, (LPBYTE)&options.bDigitGrp, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_STICKYWINDOW), REG_DWORD, (LPBYTE)&options.bStickyWindow, sizeof(BOOL));
@@ -116,7 +116,7 @@ void SaveOptions(void)
 	writeSucceeded &= SaveOption(key, GetString(IDSS_MAXMRU), REG_DWORD, (LPBYTE)&options.nMaxMRU, sizeof(int));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_FORMAT), REG_DWORD, (LPBYTE)&options.nFormat, sizeof(DWORD));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_TRANSPARENTPCT), REG_DWORD, (LPBYTE)&options.nTransparentPct, sizeof(int));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_NOCAPTIONDIR), REG_DWORD, (LPBYTE)&options.bNoCaptionDir, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_CAPTIONDIR), REG_DWORD, (LPBYTE)&options.bCaptionDir, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_AUTOINDENT), REG_DWORD, (LPBYTE)&options.bAutoIndent, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_INSERTSPACES), REG_DWORD, (LPBYTE)&options.bInsertSpaces, sizeof(BOOL));
  	writeSucceeded &= SaveOption(key, GetString(IDSS_FINDAUTOWRAP), REG_DWORD, (LPBYTE)&options.bFindAutoWrap, sizeof(BOOL));
@@ -125,10 +125,10 @@ void SaveOptions(void)
 	writeSucceeded &= SaveOption(key, GetString(IDSS_SAVEMENUSETTINGS), REG_DWORD, (LPBYTE)&options.bSaveMenuSettings, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_SAVEDIRECTORY), REG_DWORD, (LPBYTE)&options.bSaveDirectory, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_LAUNCHCLOSE), REG_DWORD, (LPBYTE)&options.bLaunchClose, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_NOFAVES), REG_DWORD, (LPBYTE)&options.bNoFaves, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_FAVES), REG_DWORD, (LPBYTE)&options.bFaves, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_LINKDOUBLECLICK), REG_DWORD, (LPBYTE)&options.bLinkDoubleClick, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_HIDESCROLLBARS), REG_DWORD, (LPBYTE)&options.bHideScrollbars, sizeof(BOOL));
-	writeSucceeded &= SaveOption(key, GetString(IDSS_SUPPRESSUNDOBUFFERPROMPT), REG_DWORD, (LPBYTE)&options.bSuppressUndoBufferPrompt, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_ALWAYSSHOWSCROLLBARS), REG_DWORD, (LPBYTE)&options.bAlwaysShowScrollbars, sizeof(BOOL));
+	writeSucceeded &= SaveOption(key, GetString(IDSS_UNDOBUFFERPROMPT), REG_DWORD, (LPBYTE)&options.bUndoBufferPrompt, sizeof(BOOL));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_LAUNCHSAVE), REG_DWORD, (LPBYTE)&options.nLaunchSave, sizeof(int));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_TABSTOPS), REG_DWORD, (LPBYTE)&options.nTabStops, sizeof(int));
 	writeSucceeded &= SaveOption(key, GetString(IDSS_NPRIMARYFONT), REG_DWORD, (LPBYTE)&options.nPrimaryFont, sizeof(int));
@@ -254,7 +254,7 @@ void SaveMenusAndData(void)
 		SaveOption(key, GetString(IDSS_NOFINDHIDDEN), REG_DWORD, (LPBYTE)&bNoFindHidden, sizeof(BOOL));
 	}
 
-	if (!options.bNoSaveHistory) {
+	if (options.bSaveHistory) {
 		for (i = 0; i < NUMFINDS; ++i) {
 			if (!FindArray[i]) continue;
 			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_FINDARRAY), i);

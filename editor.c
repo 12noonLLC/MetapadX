@@ -50,7 +50,7 @@ void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 					WS_CHILD |
 					0;
 
-	if (!options.bHideScrollbars) {
+	if (options.bAlwaysShowScrollbars) {
 		dwStyle |= ES_DISABLENOSCROLL;
 	}
 
@@ -79,7 +79,7 @@ void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 	lres &= ~IMF_AUTOFONT;									//Credit: archives.miloush.net/michkap/archive/2006/02/13/531110.html
 	SendMessage(client, EM_SETLANGOPTIONS, 0, lres);
 
-	if (!bWordWrap && !options.bHideScrollbars) { // Hack for initially drawing hscrollbar for Richedit
+	if (!bWordWrap && options.bAlwaysShowScrollbars) { // Hack for initially drawing hscrollbar for Richedit
 		SetWindowLongPtr(client, GWL_STYLE, GetWindowLongPtr(client, GWL_STYLE) | WS_HSCROLL);
 		SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 	}
@@ -405,7 +405,7 @@ BOOL SetClientFont(BOOL bPrimary) {
 	//if (!bPrimary && options.bSecondarySystemColour) bUseSystem = TRUE;
 
 	if (SendMessage(client, EM_CANUNDO, 0, 0)) {
-		if (!options.bSuppressUndoBufferPrompt && MessageBox(hwnd, GetString(IDS_FONT_UNDO_WARNING), GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_OKCANCEL) == IDCANCEL)
+		if (options.bUndoBufferPrompt && MessageBox(hwnd, GetString(IDS_FONT_UNDO_WARNING), GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_OKCANCEL) == IDCANCEL)
 			return FALSE;
 	}
 
@@ -510,8 +510,8 @@ void GotoLine(LONG lLine, LONG lOffset) {
 	l = SendMessage(client, EM_GETLINECOUNT, 0, 0);
 	if (lLine > (LONG)l) lLine = l;
 	else if (lLine < 1) lLine = 1;
-	l = GetCharIndex(options.bHideGotoOffset ? 1 : lOffset, lLine-1, -1, NULL, NULL, &cr);
-	if (!options.bHideGotoOffset)
+	l = GetCharIndex(options.bShowGotoOffset ? lOffset : 1, lLine-1, -1, NULL, NULL, &cr);
+	if (options.bShowGotoOffset)
 		cr.cpMax = (cr.cpMin += l);
 	SetSelection(cr);
 	SendMessage(client, EM_SCROLLCARET, 0, 0);

@@ -183,11 +183,12 @@ the import moves a 3.7 secondary font to the right name. A 3.7 portable INI file
 secondary font under `PrimaryFont`, so after renaming it the secondary font resets to the
 default once.
 
-Some settings keep metapad's negative names and values (`bNoAutoSaveExt`, `bHideScrollbars`,
-`bNoCaptionDir`, and others), so that the registry values and INI files stay interchangeable
-with metapad's. Their check boxes in the Settings dialog are phrased positively
-(**Auto-save extensions**), as every check box should be: `settings_dialog.c` checks the box
-when the setting is off, and stores the opposite of the box.
+metapad named eleven settings negatively (`bNoAutoSaveExt`, `bHideScrollbars`, `bNoCaptionDir`,
+and others). Metapad X stores each under a positive name with the opposite value
+(`bAutoSaveExt`, `bAlwaysShowScrollbars`, `bCaptionDir`), as its check box is phrased:
+**Auto-save extensions**. A check box, and the setting behind it, says what happens when it is
+on. `LoadOptions` reads metapad's name when the new one is missing (`LoadOptionRenamed` in
+`settings_load.c`), so imported settings and a renamed `metapad.ini` keep their meaning.
 
 ## Continuous integration and releases
 

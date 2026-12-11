@@ -166,7 +166,7 @@ BOOL CALLBACK GotoDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 			lCol = GetColNum(-1, -1, NULL, &lLine, NULL);
 			StringCchPrintf(szLine, ARRLEN(szLine), _T("%d"), lLine+1);
 			SetDlgItemText(hwndDlg, IDC_LINE, szLine);
-			if (options.bHideGotoOffset) {
+			if (!options.bShowGotoOffset) {
 				HWND hwndItem = GetDlgItem(hwndDlg, IDC_OFFSET);
 				ShowWindow(hwndItem, SW_HIDE);
 				hwndItem = GetDlgItem(hwndDlg, IDC_OFFSET_TEXT);
@@ -183,7 +183,7 @@ BOOL CALLBACK GotoDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 				case IDOK:
 					GetDlgItemText(hwndDlg, IDC_LINE, szLine, 12);
 					lLine = _ttol(szLine);
-					if (!options.bHideGotoOffset) {
+					if (options.bShowGotoOffset) {
 						GetDlgItemText(hwndDlg, IDC_OFFSET, szLine, 12);
 						lCol = _ttol(szLine);
 					}

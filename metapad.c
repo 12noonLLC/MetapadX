@@ -236,7 +236,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			ena = SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED;
 			EnableMenuItem(hMenu, ID_RELOAD_CURRENT, MF_BYCOMMAND | ena);
 			EnableMenuItem(hMenu, ID_READONLY, MF_BYCOMMAND | ena);
-		} else if (!options.bNoFaves && nPos == MPOS_FAVE) {
+		} else if (options.bFaves && nPos == MPOS_FAVE) {
 			EnableMenuItem(hMenu, ID_FAV_ADD, MF_BYCOMMAND | (SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED));
 			EnableMenuItem(hMenu, ID_FAV_EDIT, MF_BYCOMMAND | (bHasFaves ? MF_ENABLED : MF_GRAYED));
 		}
@@ -419,7 +419,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_REPLACE:
 						SSTRCPY(szReplaceText, ReplaceArray[0]);
 					case ID_FIND:
-						if (!l) SelectWord(&szFindText, TRUE, !options.bNoFindAutoSelect);
+						if (!l) SelectWord(&szFindText, TRUE, options.bFindAutoSelect);
 						if (!SCNUL(szFindText)[0]) SSTRCPY(szFindText, FindArray[0]);
 						if (bWholeWord) gfr.Flags |= FR_WHOLEWORD;
 						if (bDown) gfr.Flags |= FR_DOWN;
@@ -431,7 +431,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						SSTRCPY(szInsert, szTmp);
 					case ID_INSERT_TEXT:
 						if (!szInsert){
-							if (!l) SelectWord(&szInsert, TRUE, !options.bNoFindAutoSelect);
+							if (!l) SelectWord(&szInsert, TRUE, options.bFindAutoSelect);
 							if (!SCNUL(szInsert)[0]) SSTRCPY(szInsert, InsertArray[0]);
 						}
 						break;
@@ -681,7 +681,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					if (szOld[l] != _T('\t') && szOld[l] != _T(' '))
 						break;
 				}
-				if (options.bNoSmartHome || (LONG)l == cr.cpMin - cr2.cpMin) {
+				if (!options.bSmartHome || (LONG)l == cr.cpMin - cr2.cpMin) {
 					SendMessage(client, WM_KEYDOWN, (WPARAM)VK_HOME, 0);
 					SendMessage(client, WM_KEYUP, (WPARAM)VK_HOME, 0);
 					break;
@@ -714,7 +714,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case ID_SHOWHYPERLINKS:
 				if (SendMessage(client, EM_CANUNDO, 0, 0)) {
-					if (!options.bSuppressUndoBufferPrompt && MessageBox(hwnd, GetString(IDS_UNDO_HYPERLINKS_WARNING), GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_OKCANCEL) == IDCANCEL)
+					if (options.bUndoBufferPrompt && MessageBox(hwnd, GetString(IDS_UNDO_HYPERLINKS_WARNING), GetString(STR_METAPAD), MB_ICONEXCLAMATION | MB_OKCANCEL) == IDCANCEL)
 						break;
 				}
 				hCur = SetCursor(LoadCursor(NULL, IDC_WAIT));
@@ -894,9 +894,9 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					if (bTransparent) {
 						SetLWA(hwnd, 0, (BYTE)((255 * (100 - options.nTransparentPct)) / 100), LWA_ALPHA);
 					}
-					if (tmpOptions.bHideScrollbars != options.bHideScrollbars)
+					if (tmpOptions.bAlwaysShowScrollbars != options.bAlwaysShowScrollbars)
 						ERROROUT(GetString(IDS_RESTART_SCROLLBARS));
-					if (tmpOptions.bNoFaves != options.bNoFaves || lstrcmp(SCNUL(tmpOptions.szLangPlugin), SCNUL(options.szLangPlugin))) {
+					if (tmpOptions.bFaves != options.bFaves || lstrcmp(SCNUL(tmpOptions.szLangPlugin), SCNUL(options.szLangPlugin))) {
 						FindAndLoadLanguagePlugin();
 						CreateMainMenu(hwnd);
 						FREE(szCaptionFile);
@@ -946,7 +946,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 
 				if (bWordWrap)
 					SetWindowLongPtr(client, GWL_STYLE, GetWindowLongPtr(client, GWL_STYLE) & ~WS_HSCROLL);
-				else if (!options.bHideScrollbars)
+				else if (options.bAlwaysShowScrollbars)
 					SetWindowLongPtr(client, GWL_STYLE, GetWindowLongPtr(client, GWL_STYLE) | WS_HSCROLL);
 
 				SetWindowPos(client, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
@@ -1121,7 +1121,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					GetTimeFormat(LOCALE_USER_DEFAULT, 0, NULL, SCNUL(sz), (bLoading ? szTmp + 2 : szTmp), 100);
 					GetDateFormat(LOCALE_USER_DEFAULT, 0, NULL, szTmp, szTmp, 100);
 				} else {
-					if (!options.bDontInsertTime) {
+					if (options.bInsertTime) {
 						GetTimeFormat(LOCALE_USER_DEFAULT, TIME_NOSECONDS, NULL, NULL, (bLoading ? szTmp + 2 : szTmp), 100);
 						StringCchCat(szTmp, 0x100, _T(" "));	//the time, then the date, before szTmp+0x100
 					}

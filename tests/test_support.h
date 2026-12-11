@@ -23,6 +23,8 @@
  * @file test_support.h
  * @brief What stubs.c gives the tests: metapad's globals set up as the program would,
  *        and the messages the code under test reported.
+ *
+ * Include metapad.h first, for option_struct.
  */
 
 #ifndef TEST_SUPPORT_H
@@ -44,6 +46,15 @@ int TestMessageCount(void);
 
 /** The text of the last message reported, or an empty string. */
 LPCWSTR TestLastMessage(void);
+
+/**
+ * Makes the settings code read and write the INI file at path, as the portable edition does.
+ * NULL goes back to the registry, which no test may use: it holds the settings of whoever runs them.
+ */
+void TestUseIniFile(LPCWSTR path);
+
+/** metapad's settings (the global "options"). Include metapad.h before this header. */
+option_struct* TestOptions(void);
 
 /** Allocates from metapad's heap, as the code under test does; for buffers it may free or replace. */
 LPVOID TestHeapAlloc(SIZE_T bytes);

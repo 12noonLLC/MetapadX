@@ -15,12 +15,15 @@
     <ClCompile Include="DpiTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="EncodingTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="FileUtilsTests.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="SettingsTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="StringsTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="TestModule.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="stubs.c"><Filter>Test support</Filter></ClCompile>
     <ClCompile Include="..\dpi.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\encoding.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\file_utils.c"><Filter>Code under test</Filter></ClCompile>
+    <ClCompile Include="..\settings_load.c"><Filter>Code under test</Filter></ClCompile>
+    <ClCompile Include="..\settings_save.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\strings.c"><Filter>Code under test</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>

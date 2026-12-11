@@ -297,7 +297,7 @@ BOOL CreateMainMenu(HWND hwnd) {
 	if (!options.bReadOnlyMenu)
 		FixReadOnlyMenu();
 	PopulateMRUList();
-	if (options.bNoFaves) {
+	if (!options.bFaves) {
 		DeleteMenu(hmenu, MPOS_FAVE, MF_BYPOSITION);
 		SetWindowPos(hwnd, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 	} else {

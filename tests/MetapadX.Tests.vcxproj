@@ -98,6 +98,7 @@
     <ClCompile Include="DpiTests.cpp" />
     <ClCompile Include="EncodingTests.cpp" />
     <ClCompile Include="FileUtilsTests.cpp" />
+    <ClCompile Include="SettingsTests.cpp" />
     <ClCompile Include="StringsTests.cpp" />
     <ClCompile Include="TestModule.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
@@ -112,6 +113,12 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\file_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\settings_load.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\settings_save.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\strings.c">

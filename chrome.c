@@ -329,7 +329,7 @@ void UpdateCaption(void) {
 			SSTRCPYAO(szCaptionFile, sz, 32, 8);
 			FREE(sz);
 			cch = lstrlen(szCaptionFile+8) + 32;
-			if (options.bNoCaptionDir && (sz = lstrrchr(szCaptionFile+8, _T('\\'))))
+			if (!options.bCaptionDir && (sz = lstrrchr(szCaptionFile+8, _T('\\'))))
 				StringCchCopy(szCaptionFile+8, cch, sz+1);
 		} else {
 			SSTRCPYAO(szCaptionFile, GetString(IDS_NEW_FILE), 32, 8);

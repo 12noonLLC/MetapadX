@@ -53,6 +53,25 @@ static void LoadOptionBinary(HKEY hKey, LPCTSTR name, LPBYTE lpData, DWORD cbDat
 }
 
 /**
+ * Loads a setting that metapad stored under another name and with the opposite meaning
+ * (bNoSmartHome for bSmartHome). The old name is read only when the new one is missing: in
+ * settings imported from metapad's registry key, and in a metapad.ini renamed for Metapad X.
+ *
+ * @param hKey A handle to an open registry key. If NULL, loads the option from an ini file.
+ * @param id The string ID of the setting's name.
+ * @param legacyName The name metapad stored the opposite value under.
+ * @param value The setting, which keeps its value if neither name is stored.
+ */
+static void LoadOptionRenamed(HKEY hKey, WORD id, LPCTSTR legacyName, BOOL* value)
+{
+	BOOL legacy;
+
+	if (!LoadOptionNumeric(hKey, GetString(id), (LPBYTE)value, sizeof(BOOL)) &&
+		LoadOptionNumeric(hKey, legacyName, (LPBYTE)&legacy, sizeof(BOOL)))
+		*value = !legacy;
+}
+
+/**
  * Load metapad's options.
  */
 void LoadOptions(void) {
@@ -64,21 +83,22 @@ void LoadOptions(void) {
 	options.nTabStops = 4;
 	options.rMargins.top = options.rMargins.bottom = options.rMargins.left = options.rMargins.right = 500;
 	options.nLaunchSave = options.nPrimaryFont = options.nSecondaryFont = 0;
-	options.bNoCaptionDir = options.bFindAutoWrap = options.bSaveWindowPlacement = options.bLaunchClose = options.bQuickExit = TRUE;
+	options.bFindAutoWrap = options.bSaveWindowPlacement = options.bLaunchClose = options.bQuickExit = TRUE;
+	options.bCaptionDir = FALSE;
 	options.bAutoIndent = TRUE;
 	options.bInsertSpaces = FALSE;
 	options.bSystemColours = TRUE;
 	options.bSystemColours2 = TRUE;
 	options.bSaveMenuSettings = TRUE;
 	options.bSaveDirectory = TRUE;
-	options.bNoSmartHome = FALSE;
-	options.bNoAutoSaveExt = FALSE;
+	options.bSmartHome = TRUE;
+	options.bAutoSaveExt = TRUE;
 	options.bContextCursor = FALSE;
 	options.bCurrentFindFont = FALSE;
 	options.bPrintWithSecondaryFont = FALSE;
-	options.bNoSaveHistory = FALSE;
-	options.bNoFindAutoSelect = FALSE;
-	options.bNoFaves = FALSE;
+	options.bSaveHistory = TRUE;
+	options.bFindAutoSelect = TRUE;
+	options.bFaves = TRUE;
 
 	ZeroMemory(&options.PrimaryFont, sizeof(LOGFONT));
 	ZeroMemory(&options.SecondaryFont, sizeof(LOGFONT));
@@ -92,10 +112,10 @@ void LoadOptions(void) {
 	options.szBrowser = NULL;
 	options.szBrowser2 = NULL;
 	options.szLangPlugin = NULL;
-	options.bHideGotoOffset = FALSE;
+	options.bShowGotoOffset = TRUE;
 	options.bRecentOnOwn = FALSE;
-	options.bDontInsertTime = FALSE;
-	options.bNoWarningPrompt = FALSE;
+	options.bInsertTime = TRUE;
+	options.bWarningPrompts = TRUE;
 	options.bUnFlatToolbar = TRUE;
 	options.bDigitGrp = TRUE;
 	options.bStickyWindow = FALSE;
@@ -110,9 +130,9 @@ void LoadOptions(void) {
 	options.BackColour2 = GetSysColor(COLOR_WINDOW);
 	options.FontColour2 = GetSysColor(COLOR_WINDOWTEXT);
 
-	options.bHideScrollbars = FALSE;
+	options.bAlwaysShowScrollbars = TRUE;
 	options.bLinkDoubleClick = FALSE;
-	options.bSuppressUndoBufferPrompt = FALSE;
+	options.bUndoBufferPrompt = TRUE;
 
 	if (!g_bIniMode) {
 		if (RegOpenKeyEx(HKEY_CURRENT_USER, GetString(STR_REGKEY), 0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS) {
@@ -123,19 +143,19 @@ void LoadOptions(void) {
 	}
 
 	dwBufferSize = sizeof(int);
-	LoadOptionNumeric(key, GetString(IDSS_HIDEGOTOOFFSET), (LPBYTE)&options.bHideGotoOffset, dwBufferSize);
+	LoadOptionRenamed(key, IDSS_SHOWGOTOOFFSET, _T("bHideGotoOffset"), &options.bShowGotoOffset);
 	LoadOptionNumeric(key, GetString(IDSS_SYSTEMCOLOURS), (LPBYTE)&options.bSystemColours, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_SYSTEMCOLOURS2), (LPBYTE)&options.bSystemColours2, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_NOSMARTHOME), (LPBYTE)&options.bNoSmartHome, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_NOAUTOSAVEEXT), (LPBYTE)&options.bNoAutoSaveExt, dwBufferSize);
+	LoadOptionRenamed(key, IDSS_SMARTHOME, _T("bNoSmartHome"), &options.bSmartHome);
+	LoadOptionRenamed(key, IDSS_AUTOSAVEEXT, _T("bNoAutoSaveExt"), &options.bAutoSaveExt);
 	LoadOptionNumeric(key, GetString(IDSS_CONTEXTCURSOR), (LPBYTE)&options.bContextCursor, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_CURRENTFINDFONT), (LPBYTE)&options.bCurrentFindFont, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_PRINTWITHSECONDARYFONT), (LPBYTE)&options.bPrintWithSecondaryFont, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_NOSAVEHISTORY), (LPBYTE)&options.bNoSaveHistory, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_NOFINDAUTOSELECT), (LPBYTE)&options.bNoFindAutoSelect, dwBufferSize);
+	LoadOptionRenamed(key, IDSS_SAVEHISTORY, _T("bNoSaveHistory"), &options.bSaveHistory);
+	LoadOptionRenamed(key, IDSS_FINDAUTOSELECT, _T("bNoFindAutoSelect"), &options.bFindAutoSelect);
 	LoadOptionNumeric(key, GetString(IDSS_RECENTONOWN), (LPBYTE)&options.bRecentOnOwn, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_DONTINSERTTIME), (LPBYTE)&options.bDontInsertTime, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_NOWARNINGPROMPT), (LPBYTE)&options.bNoWarningPrompt, dwBufferSize);
+	LoadOptionRenamed(key, IDSS_INSERTTIME, _T("bDontInsertTime"), &options.bInsertTime);
+	LoadOptionRenamed(key, IDSS_WARNINGPROMPTS, _T("bNoWarningPrompt"), &options.bWarningPrompts);
 	LoadOptionNumeric(key, GetString(IDSS_UNFLATTOOLBAR), (LPBYTE)&options.bUnFlatToolbar, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_DIGITGRP), (LPBYTE)&options.bDigitGrp, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_STICKYWINDOW), (LPBYTE)&options.bStickyWindow, dwBufferSize);
@@ -144,7 +164,7 @@ void LoadOptions(void) {
 	LoadOptionNumeric(key, GetString(IDSS_MAXMRU), (LPBYTE)&options.nMaxMRU, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_FORMAT), (LPBYTE)&options.nFormat, sizeof(DWORD));
 	LoadOptionNumeric(key, GetString(IDSS_TRANSPARENTPCT), (LPBYTE)&options.nTransparentPct, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_NOCAPTIONDIR), (LPBYTE)&options.bNoCaptionDir, dwBufferSize);
+	LoadOptionRenamed(key, IDSS_CAPTIONDIR, _T("bNoCaptionDir"), &options.bCaptionDir);
 	LoadOptionNumeric(key, GetString(IDSS_AUTOINDENT), (LPBYTE)&options.bAutoIndent, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_INSERTSPACES), (LPBYTE)&options.bInsertSpaces, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_FINDAUTOWRAP), (LPBYTE)&options.bFindAutoWrap, dwBufferSize);
@@ -153,10 +173,10 @@ void LoadOptions(void) {
 	LoadOptionNumeric(key, GetString(IDSS_SAVEMENUSETTINGS), (LPBYTE)&options.bSaveMenuSettings, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_SAVEDIRECTORY), (LPBYTE)&options.bSaveDirectory, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_LAUNCHCLOSE), (LPBYTE)&options.bLaunchClose, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_NOFAVES), (LPBYTE)&options.bNoFaves, dwBufferSize);
+	LoadOptionRenamed(key, IDSS_FAVES, _T("bNoFaves"), &options.bFaves);
 	LoadOptionNumeric(key, GetString(IDSS_LINKDOUBLECLICK), (LPBYTE)&options.bLinkDoubleClick, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_HIDESCROLLBARS), (LPBYTE)&options.bHideScrollbars, dwBufferSize);
-	LoadOptionNumeric(key, GetString(IDSS_SUPPRESSUNDOBUFFERPROMPT), (LPBYTE)&options.bSuppressUndoBufferPrompt, dwBufferSize);
+	LoadOptionRenamed(key, IDSS_ALWAYSSHOWSCROLLBARS, _T("bHideScrollbars"), &options.bAlwaysShowScrollbars);
+	LoadOptionRenamed(key, IDSS_UNDOBUFFERPROMPT, _T("bSuppressUndoBufferPrompt"), &options.bUndoBufferPrompt);
 	LoadOptionNumeric(key, GetString(IDSS_LAUNCHSAVE), (LPBYTE)&options.nLaunchSave, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_TABSTOPS), (LPBYTE)&options.nTabStops, dwBufferSize);
 	LoadOptionNumeric(key, GetString(IDSS_NPRIMARYFONT), (LPBYTE)&options.nPrimaryFont, dwBufferSize);
@@ -321,7 +341,7 @@ void LoadMenusAndData(void) {
 	}
 	LoadOptionStringDefault(key, GetString(IDSS_FILEFILTER), &szCustomFilter, MAXMACRO, GetString(IDS_DEFAULT_FILTER));
 
-	if (!options.bNoSaveHistory) {
+	if (options.bSaveHistory) {
 		for (i = 0; i < NUMFINDS; ++i) {
 			StringCchPrintf(keyname, ARRLEN(keyname), GetString(IDSS_FINDARRAY), i);
 			LoadOptionString(key, keyname, &FindArray[i], MAXFIND);

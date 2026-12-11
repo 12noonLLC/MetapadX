@@ -48,18 +48,16 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 		SendDlgItemMessage(hwndDlg, IDC_STICKY_WINDOW, BM_SETCHECK, (WPARAM) options.bStickyWindow, 0);
 		SendDlgItemMessage(hwndDlg, IDC_READONLY_MENU, BM_SETCHECK, (WPARAM) options.bReadOnlyMenu, 0);
 		SendDlgItemMessage(hwndDlg, IDC_LINK_DC, BM_SETCHECK, (WPARAM) options.bLinkDoubleClick, 0);
-		// These settings are stored as metapad named them, negatively (bNoSmartHome). Their check boxes are
-		// phrased positively ("Enable smart home"), so a box is checked when its setting is FALSE.
-		SendDlgItemMessage(hwndDlg, IDC_SHOW_GOTO_OFFSET, BM_SETCHECK, (WPARAM) !options.bHideGotoOffset, 0);
-		SendDlgItemMessage(hwndDlg, IDC_SMARTHOME, BM_SETCHECK, (WPARAM) !options.bNoSmartHome, 0);
-		SendDlgItemMessage(hwndDlg, IDC_AUTO_SAVE_EXTENSIONS, BM_SETCHECK, (WPARAM) !options.bNoAutoSaveExt, 0);
-		SendDlgItemMessage(hwndDlg, IDC_SAVE_HISTORY, BM_SETCHECK, (WPARAM) !options.bNoSaveHistory, 0);
-		SendDlgItemMessage(hwndDlg, IDC_FIND_SELECT, BM_SETCHECK, (WPARAM) !options.bNoFindAutoSelect, 0);
-		SendDlgItemMessage(hwndDlg, IDC_FAVES, BM_SETCHECK, (WPARAM) !options.bNoFaves, 0);
-		SendDlgItemMessage(hwndDlg, IDC_INSERT_TIME, BM_SETCHECK, (WPARAM) !options.bDontInsertTime, 0);
-		SendDlgItemMessage(hwndDlg, IDC_WARNING_PROMPTS, BM_SETCHECK, (WPARAM) !options.bNoWarningPrompt, 0);
-		SendDlgItemMessage(hwndDlg, IDC_SHOW_SCROLLBARS, BM_SETCHECK, (WPARAM) !options.bHideScrollbars, 0);
-		SendDlgItemMessage(hwndDlg, IDC_UNDO_PROMPT, BM_SETCHECK, (WPARAM) !options.bSuppressUndoBufferPrompt, 0);
+		SendDlgItemMessage(hwndDlg, IDC_SHOW_GOTO_OFFSET, BM_SETCHECK, (WPARAM) options.bShowGotoOffset, 0);
+		SendDlgItemMessage(hwndDlg, IDC_SMARTHOME, BM_SETCHECK, (WPARAM) options.bSmartHome, 0);
+		SendDlgItemMessage(hwndDlg, IDC_AUTO_SAVE_EXTENSIONS, BM_SETCHECK, (WPARAM) options.bAutoSaveExt, 0);
+		SendDlgItemMessage(hwndDlg, IDC_SAVE_HISTORY, BM_SETCHECK, (WPARAM) options.bSaveHistory, 0);
+		SendDlgItemMessage(hwndDlg, IDC_FIND_SELECT, BM_SETCHECK, (WPARAM) options.bFindAutoSelect, 0);
+		SendDlgItemMessage(hwndDlg, IDC_FAVES, BM_SETCHECK, (WPARAM) options.bFaves, 0);
+		SendDlgItemMessage(hwndDlg, IDC_INSERT_TIME, BM_SETCHECK, (WPARAM) options.bInsertTime, 0);
+		SendDlgItemMessage(hwndDlg, IDC_WARNING_PROMPTS, BM_SETCHECK, (WPARAM) options.bWarningPrompts, 0);
+		SendDlgItemMessage(hwndDlg, IDC_SHOW_SCROLLBARS, BM_SETCHECK, (WPARAM) options.bAlwaysShowScrollbars, 0);
+		SendDlgItemMessage(hwndDlg, IDC_UNDO_PROMPT, BM_SETCHECK, (WPARAM) options.bUndoBufferPrompt, 0);
 		SendMessage(hwndDlg, WM_COMMAND, MAKEWPARAM(IDC_STICKY_WINDOW, 0), 0);
 
 		StringCchPrintf(szInt, ARRLEN(szInt), _T("%d"), options.nMaxMRU);
@@ -93,17 +91,16 @@ BOOL CALLBACK AdvancedPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			options.bStickyWindow = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_STICKY_WINDOW, BM_GETCHECK, 0, 0));
 			options.bReadOnlyMenu = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_READONLY_MENU, BM_GETCHECK, 0, 0));
 			options.bLinkDoubleClick = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_LINK_DC, BM_GETCHECK, 0, 0));
-			// Positive check boxes for negative settings (see WM_INITDIALOG): the setting is TRUE when the box is not checked.
-			options.bHideGotoOffset = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_SHOW_GOTO_OFFSET, BM_GETCHECK, 0, 0));
-			options.bNoSmartHome = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_SMARTHOME, BM_GETCHECK, 0, 0));
-			options.bNoAutoSaveExt = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_AUTO_SAVE_EXTENSIONS, BM_GETCHECK, 0, 0));
-			options.bNoSaveHistory = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_SAVE_HISTORY, BM_GETCHECK, 0, 0));
-			options.bNoFindAutoSelect = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_FIND_SELECT, BM_GETCHECK, 0, 0));
-			options.bNoFaves = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_FAVES, BM_GETCHECK, 0, 0));
-			options.bDontInsertTime = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_INSERT_TIME, BM_GETCHECK, 0, 0));
-			options.bNoWarningPrompt = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_WARNING_PROMPTS, BM_GETCHECK, 0, 0));
-			options.bHideScrollbars = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_SHOW_SCROLLBARS, BM_GETCHECK, 0, 0));
-			options.bSuppressUndoBufferPrompt = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_UNDO_PROMPT, BM_GETCHECK, 0, 0));
+			options.bShowGotoOffset = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_SHOW_GOTO_OFFSET, BM_GETCHECK, 0, 0));
+			options.bSmartHome = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_SMARTHOME, BM_GETCHECK, 0, 0));
+			options.bAutoSaveExt = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_AUTO_SAVE_EXTENSIONS, BM_GETCHECK, 0, 0));
+			options.bSaveHistory = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_SAVE_HISTORY, BM_GETCHECK, 0, 0));
+			options.bFindAutoSelect = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_FIND_SELECT, BM_GETCHECK, 0, 0));
+			options.bFaves = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_FAVES, BM_GETCHECK, 0, 0));
+			options.bInsertTime = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_INSERT_TIME, BM_GETCHECK, 0, 0));
+			options.bWarningPrompts = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_WARNING_PROMPTS, BM_GETCHECK, 0, 0));
+			options.bAlwaysShowScrollbars = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_SHOW_SCROLLBARS, BM_GETCHECK, 0, 0));
+			options.bUndoBufferPrompt = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_UNDO_PROMPT, BM_GETCHECK, 0, 0));
 			options.nFormat = newFormat;
 			return TRUE;
 		}
@@ -655,8 +652,7 @@ BOOL CALLBACK GeneralPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 		SendDlgItemMessage(hwndDlg, IDC_FIND_AUTO_WRAP, BM_SETCHECK, (WPARAM)options.bFindAutoWrap, 0);
 		SendDlgItemMessage(hwndDlg, IDC_AUTO_INDENT, BM_SETCHECK, (WPARAM)options.bAutoIndent, 0);
 		SendDlgItemMessage(hwndDlg, IDC_INSERT_SPACES, BM_SETCHECK, (WPARAM)options.bInsertSpaces, 0);
-		// "Show directory in caption" is the opposite of the setting it shows, bNoCaptionDir (see AdvancedPageProc).
-		SendDlgItemMessage(hwndDlg, IDC_CAPTION_DIR, BM_SETCHECK, (WPARAM)!options.bNoCaptionDir, 0);
+		SendDlgItemMessage(hwndDlg, IDC_CAPTION_DIR, BM_SETCHECK, (WPARAM)options.bCaptionDir, 0);
 
 		StringCchPrintf(szInt, ARRLEN(szInt), _T("%d"), options.nTabStops);
 		SetDlgItemText(hwndDlg, IDC_TAB_STOP, szInt);
@@ -698,7 +694,7 @@ BOOL CALLBACK GeneralPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 			else
 				options.nLaunchSave = 2;
 
-			options.bNoCaptionDir = (BST_CHECKED != SendDlgItemMessage(hwndDlg, IDC_CAPTION_DIR, BM_GETCHECK, 0, 0));
+			options.bCaptionDir = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_CAPTION_DIR, BM_GETCHECK, 0, 0));
 			options.bAutoIndent = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_AUTO_INDENT, BM_GETCHECK, 0, 0));
 			options.bInsertSpaces = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_INSERT_SPACES, BM_GETCHECK, 0, 0));
 			options.bFindAutoWrap = (BST_CHECKED == SendDlgItemMessage(hwndDlg, IDC_FIND_AUTO_WRAP, BM_GETCHECK, 0, 0));
