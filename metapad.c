@@ -1613,9 +1613,6 @@ static void ImportLegacySettings(void)
 	RegCloseKey(hkeyOld);
 }
 
-#if defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)
-#include "mingw-unicode-gui.c"
-#endif
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdLine, int nCmdShow)
 {
 	WNDCLASS wc;
