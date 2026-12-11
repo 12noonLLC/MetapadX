@@ -144,7 +144,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	HMENU hMenu;
 	LPTOOLTIPTEXT lpttt;
 	LPCTSTR szOld;
-	LPTSTR sz = NULL, szNew;
+	LPTSTR sz = NULL, szNew = NULL;
 	LPTSTR szTmp = gTmpBuf;
 	BOOL b = FALSE, abort, uni;
 	BYTE base;
@@ -317,7 +317,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (pLink->msg != WM_SETCURSOR && pLink->msg != WM_LBUTTONUP && pLink->msg != WM_LBUTTONDBLCLK) break;
 				if (!GetCursorPos(&pt) || !ScreenToClient(client, &pt)) break;
 				i = pt.y;
-				k = SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&pt);
+				k = (LONG)SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&pt);
 				//printf("%d,%d  %08X %d ----- ",pt.x,pt.y,k,k);
 				SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, k);
 				abort = (k >= (LONG)GetTextChars(NULL) || i-ScaleForEditorZoom(fontHt < 0 ? ScaleForDpi(15, GetDpiForSystem()) : fontHt)-2 > pt.y);
@@ -874,13 +874,13 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				psh.pfnCallback = SheetInitProc;
 				tmpOptions = options;
 				LoadOptions();
-				i = PropertySheet(&psh);
+				i = (LONG)PropertySheet(&psh);
 #ifdef UNICODE
 				if (i < 0 && GetLastError() == ERROR_CALL_NOT_IMPLEMENTED) {	//Win95 compat
 					EncodeText((LPBYTE*)&psh.pszCaption, -1, FC_ENC_ANSI, NULL, NULL);
 					for (l = 0; l < psh.nPages; l++)
 						EncodeText((LPBYTE*)&pages[l].pszTitle, -1, FC_ENC_ANSI, NULL, NULL);
-					i = PropertySheetA((PROPSHEETHEADERA*)&psh);
+					i = (LONG)PropertySheetA((PROPSHEETHEADERA*)&psh);
 				}
 #endif
 				if (i > 0) {
@@ -1456,7 +1456,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (bWordWrap) {
 					hCur = SetCursor(LoadCursor(NULL, IDC_WAIT));
 					l = GetWindowTextLength(client);
-					nPos = SendMessage(client, EM_GETLINECOUNT, 0, 0);
+					nPos = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);
 					sz = szNew = (LPTSTR) HeapAlloc(globalHeap, 0, (l + nPos + 1) * sizeof(TCHAR));
 					for (i = 0; i < nPos; i++) {
 						szOld = GetShadowRow(i, -1, &sl, NULL);	//each row becomes a line
@@ -1949,5 +1949,5 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 			DispatchMessage(&msg);
 		}
 	}
-	return msg.wParam;
+	return (int)msg.wParam;
 }

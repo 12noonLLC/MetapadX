@@ -57,6 +57,9 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>metapad_api.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
+      <!-- As in the program's project: a warning stops the build, and the SDL checks are on. -->
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <!-- Unbounded string functions are errors: C4995 for those strsafe.h marks (lstrcpy, wsprintf...),
            C4996 for deprecated C runtime and Windows functions. -->

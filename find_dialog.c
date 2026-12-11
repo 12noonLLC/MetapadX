@@ -166,7 +166,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 			switch (frDlgId) {
 				case ID_REPLACE:
 					SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, WM_GETTEXT, MAXFIND, (WPARAM)szTmp);
-					nPos = SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_FINDSTRINGEXACT, 0, (WPARAM)szTmp);
+					nPos = (DWORD)SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_FINDSTRINGEXACT, 0, (WPARAM)szTmp);
 					if (nPos == CB_ERR) {
 						if (SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_GETCOUNT, 0, 0) >= NUMFINDS)
 							SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_DELETESTRING, (LPARAM)NUMFINDS-1, 0);
@@ -179,7 +179,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					SSTRCPY(szReplaceText, szTmp);
 				case ID_FIND:
 					SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, WM_GETTEXT, MAXFIND, (WPARAM)szTmp);
-					nPos = SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_FINDSTRINGEXACT, 0, (WPARAM)szTmp);
+					nPos = (DWORD)SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_FINDSTRINGEXACT, 0, (WPARAM)szTmp);
 					if (nPos == CB_ERR) {
 						if (SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_GETCOUNT, 0, 0) >= NUMFINDS)
 							SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_DELETESTRING, (LPARAM)NUMFINDS-1, 0);
@@ -188,8 +188,8 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					}
 					SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_INSERTSTRING, 0, (WPARAM)szTmp);
 					SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_SETCURSEL, (LPARAM)0, 0);
-					bWholeWord = SendDlgItemMessage(hdlgFind, 0x410, BM_GETCHECK, 0, 0);
-					bMatchCase = SendDlgItemMessage(hdlgFind, 0x411, BM_GETCHECK, 0, 0);
+					bWholeWord = (BOOL)SendDlgItemMessage(hdlgFind, 0x410, BM_GETCHECK, 0, 0);
+					bMatchCase = (BOOL)SendDlgItemMessage(hdlgFind, 0x411, BM_GETCHECK, 0, 0);
 					bDown = (frDlgId != ID_FIND || SendDlgItemMessage(hdlgFind, 0x421, BM_GETCHECK, 0, 0));
 					if (bEscapeSequences && !ParseForEscapeSeqs(szTmp, &pbFindTextSpec, GetString(IDS_ESCAPE_CTX_FIND))) return FALSE;
 					SSTRCPY(szFindText, szTmp);
@@ -203,7 +203,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					if (frDlgId == ID_PASTE_MUL && lstrcmp(szTmp, SCNUL(szInsert)) != 0)
 						frDlgId = ID_INSERT_TEXT;
 					if (frDlgId == ID_INSERT_TEXT) {
-						nPos = SendDlgItemMessage(hdlgFind, IDC_DROP_INSERT, CB_FINDSTRINGEXACT, 0, (WPARAM)szTmp);
+						nPos = (DWORD)SendDlgItemMessage(hdlgFind, IDC_DROP_INSERT, CB_FINDSTRINGEXACT, 0, (WPARAM)szTmp);
 						if (nPos == CB_ERR) {
 							if (SendDlgItemMessage(hdlgFind, IDC_DROP_INSERT, CB_GETCOUNT, 0, 0) >= NUMINSERTS)
 								SendDlgItemMessage(hdlgFind, IDC_DROP_INSERT, CB_DELETESTRING, (LPARAM)NUMINSERTS-1, 0);
@@ -281,8 +281,8 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 						SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_GETLBTEXT, i, (WPARAM)szTmp);
 						SSTRCPY(FindArray[i], szTmp);
 					}
-					bWholeWord = SendDlgItemMessage(hdlgFind, 0x410, BM_GETCHECK, 0, 0);
-					bMatchCase = SendDlgItemMessage(hdlgFind, 0x411, BM_GETCHECK, 0, 0);
+					bWholeWord = (BOOL)SendDlgItemMessage(hdlgFind, 0x410, BM_GETCHECK, 0, 0);
+					bMatchCase = (BOOL)SendDlgItemMessage(hdlgFind, 0x411, BM_GETCHECK, 0, 0);
 					bDown = (frDlgId != ID_FIND || SendDlgItemMessage(hdlgFind, 0x421, BM_GETCHECK, 0, 0));
 					break;
 				case ID_INSERT_TEXT:

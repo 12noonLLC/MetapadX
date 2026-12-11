@@ -3,7 +3,7 @@
   <!--
     Build matrix: Debug and Release x 2 platforms, Unicode, RichEdit edit control.
       Debug     console subsystem, for printf tracing
-      Release   optimized
+      Release   optimized for size, with Control Flow Guard and CET shadow stacks
     Platforms: x64, ARM64.
     Target OS: 64-bit Windows 10 and 11, Windows Server 2016 and later.
   -->
@@ -53,11 +53,19 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
+      <!-- A warning stops the build, so a new one is fixed rather than lost among the others. -->
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <!-- SDL checks: using an uninitialized variable, a buffer overrun the compiler can see, and other
+           security warnings are errors, and the buffer overrun check (/GS) covers more functions. -->
+      <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <!-- Unbounded string functions are errors: C4995 for those strsafe.h marks (lstrcpy, wsprintf...),
            C4996 for deprecated C runtime and Windows functions. -->
       <TreatSpecificWarningsAsErrors>4995;4996;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
-      <!-- Static CRT: a single self-contained .exe with no Visual C++ Redistributable dependency. -->
+      <!-- The hybrid C runtime: the Visual C++ runtime is linked in (MultiThreaded), and the Universal
+           C runtime, part of Windows 10 and later, is used from Windows (see Link). The .exe needs no
+           Visual C++ Redistributable, and it is smaller than with the whole C runtime linked in.
+           https://github.com/microsoft/WindowsAppSDK/blob/main/docs/Coding-Guidelines/HybridCRT.md -->
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
@@ -65,6 +73,9 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalDependencies>comctl32.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <!-- Windows looks for the DLLs the .exe imports in System32 only, not in its own folder: a DLL
+           put next to a portable copy (in Downloads, say) is not loaded in place of Windows' own. -->
+      <AdditionalOptions>/DEPENDENTLOADFLAG:0x800 %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <ResourceCompile>
       <PreprocessorDefinitions>BUILD_METAPAD_UNICODE;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -84,6 +95,10 @@
     <Link>
       <!-- Debug builds run as console apps so the debug printf output is visible (see w32crt.c). -->
       <SubSystem>Console</SubSystem>
+      <!-- The hybrid C runtime (see RuntimeLibrary): the Universal C runtime's debug DLL, which
+           comes with the Windows SDK. -->
+      <IgnoreSpecificDefaultLibraries>libucrtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <AdditionalOptions>/defaultlib:ucrtd.lib %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(MetapadDebug)'!='true'">
@@ -93,11 +108,23 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <StringPooling>true</StringPooling>
+      <!-- Each global variable in a section of its own, so the linker drops those no code uses and
+           merges identical constants. -->
+      <AdditionalOptions>/Gw %(AdditionalOptions)</AdditionalOptions>
+      <!-- Control Flow Guard: an indirect call (a window procedure, a callback) can only go to
+           the start of a function. -->
+      <ControlFlowGuard>Guard</ControlFlowGuard>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <!-- CET shadow stack: on a processor that has it, Windows checks every return address
+           against a copy the program can't write to. x64 only. -->
+      <CETCompat Condition="'$(Platform)'=='x64'">true</CETCompat>
+      <!-- The hybrid C runtime (see RuntimeLibrary): the Universal C runtime's DLL, not its static library. -->
+      <IgnoreSpecificDefaultLibraries>libucrt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <AdditionalOptions>/defaultlib:ucrt.lib %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

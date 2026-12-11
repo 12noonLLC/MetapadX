@@ -26,7 +26,7 @@
 
 
 void SetFileFormat(DWORD format, WORD reinterp) {
-	HCURSOR hcur;
+	HCURSOR hcur = NULL;
 	HMENU hMenu = GetSubMenu(GetSubMenu(GetMenu(hwnd), 0), MPOS_FILE_FORMAT);
 	MENUITEMINFO mio;
 	TCHAR mbuf[64], mbuf2[128];
@@ -75,7 +75,7 @@ void SetFileFormat(DWORD format, WORD reinterp) {
 			RestoreClientView(0, FALSE, TRUE, TRUE);
 			buf = (LPTSTR)GetShadowBuffer(&len);
 			bLoading = TRUE;
-			lines = SendMessage(client, EM_GETLINECOUNT, 0, 0)-1;
+			lines = (DWORD)SendMessage(client, EM_GETLINECOUNT, 0, 0)-1;
 			ExportLineFmt(&buf, &len, lfmt, lines, &bufDirty);
 			if (cp != ncp)
 				len = EncodeText((LPBYTE*)&buf, len, nFormat, &bufDirty, NULL);
@@ -237,7 +237,7 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 	if (max <= min && max >= 0) return _T("");
 	if (bLoading) return szShadow;
 	if (bDirtyShadow || !szShadow || !shadowLen || shadowLine >= 0) {
-		l = shadowLen = SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
+		l = shadowLen = (DWORD)SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
 		if (l < 1) return _T("");
 		if (l+10 > shadowAlloc || (shadowAlloc / 4 > l+10)) {
 			//printf("\nA%d!", l);
@@ -272,7 +272,7 @@ LPCTSTR GetShadowRange(LONG min, LONG max, LONG line, DWORD* len, CHARRANGE* lin
 				shadowRngEnd = 0;
 				tr.chrg = lcr;
 				tr.lpstrText = szShadow + lcr.cpMin;
-				l = SendMessage(client, EM_GETTEXTRANGE, 0, (LPARAM)&tr);
+				l = (DWORD)SendMessage(client, EM_GETTEXTRANGE, 0, (LPARAM)&tr);
 				szShadow[lcr.cpMin+l] = 0;
 				//wprintf(_T("%d:Er%d:%s#\n\n"), l,GetLastError(),szShadow+lcr.cpMin);
 			}
@@ -340,10 +340,10 @@ LPCTSTR GetShadowLine(LONG line, LONG cp, DWORD* len, LONG* lineout, CHARRANGE* 
 LPCTSTR GetShadowRow(LONG row, LONG cp, DWORD* len, CHARRANGE* pcr){
 	CHARRANGE cr;
 	if (row < 0) {
-		row = SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)MAX(cp, -1));
+		row = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, (LPARAM)MAX(cp, -1));
 	}
-	cr.cpMin = SendMessage(client, EM_LINEINDEX, (WPARAM)row, 0);
-	cr.cpMax = cr.cpMin + SendMessage(client, EM_LINELENGTH, (WPARAM)cr.cpMin, 0);
+	cr.cpMin = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)row, 0);
+	cr.cpMax = cr.cpMin + (LONG)SendMessage(client, EM_LINELENGTH, (WPARAM)cr.cpMin, 0);
 	if (pcr) *pcr = cr;
 	if (cr.cpMin < 0) {
 		if (len) *len = 0;
@@ -398,7 +398,7 @@ DWORD GetTextChars(LPCTSTR szText){
 	//This must exactly mirror the text length calculation in GetShadowRange() 
 	GETTEXTLENGTHEX gtl = {0};
 	//if (lfmt != FC_LFMT_UNIX && lfmt != FC_LFMT_MAC) gtl.flags = GTL_USECRLF;
-	if (!szText) return SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
+	if (!szText) return (DWORD)SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
 	else return lstrlen(szText);
 }
 /**
@@ -556,8 +556,8 @@ CHARRANGE DoSearch(LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWho
 			if (++cf == nFindLen){
 				if (!bWholeWord || ( (lpfs == szBuffer || !(_istalnum(*(lpfs-1)) || *(lpfs-1) == _T('_'))) && !(*(lpsz+1) && (_istalnum(*(lpsz+1)) || *(lpsz+1) == _T('_'))) )) {
 					lpszFound = lpfs;
-					r.cpMin = lpfs - szBuffer;
-					r.cpMax = lpsz - szBuffer + 1;
+					r.cpMin = (LONG)(lpfs - szBuffer);
+					r.cpMax = (LONG)(lpsz - szBuffer + 1);
 					m = 1;
 				} else if (cg) { 
 					m = 0; continue; 
@@ -681,14 +681,14 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 			if (!pd) pd = dst;
 			if (++cf == lf || (matchLen && maxLen && (DWORD)(dst-pd+1) >= maxLen)) {
 				if ((!maxLen || (DWORD)(dst-pd) < maxLen) && (!bWholeWord || ( (pd == odst || !(_istalnum(*(pd-1)) || *(pd-1) == _T('_'))) && !(*(szIn+1) && (_istalnum(*(szIn+1)) || *(szIn+1) == _T('_'))) ))) {
-					len += (pd - dst) + lr - 1;
+					len += (DWORD)((pd - dst) + lr - 1);
 					GROWBUF(odst, dst, len, alen, pd, LPTSTR, TCHAR);
 					if (pbReplSpec) {
 						if (gu) memset(cglob, 0, sizeof(cglob));
 						for(cf = 0, lg = 0, dst = pd; cf < lr; cf++, lg++){
 							if (gu && (k = pbReplSpec[cf]) && k < 6 && nglob[k]) {
 								if (globs[k][cglob[k]%nglob[k]])
-									lg += (cg = (globe[k][cglob[k]%nglob[k]] - globs[k][cglob[k]%nglob[k]])) - 1;
+									lg += (cg = (DWORD)(globe[k][cglob[k]%nglob[k]] - globs[k][cglob[k]%nglob[k]])) - 1;
 								else {
 									globs[k][cglob[k]%nglob[k]] = _T("");
 									lg--; cg = 0;
@@ -800,7 +800,7 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 		if (m == 2){
 			m = 1;
 			szIn -= (dst - pd);
-			ilen += (dst - pd);
+			ilen += (DWORD)(dst - pd);
 			dst = ++pd;
 			continue;
 		}

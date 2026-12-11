@@ -618,7 +618,7 @@ BOOL EncodeWithEscapeSeqs(TCHAR* szText) {
 }
 
 BOOL ParseForEscapeSeqs(LPTSTR buf, LPBYTE* specials, LPCTSTR errContext) {
-	LPTSTR op = buf, bout, end, szErr, szErr2, szErr3, dbuf;
+	LPTSTR op = buf, bout, end, szErr, szErr2, szErr3, dbuf = NULL;
 	INT l, m, base = 0, mul = 3, uni = 0, str, expl = 0, dbufalloc = 0, spi = 0;
 	DWORD p = 0;
 	WORD enc = (nFormat >> 31 ? FC_ENC_CODEPAGE : (WORD)nFormat);
@@ -772,7 +772,7 @@ BOOL ParseForEscapeSeqs(LPTSTR buf, LPBYTE* specials, LPCTSTR errContext) {
 
 
 BOOL LoadLng(LPTSTR filename, LPTSTR* str, WORD** stridx, WORD** strofs){
-	LPTSTR os, ds, np;
+	LPTSTR os, ds, np = NULL;
 	TCHAR c, pc = _T(' '), err[MAXSTRING];
 	LONG st, l, ct=0, smax=ARRLEN(stringsidx), lin=1;
 	FREE(*str);
@@ -814,7 +814,7 @@ BOOL LoadLng(LPTSTR filename, LPTSTR* str, WORD** stridx, WORD** strofs){
 					st = 9; break;
 				}
 				(*stridx)[ct] = (WORD)l;
-				if ((l = ds-*str) > 0xffff) { st = 9; break; }
+				if ((l = (LONG)(ds-*str)) > 0xffff) { st = 9; break; }
 				(*strofs)[ct] = (WORD)l;
 				os--;
 				continue;
@@ -859,7 +859,7 @@ BOOL LoadAndVerifyLanguagePlugin(LPCTSTR szPlugin, BOOL checkver, HINSTANCE* hin
 	if (dll = (szPlugin[lstrlen(szPlugin)-1] == _T('l')))
 		*hinstTemp = LoadLibrary(szPlugin);
 	else
-		*hinstTemp = (HINSTANCE)LoadLng((LPTSTR)szPlugin, &pstr, &pstridx, &pstrofs);
+		*hinstTemp = (HINSTANCE)(INT_PTR)LoadLng((LPTSTR)szPlugin, &pstr, &pstridx, &pstrofs);
 	if (!*hinstTemp) {
 		if (!dll) { FREE(pstr); FREE(pstridx); }
 		ERROROUT(GetString(IDS_INVALID_PLUGIN_ERROR));
@@ -1019,7 +1019,7 @@ void LocalizeMenuItems(HMENU m, HMENU pm, WORD pos, WORD depth, LPTSTR tpbuf){
 				psub[j] = mio.hSubMenu;
 				pgpos[j] = gpos;
 				gpos++;
-			} else if (mio.wID <= 0xffff && (LPVOID)mio.wID != (LPVOID)mio.hSubMenu)
+			} else if (mio.wID <= 0xffff && (LPVOID)(UINT_PTR)mio.wID != (LPVOID)mio.hSubMenu)
 				pgpos[j] = mio.wID;
 			else gpos = (gpos & ~0xf) + 0x10;
 		}
@@ -1033,7 +1033,7 @@ void LocalizeMenuItems(HMENU m, HMENU pm, WORD pos, WORD depth, LPTSTR tpbuf){
 		if (mio.hSubMenu && IsMenu(mio.hSubMenu)) {
 			popup = TRUE;
 			cmd = pos;
-		} else if (mio.wID <= 0xffff && (LPVOID)mio.wID != (LPVOID)mio.hSubMenu)
+		} else if (mio.wID <= 0xffff && (LPVOID)(UINT_PTR)mio.wID != (LPVOID)mio.hSubMenu)
 			cmd = (WORD)mio.wID;
 		else gpos = (gpos & ~0xf) + 0x10;
 		if (pm && cmd) {

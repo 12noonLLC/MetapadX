@@ -79,7 +79,7 @@ DWORD LoadFileIntoBuffer(HANDLE hFile, LPBYTE* ppBuffer, DWORD* format) {
 BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD format, LPTSTR* textOut) {
 	HANDLE hFile = NULL;
 	LPTSTR szBuffer, lfn = NULL, dfn = NULL, rfn = NULL;
-	LPCTSTR tbuf;
+	LPCTSTR tbuf = NULL;
 	TCHAR cPad = _T(' '), msgbuf[MAXFN + 40];
 	DWORD lChars, nCR, nLF, nStrays, nSub, cfmt = format ? format : nFormat;
 	BOOL b;

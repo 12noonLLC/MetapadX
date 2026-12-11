@@ -19,7 +19,9 @@ msbuild MetapadX.slnx -p:Configuration=Release -p:Platform=x64
 
 Output: `bin\<Platform>\<Configuration>\MetapadX.exe` (plus `MetapadX.pdb`).
 
-The C runtime is linked statically, so the executable runs without the Visual C++ Redistributable.
+The Visual C++ runtime is linked in, and the Universal C runtime, which is part of Windows 10
+and later, is used from Windows (the "hybrid" C runtime). So the executable runs without the
+Visual C++ Redistributable, and it is smaller than with the whole C runtime linked in.
 
 ## Source files
 
@@ -76,6 +78,14 @@ control, and the ANSI builds were removed.) All builds are Unicode and open
 and save ANSI and other code-page files through the Encoding menu.
 
 Platforms: `x64` and `ARM64`.
+
+Both configurations, and the test project, treat every warning as an error and turn on the
+SDL checks (`/sdl`), which make using an uninitialized variable an error, among others.
+Release is optimized for size (`/O1`, whole-program optimization, and `/Gw`), and it is built
+with Control Flow Guard (`/guard:cf`) and, on x64, marked compatible with CET shadow stacks
+(`/CETCOMPAT`). The executable looks for the DLLs it imports in System32 only
+(`/DEPENDENTLOADFLAG:0x800`), not in its own folder. CI checks the Release executable for
+these protections and stops if one is missing.
 
 ## Supported Windows versions
 

@@ -420,7 +420,7 @@ void ImportLineFmt(LPTSTR* sz, DWORD* chars, WORD lfmt, DWORD nCR, DWORD nLF, DW
 		*dst++ = **sz;
 	}
 	*dst = _T('\0');
-	if (chars) *chars = dst - odst;
+	if (chars) *chars = (DWORD)(dst - odst);
 	if (bufDirty) {
 		if (*bufDirty) FREE(osz)
 		*bufDirty = TRUE;
@@ -453,7 +453,7 @@ void ExportLineFmt(LPTSTR* sz, DWORD* chars, WORD lfmt, DWORD lines, BOOL* bufDi
 		}
 	}
 	*dst = _T('\0');
-	if (chars) *chars = dst - odst;
+	if (chars) *chars = (DWORD)(dst - odst);
 	if (odst != osz) {
 		if (bufDirty) {
 			if (*bufDirty) FREE(osz)
@@ -495,7 +495,7 @@ void ExportLineFmtLE(LPTSTR* sz, DWORD* chars, WORD lfmt, DWORD lines, BOOL* buf
 			len--;
 		}
 	}
-	if (chars) *chars = dst - odst;
+	if (chars) *chars = (DWORD)(dst - odst);
 	*dst = _T('\0');
 	*sz = osz;
 }

@@ -85,12 +85,26 @@ jobs:
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $dumpbin = & $vswhere -latest -products * -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
           $exe = "bin\$env:PLATFORM\Release\MetapadX.exe"
-          & $dumpbin /nologo /headers $exe | Select-String -Pattern ' machine \(', 'subsystem \(', 'subsystem version', 'Dynamic base', 'NX compatible' | ForEach-Object { $_.Line.Trim() }
+          $headers = & $dumpbin /nologo /headers $exe
+          $headers | Select-String -Pattern ' machine \(', 'subsystem \(', 'subsystem version', 'Dynamic base', 'NX compatible', 'Control Flow Guard', 'extended DLL characteristics' | ForEach-Object { $_.Line.Trim() }
           $deps = & $dumpbin /nologo /dependents $exe | Where-Object { $_ -match '\.dll' } | ForEach-Object { $_.Trim() }
           "Imports: " + ($deps -join ', ')
-          # The C runtime is linked statically, so the exe must not need the VC++ Redistributable.
-          $crt = $deps | Where-Object { $_ -match '^(vcruntime|msvcp|ucrtbase|api-ms-win-crt-)' }
-          if ($crt) { Write-Host "::error::MetapadX.exe depends on CRT DLLs: $($crt -join ', ')"; exit 1 }
+          # The hybrid C runtime: the Visual C++ runtime is linked in, and the Universal C runtime
+          # (api-ms-win-crt-*) is part of Windows. The exe must not need the VC++ Redistributable.
+          $crt = $deps | Where-Object { $_ -match '^(vcruntime|msvcp)\d' }
+          if ($crt) { Write-Host "::error::MetapadX.exe depends on Visual C++ Redistributable DLLs: $($crt -join ', ')"; exit 1 }
+          # The protections MetapadX.vcxproj asks for: Control Flow Guard, CET shadow stacks (x64),
+          # and imported DLLs found in System32 only (/DEPENDENTLOADFLAG:0x800).
+          $missing = @()
+          if (-not ($headers -match 'Control Flow Guard')) { $missing += 'Control Flow Guard' }
+          if ($env:PLATFORM -eq 'x64') {
+            $ext = $headers | Where-Object { $_ -match 'extended DLL characteristics' } | Select-Object -First 1
+            if (-not ($ext -and "$ext" -match '([0-9A-F]+) extended DLL characteristics' -and ([Convert]::ToInt32($Matches[1], 16) -band 1))) { $missing += 'CET shadow stack compatible' }
+          }
+          $load = & $dumpbin /nologo /loadconfig $exe | Where-Object { $_ -match 'Dependent Load Flag' } | Select-Object -First 1
+          if (-not ($load -and "$load" -match '([0-9A-F]+) Dependent Load Flag' -and [Convert]::ToInt32($Matches[1], 16) -eq 0x800)) { $missing += 'imports from System32 only' }
+          if ($missing) { Write-Host "::error::MetapadX.exe lacks: $($missing -join ', ')"; exit 1 }
+          Write-Host "::notice title=Size $env:PLATFORM::MetapadX.exe, $([Math]::Round((Get-Item $exe).Length / 1KB)) KB"
           $vi = (Get-Item $exe).VersionInfo
           Write-Host "::notice title=Version resource $env:PLATFORM::$($vi.FileDescription) | $($vi.ProductName) $($vi.ProductVersion) | file $($vi.FileVersion) | $($vi.CompanyName) | $($vi.OriginalFilename) | $($vi.LegalCopyright)"
 

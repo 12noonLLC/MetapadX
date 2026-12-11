@@ -154,7 +154,7 @@ void PrintContents(void)
 	di.lpszDocName = SCNUL8(szCaptionFile)+8;
 	di.lpszOutput = NULL;
 
-	lTextLength = SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
+	lTextLength = (LONG)SendMessage(client, EM_GETTEXTLENGTHEX, (WPARAM)&gtl, 0);
 	for (i = 0; i < pd.nCopies; ++i) {
 
 		if (!(pd.Flags & PD_SELECTION)) {
@@ -173,7 +173,7 @@ void PrintContents(void)
 			nError = StartPage(pd.hDC);
 			if (nError <= 0) break;
 
-			lTextPrinted = SendMessage(client, EM_FORMATRANGE, FALSE, (LPARAM)&fr);
+			lTextPrinted = (LONG)SendMessage(client, EM_FORMATRANGE, FALSE, (LPARAM)&fr);
 			SendMessage(client, EM_DISPLAYBAND, 0, (LPARAM)&fr.rc);
 
 			nError = EndPage(pd.hDC);
