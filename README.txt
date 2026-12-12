@@ -117,7 +117,7 @@ Changelog
      - all ANSI C escape sequences in Find/Replace dialogs and Macros
      - 'Close after replace all' option in Replace dialog
      - important keyboard shortcuts work when Find/Replace dialog active
-          (use Ctrl+Shift+C/V to Undo/Redo in main window)
+          (use Ctrl+Shift+Z/Y to Undo/Redo in main window)
      - Find/Replace dialogs repositioned to obscure results less
      - prompt when trying to open very large files (perhaps by mistake)
      - go to selection / caret (Ctrl+Home / Ctrl+End)
