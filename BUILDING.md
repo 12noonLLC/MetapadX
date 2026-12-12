@@ -7,7 +7,28 @@ Metapad X is 12noon's continuation of [metapad](https://github.com/sobitcorp/met
 
 - Visual Studio 2026 (MSVC v145 toolset) with the **Desktop development with C++** workload.
 - A Windows 10/11 SDK. The project uses the newest SDK installed (`WindowsTargetPlatformVersion` = `10.0`).
-- For ARM64 builds, the **MSVC v145 ARM64/ARM64EC build tools** component.
+- For ARM64 builds, the **MSVC Build Tools for ARM64/ARM64EC (Latest)** component.
+
+The workload's default selection installs much more than this project uses. Instead of the
+workload, these components are enough:
+
+- **MSVC Build Tools for x64/x86 (Latest)**
+- **MSVC Build Tools for ARM64/ARM64EC (Latest)**, for ARM64 builds
+- **Windows 11 SDK (10.0.26100)**, or a newer one
+- **C++ core desktop features**, for the unit tests. The installer doesn't list it under
+  Individual components, only in the workload's details.
+
+To add them to Visual Studio 2026, run this in PowerShell. The installer asks for
+administrator permission if PowerShell isn't running as administrator.
+
+```powershell
+$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -version "[18.0,19.0)" -latest -property installationPath
+& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe" modify --installPath $vs `
+    --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+    --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 `
+    --add Microsoft.VisualStudio.Component.Windows11SDK.26100 `
+    --add Microsoft.VisualStudio.ComponentGroup.NativeDesktop.Core
+```
 
 ## Build
 
@@ -235,9 +256,10 @@ Review the draft on GitHub and publish it.
 
 `tests/MetapadX.Tests.vcxproj` (in the solution) is a DLL of tests written with Microsoft's
 C++ Unit Test Framework (`CppUnitTest.h`), part of Visual Studio's "Desktop development with
-C++". Build the solution for x64, then run the tests from **Test > Test Explorer**. CI runs
-them with `vstest.console.exe` on every push, for Debug and Release; a failed test fails the
-build, and each failure is shown on the run's summary page.
+C++" (its "C++ core desktop features", above). Build the solution for x64, then run the tests
+from **Test > Test Explorer**. CI runs them with `vstest.console.exe` on every push, for Debug
+and Release; a failed test fails the build, and each failure is shown on the run's summary
+page.
 
 The tests cover text encodings and line endings (`encoding.c`), DPI scaling and fonts
 (`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
