@@ -243,13 +243,19 @@ window with a sample file open (`package/take-screenshots.ps1`), for the Store l
 the website: the artifact `screenshots` has the window with the Consolas font and with the
 default font, and the whole screen.
 
-To publish a release, push a tag such as `v4.0.0`. The workflow then also creates a
-**draft** GitHub release containing, for each platform:
+To publish a release, push a tag such as `v4.1.0` on a commit on `main`. The workflow then
+also creates a **draft** GitHub release containing:
 
-- `MetapadX-<tag>-portable-<arch>.zip`: `MetapadX.exe`, `LICENSE.txt` and an empty
-  `MetapadX.ini` (UTF-16 byte-order mark only, so settings are written as Unicode), which
-  puts Metapad X in portable mode.
-- `MetapadX-<tag>-symbols-<arch>.zip`: `MetapadX.pdb`, for debugging crash dumps.
+- `MetapadX-<tag>-portable-<arch>.zip`, for each platform: `MetapadX.exe`, `LICENSE.txt` and
+  an empty `MetapadX.ini` (UTF-16 byte-order mark only, so settings are written as Unicode),
+  which puts Metapad X in portable mode.
+- `MetapadX-<tag>-symbols-<arch>.zip`, for each platform: `MetapadX.pdb`, for debugging crash
+  dumps.
+- `MetapadX_<version>_x64_arm64.msixupload`, from `MetapadX-store`: the file to upload to
+  Partner Center.
+
+A tag on a commit that isn't on `main` (on a pull request's branch, say) makes no release: its
+run builds and tests, and its files stay in the run's artifacts.
 
 Review the draft on GitHub and publish it.
 
