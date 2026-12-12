@@ -71,6 +71,14 @@ namespace metapad_tests
 			Assert::AreEqual(0, (int)CommandOf(FCONTROL | FSHIFT, VK_END), L"Ctrl+Shift+End");
 		}
 
+		TEST_METHOD(TheMenuKeysAreLeftToWindows)
+		{
+			// F10 opens the menu bar, and Shift+F10 or the Menu key the context menu.
+			Assert::AreEqual(0, (int)CommandOf(0, VK_F10), L"F10");
+			Assert::AreEqual(0, (int)CommandOf(FSHIFT, VK_F10), L"Shift+F10");
+			Assert::AreEqual(0, (int)CommandOf(0, VK_APPS), L"Menu key");
+		}
+
 		TEST_METHOD(HomeAndAltHomeKeepTheirCommands)
 		{
 			// Home goes to the row's first text (Smart Home), and Alt+Home is Always On Top.

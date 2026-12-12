@@ -1489,7 +1489,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				SetKeyboardState(keys);
 				break;
 			case ID_CONTEXTMENU:
-				SendMessage(client, WM_RBUTTONUP, 0, 0);
+				SendMessage(client, WM_CONTEXTMENU, (WPARAM)client, (LPARAM)-1);	//as from the keyboard: at the caret
 				break;
 			case ID_SCROLLUP:
 				PostMessage(client, WM_VSCROLL, (WPARAM)SB_LINEUP, 0);

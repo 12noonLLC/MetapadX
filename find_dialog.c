@@ -322,8 +322,6 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 			case 'Z': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYEDIT_UNDO, 0); return TRUE;
 			case 'Y': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYEDIT_REDO, 0); return TRUE;
 			case VK_F3: SendMessage(hwnd, WM_COMMAND, (WPARAM)(GetKeyState(VK_SHIFT) & 0x8000 ? ID_FIND_PREV : ID_FIND_NEXT), 0); return TRUE;
-			case SC_KEYMENU:
-			case VK_F10: SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_INSERT_TEXT, 0); return TRUE;
 			case VK_F12: SendMessage(hdlgFind, WM_COMMAND, MAKEWPARAM(IDC_ESCAPE, BN_CLICKED), 0); return TRUE;
 			case VK_F1:
 			case VK_TAB: SendMessage(hwnd, WM_ACTIVATE, 0, 0); return TRUE;

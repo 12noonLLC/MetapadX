@@ -26,10 +26,14 @@
 // resources (tests/TestResources.rc), so the tests check the table the program uses
 // (ShortcutTests.cpp).
 //
-// A shortcut takes its key from the Rich Edit control. Keys the control uses to move the caret
-// keep their usual meaning: Ctrl+Home and Ctrl+End go to the start and end of the document, and
-// with Shift, select to them. (metapad 3.7 gave Ctrl+Home and Ctrl+End to Go To Selection and
-// Go To Caret, which are on the Edit menu.)
+// A shortcut takes its key from the Rich Edit control and from Windows, so keys with a standard
+// meaning are left alone:
+// - Ctrl+Home and Ctrl+End go to the start and end of the document, and with Shift, select to
+//   them. (metapad 3.7 gave them to Go To Selection and Go To Caret, which are on the Edit menu.)
+// - F10 opens the menu bar. (metapad 3.7 gave it to Insert Text, which Paste Multiple,
+//   Ctrl+Shift+V, also opens.)
+// - Shift+F10 and the Menu key open the context menu at the caret (EditProc's WM_CONTEXTMENU).
+//   (The Menu key was a shortcut that opened it at the mouse pointer.)
 
 IDR_ACCELERATOR ACCELERATORS DISCARDABLE
 BEGIN
@@ -100,13 +104,11 @@ BEGIN
 	"V",		ID_PASTE_HEX,			VIRTKEY,CONTROL,ALT,NOINVERT
 	"V",		ID_PASTE_B64,			VIRTKEY,CONTROL,ALT,SHIFT,NOINVERT
 	VK_ADD,		ID_ZOOM_IN,				VIRTKEY,CONTROL,NOINVERT
-	VK_APPS,	ID_CONTEXTMENU,			VIRTKEY,NOINVERT
 	VK_DELETE,	ID_MYEDIT_CUT,			VIRTKEY,SHIFT,NOINVERT
 	VK_DOWN,	ID_SCROLLDOWN,			VIRTKEY,CONTROL,NOINVERT
 	VK_DOWN,	ID_SCROLLDOWN,			VIRTKEY,ALT,NOINVERT
 	VK_ESCAPE,	ID_MYFILE_QUICK_EXIT,	VIRTKEY,NOINVERT
 	VK_ESCAPE,	ID_SAVE_AND_QUIT,		VIRTKEY,SHIFT,NOINVERT
-	VK_F10,		ID_INSERT_TEXT,			VIRTKEY,NOINVERT
 /*	VK_F10,		ID_BASECONV,			VIRTKEY,CONTROL,NOINVERT*/
 /*	VK_F11,		ID_SHOWFILESIZE,		VIRTKEY,NOINVERT*/
 	VK_F11,		ID_TRANSPARENT,			VIRTKEY,NOINVERT

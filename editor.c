@@ -90,6 +90,47 @@ void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap)
 	wpOrigEditProc = (WNDPROC) SetWindowLongPtr(client, GWLP_WNDPROC, (LONG_PTR) GutterEditProc);	//EditProc, then the gutter follows
 }
 
+/**
+ * Shows the editor's context menu and carries out the command chosen from it.
+ * @param pt Where the menu goes, in screen coordinates.
+ */
+static void ShowContextMenu(POINT pt) {
+	HMENU hmenu = LocalizeMenu(IDR_POPUP);
+	HMENU hsub = GetSubMenu(hmenu, 0);
+	UINT id;
+
+	SendMessage(hwnd, WM_INITMENUPOPUP, (WPARAM)hsub, MAKELPARAM(MPOS_EDIT, FALSE));	//enabled as on the Edit menu
+	id = TrackPopupMenuEx(hsub, TPM_RETURNCMD | TPM_TOPALIGN | TPM_LEFTALIGN | TPM_RIGHTBUTTON, pt.x, pt.y, hwnd, NULL);
+	PostMessage(hwnd, WM_COMMAND, MAKEWPARAM(id, 0), 0);
+	DestroyMenu(hmenu);
+}
+
+/**
+ * Where the context menu goes when it is opened from the keyboard (Shift+F10 or the Menu key): below
+ * the caret, or at the top left of the editor if the caret isn't in view.
+ * @param hwndEdit The editor.
+ * @return The point, in screen coordinates.
+ */
+static POINT ContextMenuPointForKeyboard(HWND hwndEdit) {
+	GUITHREADINFO gti;
+	RECT rc;
+	POINT pt;
+
+	GetClientRect(hwndEdit, &rc);
+	pt.x = rc.left;
+	pt.y = rc.top;
+	gti.cbSize = sizeof(gti);
+	if (GetGUIThreadInfo(GetCurrentThreadId(), &gti) && gti.hwndCaret == hwndEdit) {
+		POINT caret;
+		caret.x = gti.rcCaret.left;
+		caret.y = gti.rcCaret.bottom;
+		if (PtInRect(&rc, caret))
+			pt = caret;
+	}
+	ClientToScreen(hwndEdit, &pt);
+	return pt;
+}
+
 LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	CHARRANGE cr, cr2;
 	LRESULT lRes;
@@ -192,10 +233,7 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 		}*/
 	case WM_RBUTTONUP:
 		{
-			HMENU hmenu = LocalizeMenu(IDR_POPUP);
-			HMENU hsub = GetSubMenu(hmenu, 0);
 			POINT pt;
-			UINT id;
 
 /** dropped feature */
 /*			if (bLinkMenu) {
@@ -212,11 +250,20 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 					options.bLinkDoubleClick = bOld;
 				}
 			}
-			SendMessage(hwnd, WM_INITMENUPOPUP, (WPARAM)hsub, MAKELPARAM(1, FALSE));
 			GetCursorPos(&pt);
-			id = TrackPopupMenuEx(hsub, TPM_RETURNCMD | TPM_TOPALIGN | TPM_LEFTALIGN | TPM_RIGHTBUTTON, pt.x, pt.y, hwnd, NULL);
-			PostMessage(hwnd, WM_COMMAND, MAKEWPARAM(id, 0), 0);
-			DestroyMenu(hmenu);
+			ShowContextMenu(pt);
+			return 0;
+		}
+	case WM_CONTEXTMENU:
+		// Shift+F10 or the Menu key, which give the point (-1, -1); a right-click is handled above,
+		// so the editor doesn't make this message for it. Another source's point is used as is.
+		{
+			POINT pt;
+			pt.x = (short)LOWORD(lParam);	//signed: a monitor left of or above the primary one
+			pt.y = (short)HIWORD(lParam);
+			if (pt.x == -1 && pt.y == -1)
+				pt = ContextMenuPointForKeyboard(hwndEdit);
+			ShowContextMenu(pt);
 			return 0;
 		}
 	case WM_KEYDOWN:
