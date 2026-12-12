@@ -23,9 +23,9 @@
  * @file stubs.c
  * @brief Stands in for the parts of metapad the unit tests do not link.
  *
- * The tests compile the files under test (encoding.c, dpi.c, strings.c, file_utils.c,
- * settings_load.c, settings_save.c) but not metapad.c, file_load.c and the rest, which need
- * the main window. This file defines the few
+ * The tests compile the files under test (encoding.c, dpi.c, strings.c, file_utils.c, lines.c,
+ * menus.c, settings_load.c, settings_save.c) but not metapad.c, file_load.c and the rest, which
+ * need the main window. This file defines the few
  * functions of those the files under test call, and sets up metapad's globals.
  */
 
@@ -38,11 +38,15 @@
 
 #include "../include/globals.h"
 #include "../include/resource.h"
+#include "../include/macros.h"
 #include "test_support.h"
+
+TCHAR gTmpBuf[GTMPBUF_LEN];	//defined in metapad.c, which the tests do not compile
 
 static int nMessages;
 static WCHAR szLastMessage[1024];
 static WCHAR szTestIni[MAX_PATH];
+static WCHAR szTestFav[MAX_PATH];
 
 int TestRecordMessage(const wchar_t* text, unsigned int type)
 {
@@ -89,6 +93,17 @@ void TestUseIniFile(LPCWSTR path)
 	g_bIniMode = (path != NULL);
 	StringCchCopyW(szTestIni, ARRAYSIZE(szTestIni), path ? path : L"");
 	szMetapadIni = path ? szTestIni : NULL;
+}
+
+void TestSetMainWindow(HWND window)
+{
+	hwnd = window;
+}
+
+void TestUseFavoritesFile(LPCWSTR path)
+{
+	StringCchCopyW(szTestFav, ARRAYSIZE(szTestFav), path ? path : L"");
+	szFav = path ? szTestFav : NULL;
 }
 
 option_struct* TestOptions(void)

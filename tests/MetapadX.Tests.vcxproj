@@ -5,7 +5,8 @@
     Visual Studio's Test Explorer, or with vstest.console.exe (as CI does).
 
     The DLL compiles the metapad sources under test itself (encoding.c, dpi.c, strings.c,
-    file_utils.c) with stubs for the rest of the program (stubs.c), and with test_hooks.h
+    file_utils.c, lines.c, menus.c, settings_load.c, and settings_save.c) with stubs for the
+    rest of the program (stubs.c), and with test_hooks.h
     force-included so that error messages are recorded instead of shown in message boxes.
     TestResources.rc gives it resources of its own to load (the app icon).
 
@@ -102,6 +103,7 @@
     <ClCompile Include="EncodingTests.cpp" />
     <ClCompile Include="FileUtilsTests.cpp" />
     <ClCompile Include="LinesTests.cpp" />
+    <ClCompile Include="MenusTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
     <ClCompile Include="StringsTests.cpp" />
     <ClCompile Include="TestModule.cpp">
@@ -120,6 +122,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\lines.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\menus.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\settings_load.c">

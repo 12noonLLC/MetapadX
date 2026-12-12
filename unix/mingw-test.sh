@@ -26,7 +26,7 @@ cflags=(-O1 -g -fcommon -I"$root/include" -include "$out/version-macros.h" -incl
 cxxflags=(-O1 -g -std=c++17 -Wall -I"$root/tests/shim" -include "$out/version-macros.h" -include "$root/tests/test_hooks.h" "${defs[@]}")
 
 objs=()
-for src in "$root"/encoding.c "$root"/dpi.c "$root"/strings.c "$root"/file_utils.c "$root"/settings_load.c "$root"/settings_save.c "$root"/tests/stubs.c; do
+for src in "$root"/encoding.c "$root"/dpi.c "$root"/strings.c "$root"/file_utils.c "$root"/lines.c "$root"/menus.c "$root"/settings_load.c "$root"/settings_save.c "$root"/tests/stubs.c; do
 	obj="$out/$(basename "${src%.c}").o"
 	"$cc" -c "${cflags[@]}" "$src" -o "$obj"
 	objs+=("$obj")

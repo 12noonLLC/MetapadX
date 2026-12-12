@@ -53,6 +53,12 @@ LPCWSTR TestLastMessage(void);
  */
 void TestUseIniFile(LPCWSTR path);
 
+/** Makes window metapad's main window (the global "hwnd"), whose menu bar the menu code fills. NULL: none. */
+void TestSetMainWindow(HWND window);
+
+/** Makes the menu code read the favorites file at path (the global "szFav"). NULL: none. */
+void TestUseFavoritesFile(LPCWSTR path);
+
 /** metapad's settings (the global "options"). Include metapad.h before this header. */
 option_struct* TestOptions(void);
 

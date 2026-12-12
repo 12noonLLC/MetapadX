@@ -87,9 +87,9 @@ void SaveMRUInfo(LPCTSTR szFullPath)
 }
 
 void PopulateFavourites(void) {
-	LPTSTR szBuffer = NULL;
-	TCHAR *szName = gTmpBuf, *szMenu = gTmpBuf+MAXFN;
-	INT i, j, cnt, accel;
+	LPTSTR szBuffer = NULL, szName;
+	TCHAR *szMenu = gTmpBuf+MAXFN;
+	INT cnt, accel;
 	MENUITEMINFO mio;
 	HMENU hmenu = GetMenu(hwnd);
 	HMENU hsub = GetSubMenu(hmenu, MPOS_FAVE);
@@ -101,29 +101,25 @@ void PopulateFavourites(void) {
 	mio.fMask = MIIM_TYPE | MIIM_ID;
 	szBuffer = (LPTSTR)HeapAlloc(globalHeap, 0, 0xffff*sizeof(TCHAR));
 
-	if (GetPrivateProfileString(GetString(STR_FAV_APPNAME), NULL, NULL, szBuffer, 0xffff, SCNUL(szFav))) {
+	//The names in the favourites file, each ending in a null character, with another after the last.
+	//Each is read where it is: a name can be longer than any buffer of ours.
+	if (szBuffer && GetPrivateProfileString(GetString(STR_FAV_APPNAME), NULL, NULL, szBuffer, 0xffff, SCNUL(szFav))) {
 		bHasFaves = TRUE;
-		for (i = 0, j = 0, cnt = accel = 1; /*cnt <= MAXFAVES*/; ++j, ++i) {
-			szName[j] = szBuffer[i];
-			if (szBuffer[i] == _T('\0')) {
-				if (lstrcmp(szName, _T("-")) == 0) {
-					mio.fType = MFT_SEPARATOR;
-					InsertMenuItem(hsub, cnt + 3, TRUE, &mio);
-					++cnt;
-					j = -1;
-				} else {
-					mio.fType = MFT_STRING;
-					StringCchPrintf(szMenu, GTMPBUF_LEN - MAXFN, (accel < 10 ? _T("&%d ") : _T("%d ")), accel);
-					++accel;
-					StringCchCat(szMenu, GTMPBUF_LEN - MAXFN, szName);
-					j = -1;
-					mio.dwTypeData = szMenu;
-					mio.wID = ID_FAV_RANGE_BASE + cnt;
-					InsertMenuItem(hsub, cnt + 3, TRUE, &mio);
-					++cnt;
-				}
+		for (szName = szBuffer, cnt = accel = 1; *szName /*&& cnt <= MAXFAVES*/; szName += lstrlen(szName) + 1) {
+			if (lstrcmp(szName, _T("-")) == 0) {
+				mio.fType = MFT_SEPARATOR;
+				InsertMenuItem(hsub, cnt + 3, TRUE, &mio);
+				++cnt;
+			} else {
+				mio.fType = MFT_STRING;
+				StringCchPrintf(szMenu, GTMPBUF_LEN - MAXFN, (accel < 10 ? _T("&%d ") : _T("%d ")), accel);
+				++accel;
+				StringCchCat(szMenu, GTMPBUF_LEN - MAXFN, szName);	//cuts off a name too long for the menu
+				mio.dwTypeData = szMenu;
+				mio.wID = ID_FAV_RANGE_BASE + cnt;
+				InsertMenuItem(hsub, cnt + 3, TRUE, &mio);
+				++cnt;
 			}
-			if (szBuffer[i] == 0 && szBuffer[i+1] == 0) break;
 		}
 	}
 	FREE(szBuffer);
