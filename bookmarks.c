@@ -36,8 +36,9 @@
  * that word wrap puts on several rows is one line, so a bookmark stays on its line, and on the
  * line's first row, however wide the window is.
  *
- * Bookmarks last until another document is opened or a new one started; they aren't saved. The
- * gutter shows them (gutter.c).
+ * The bookmarks of a file in the recent files list or the favorites are kept for the next time it
+ * is opened (bookmark_store.c), as they are when it is saved and when another document takes its
+ * place. The gutter shows them (gutter.c).
  */
 
 #include "pch.h"
@@ -48,6 +49,7 @@
 static ITextRange** marks = NULL;	//the bookmarks, in no order
 static int nMarks = 0, nMarksMax = 0;
 static LONG* savedLines = NULL;		//the bookmarks' lines while the editor's text is replaced (WM_SETTEXT)
+static LPTSTR szMarksFile = NULL;	//the file the bookmarks are of, as the recent files list names it, once it is opened or saved
 
 /**
  * Where a bookmark is: its range's last character, or, if the character it was on was deleted,
@@ -205,8 +207,7 @@ void GoToBookmark(BOOL bNext)
 	QueueUpdateStatus();
 }
 
-/** Removes the bookmarks without redrawing: when the editor goes away. */
-void FreeBookmarks(void)
+static void RemoveAllMarks(void)
 {
 	while (nMarks)
 		RemoveMark(nMarks - 1);
@@ -215,13 +216,102 @@ void FreeBookmarks(void)
 	FREE(savedLines);
 }
 
+/** Removes the bookmarks without redrawing: when the editor goes away. */
+void FreeBookmarks(void)
+{
+	RemoveAllMarks();
+	FREE(szMarksFile);
+}
+
 /** Removes all the bookmarks: Edit > Bookmarks > Clear Bookmarks, and another document. */
 void ClearBookmarks(void)
 {
 	BOOL bHad = nMarks > 0;
 
-	FreeBookmarks();
+	RemoveAllMarks();
 	if (bHad)
+		BookmarksChanged();
+}
+
+/** The document's file name as the recent files list has it, or NULL if it has none. Free with FREE. */
+static LPTSTR DocumentName(void)
+{
+	LPTSTR name = NULL;
+
+	if (!SCNUL(szFile)[0])
+		return NULL;
+	GetReadableFilename(szFile, &name);
+	return name;
+}
+
+/**
+ * Keeps the bookmarks for the next time the document's file is opened, if it is in the recent
+ * files list or the favorites: before another document takes its place. Unsaved changes are left
+ * out: a document whose text isn't its file's (its changes are being discarded) leaves the
+ * bookmarks kept before, which go with the file's lines. So does a file named but not yet opened
+ * (on the command line, at startup): the editor doesn't have its bookmarks yet.
+ */
+void SaveBookmarks(void)
+{
+	LPTSTR name;
+	LONG* lines = NULL;
+	LONG line;
+	int i, j, n = 0;
+
+	if (!client || bDirtyFile || (name = DocumentName()) == NULL)
+		return;
+	if (!szMarksFile || lstrcmpi(name, szMarksFile) != 0) {
+		FREE(name);
+		return;
+	}
+	if (nMarks && (lines = (LONG*)HeapAlloc(globalHeap, 0, nMarks * sizeof(LONG))) == NULL) {
+		FREE(name);
+		return;
+	}
+	for (i = 0; i < nMarks; i++) {	//the lines in order, each once
+		line = LineOf(MarkPosition(i));
+		for (j = 0; j < n && lines[j] < line; j++)
+			;
+		if (j < n && lines[j] == line)
+			continue;
+		MoveMemory(lines + j + 1, lines + j, (n - j) * sizeof(LONG));
+		lines[j] = line;
+		n++;
+	}
+	SaveBookmarkLines(name, lines, n);
+	FREE(lines);
+	FREE(name);
+}
+
+/** The document was saved to its file, perhaps under a new name: keeps its bookmarks for that file. */
+void BookmarksDocumentSaved(void)
+{
+	FREE(szMarksFile);
+	szMarksFile = DocumentName();
+	SaveBookmarks();
+}
+
+/** Puts back the bookmarks kept for the document's file: when it has been opened. */
+void RestoreBookmarks(void)
+{
+	LPTSTR name;
+	LONG* lines;
+	LONG cp;
+	int i, n;
+	BOOL bAdded = FALSE;
+
+	FREE(szMarksFile);
+	if (!client || (name = DocumentName()) == NULL)
+		return;
+	SSTRCPY(szMarksFile, name);
+	lines = LoadSavedBookmarks(name, &n);
+	for (i = 0; i < n; i++) {	//a line the file no longer has is left out
+		if ((cp = LineStart(lines[i])) >= 0 && !IsBookmarkOnLine(cp, LineStart(lines[i] + 1)) && AddMark(cp))
+			bAdded = TRUE;
+	}
+	FREE(lines);
+	FREE(name);
+	if (bAdded)
 		BookmarksChanged();
 }
 

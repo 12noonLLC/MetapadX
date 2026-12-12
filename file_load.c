@@ -85,6 +85,8 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 	BOOL b;
 	HCURSOR hcur = SetCursor(LoadCursor(NULL, IDC_WAIT));
 
+	if (!insert && !textOut)
+		SaveBookmarks();	//the document's, before this file takes its place
 	bLoading = TRUE;
 	StringCchCopy(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_FILE_LOADING));
 	UpdateStatus(TRUE);
@@ -241,6 +243,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 				}
 				bLoading = FALSE;
 				UpdateSavedInfo();
+				RestoreBookmarks();
 			} else
 				MakeNewFile();
 		}

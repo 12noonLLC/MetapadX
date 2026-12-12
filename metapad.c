@@ -161,6 +161,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		}
 		return DefWindowProc(hwndMain, Msg, wParam, lParam);
 	case WM_DESTROY:
+		SaveBookmarks();
 		if (options.bSaveWindowPlacement && !options.bStickyWindow)
 			SaveWindowPlacement(hwndMain);
 		SaveMenusAndData();
@@ -232,8 +233,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		RecoveryBeforeShutdown();	//in case Windows ends Metapad X before the changes are saved
 		if (!SaveIfDirty())
 			return FALSE;
-		else
-			return TRUE;
+		SaveBookmarks();	//Windows may end Metapad X without closing its window
+		return TRUE;
 	case WM_INITMENUPOPUP:
 		hMenu = (HMENU)wParam;
 		nPos = LOWORD(lParam);
@@ -952,6 +953,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_MYFILE_NEW:
 				if (!SaveIfDirty())
 					break;
+				SaveBookmarks();
 				MakeNewFile();
 				break;
 			case ID_EDIT_SELECTWORD:

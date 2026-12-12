@@ -101,6 +101,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BookmarkStoreTests.cpp" />
     <ClCompile Include="DpiTests.cpp" />
     <ClCompile Include="EncodingTests.cpp" />
     <ClCompile Include="FileUtilsTests.cpp" />
@@ -113,6 +114,9 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="stubs.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\bookmark_store.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\dpi.c">

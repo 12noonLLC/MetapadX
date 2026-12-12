@@ -139,6 +139,7 @@
     <None Include="metapad.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="bookmark_store.c" />
     <ClCompile Include="bookmarks.c" />
     <ClCompile Include="chrome.c" />
     <ClCompile Include="dialogs.c" />

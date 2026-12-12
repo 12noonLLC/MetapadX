@@ -233,6 +233,13 @@ void FreeBookmarks(void);
 void BookmarksBeforeSetText(void);
 void BookmarksAfterSetText(void);
 void BookmarksTextChanged(void);
+void SaveBookmarks(void);
+void BookmarksDocumentSaved(void);
+void RestoreBookmarks(void);
+
+// bookmark_store.c //
+LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines);
+void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines);
 
 // recovery.c //
 void RecoveryTextChanged(void);

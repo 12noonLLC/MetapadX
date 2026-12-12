@@ -24,7 +24,7 @@
  * @brief Stands in for the parts of metapad the unit tests do not link.
  *
  * The tests compile the files under test (encoding.c, dpi.c, strings.c, file_utils.c, lines.c,
- * menus.c, settings_load.c, settings_save.c) but not metapad.c, file_load.c and the rest, which
+ * menus.c, settings_load.c, settings_save.c, bookmark_store.c) but not metapad.c, file_load.c and the rest, which
  * need the main window. This file defines the few
  * functions of those the files under test call, and sets up metapad's globals.
  */

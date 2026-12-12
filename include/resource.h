@@ -365,6 +365,7 @@ ID mapping:
 #define IDSS_LINENUMBERS				683		//4.0
 #define IDSS_APPTHEME					684		//4.0
 #define IDSS_KEEPRECOVERY				685		//4.0
+#define IDSS_BOOKMARKS					686		//the registry key and INI section that keep bookmarks (bookmark_store.c)
 
 /* IDSD_ setting defaults values (3.7+). Localizable. */
 #define IDSD_QUOTE						756

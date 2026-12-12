@@ -116,6 +116,7 @@ BOOL SaveFile(LPCTSTR szFilename, BOOL bMRU) {
 		SwitchReadOnly(FALSE);
 		bLoading = FALSE;
 		UpdateSavedInfo();
+		BookmarksDocumentSaved();
 	}
 	bLoading = FALSE;
 	UpdateStatus(TRUE);
