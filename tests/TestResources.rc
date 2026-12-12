@@ -2,6 +2,11 @@
 //
 // The unit tests' own resources. The tests load them from their own module.
 
+#include <windows.h>
+#include "../include/resource.h"
 #include "test_resources.h"
 
 IDI_TEST_ICON	ICON	"../metapad.ico"
+
+// The program's keyboard shortcuts, as metapad.rc has them (ShortcutTests.cpp).
+#include "../accelerators.rc2"

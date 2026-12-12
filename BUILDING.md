@@ -62,6 +62,7 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `strings.c` | The string table, language plugins, escape sequences |
 | `dpi.c` | High-DPI helpers |
 | `external_viewers.c` | Opening the file in the external viewers |
+| `metapad.rc`, `accelerators.rc2` | The resources (menus, dialogs, icons), and the keyboard shortcuts |
 | `pch.h` | The headers every source file includes first |
 
 A function used by another source file is declared in `include/metapad.h`, under its file's
@@ -263,9 +264,10 @@ page.
 
 The tests cover text encodings and line endings (`encoding.c`), DPI scaling and fonts
 (`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
-replacement (`file_utils.c`), line counting (`lines.c`), the Favorites menu (`menus.c`), and
-settings kept in an INI file (`settings_load.c` and `settings_save.c`). The test DLL compiles
-those files itself, with `tests/stubs.c` standing in for the rest of the program.
+replacement (`file_utils.c`), line counting (`lines.c`), the Favorites menu (`menus.c`),
+settings kept in an INI file (`settings_load.c` and `settings_save.c`), and the keyboard
+shortcuts (`accelerators.rc2`). The test DLL compiles those files itself, with
+`tests/stubs.c` standing in for the rest of the program.
 `tests/test_hooks.h` is force-included ahead of them, so that an error message box records
 the message instead (a test can check it was reported) and never waits for a click.
 

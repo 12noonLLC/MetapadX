@@ -18,6 +18,9 @@
     <None Include="metapad.ico">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="accelerators.rc2">
+      <Filter>Resource Files</Filter>
+    </None>
     <None Include="drop_arrow.bmp">
       <Filter>Resource Files</Filter>
     </None>

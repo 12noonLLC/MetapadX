@@ -129,6 +129,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <None Include="12noon.ico" />
+    <None Include="accelerators.rc2" />
     <None Include="drop_arrow.bmp" />
     <None Include="linkhand.cur" />
     <None Include="metapad.ico" />
