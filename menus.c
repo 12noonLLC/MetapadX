@@ -103,9 +103,11 @@ void PopulateFavourites(void) {
 
 	//The names in the favourites file, each ending in a null character, with another after the last.
 	//Each is read where it is: a name can be longer than any buffer of ours.
+	//The menu lists as many as the favourites' command IDs allow (99, separators included): past them
+	//are the IDs of other commands.
 	if (szBuffer && GetPrivateProfileString(GetString(STR_FAV_APPNAME), NULL, NULL, szBuffer, 0xffff, SCNUL(szFav))) {
 		bHasFaves = TRUE;
-		for (szName = szBuffer, cnt = accel = 1; *szName /*&& cnt <= MAXFAVES*/; szName += lstrlen(szName) + 1) {
+		for (szName = szBuffer, cnt = accel = 1; *szName && ID_FAV_RANGE_BASE + cnt <= ID_FAV_RANGE_MAX; szName += lstrlen(szName) + 1) {
 			if (lstrcmp(szName, _T("-")) == 0) {
 				mio.fType = MFT_SEPARATOR;
 				InsertMenuItem(hsub, cnt + 3, TRUE, &mio);

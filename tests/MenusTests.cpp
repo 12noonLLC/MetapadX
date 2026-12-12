@@ -119,6 +119,20 @@ namespace metapad_tests
 			Assert::AreEqual(L"&2 Plan", ItemText(5).c_str());
 		}
 
+		// The favorites have 99 command IDs. Past them are the IDs of Options > Transparent and the macros.
+		TEST_METHOD(TheMenuStopsAt99Entries)
+		{
+			wchar_t name[8];
+			for (int i = 1; i <= 105; i++) {
+				StringCchPrintfW(name, ARRAYSIZE(name), L"F%03d", i);
+				Store(name, L"C:\\Notes.txt");
+			}
+			PopulateFavourites();
+			Assert::AreEqual(4 + 99, GetMenuItemCount(m_favorites));
+			Assert::AreEqual(L"99 F099", ItemText(102).c_str());
+			Assert::IsTrue(GetMenuItemID(m_favorites, 102) == (UINT)ID_FAV_RANGE_MAX);
+		}
+
 		// A name longer than Metapad X's scratch buffer (32,767 characters) is cut off in the menu.
 		TEST_METHOD(ANameTooLongForTheMenuIsCutOff)
 		{
