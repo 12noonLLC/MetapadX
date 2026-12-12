@@ -29,11 +29,7 @@
 
 #include "pch.h"
 
-#if defined(__MINGW32__) && !defined(__MINGW64_VERSION_MAJOR)
- #define PROPSHEETHEADER_V1_SIZE 40
-#elif !defined(__MINGW32__)
- #include "include/w32crt.h"
-#endif
+#include "include/w32crt.h"
 
 //#pragma comment(linker, "/OPT:NOWIN98" )
 

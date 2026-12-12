@@ -32,7 +32,7 @@
 #include <commdlg.h>
 //The Rich Edit 4.1+ control (RICHEDIT50W), part of Windows. Loaded from System32 only.
 #define STR_RICHDLL _T("msftedit.dll")
-#if !defined(UNICODE) && !defined(__MINGW64_VERSION_MAJOR)
+#ifndef UNICODE
 extern long _ttol(const TCHAR*);
 extern int _ttoi(const TCHAR*);
 #endif

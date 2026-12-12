@@ -39,14 +39,8 @@
 #define MIN(x,y)		((x)<(y)?(x):(y))
 #define WIDTH(x)		(x.right - x.left + 1)
 #define HEIGHT(x)		(x.bottom - x.top + 1)
-//The number of elements of an array. The MinGW build fails to compile when x is a pointer
-//(see unix/mingw-build.sh): sizeof would give the size of the pointer.
-#if defined(__GNUC__) && !defined(__cplusplus)
-#define ARRLEN_IS_ARRAY(x)	(0 * sizeof(struct { int not_an_array : 1 - 2 * __builtin_types_compatible_p(__typeof__(x), __typeof__(&(x)[0])); }))
-#else
-#define ARRLEN_IS_ARRAY(x)	0
-#endif
-#define ARRLEN(x)		(sizeof(x)/sizeof(*(x)) + ARRLEN_IS_ARRAY(x))
+//The number of elements of an array. Not for a pointer: sizeof would give the size of the pointer.
+#define ARRLEN(x)		(sizeof(x)/sizeof(*(x)))
 
 //The length of gTmpBuf, scratch space for the UI code (declared in globals.h)
 #define GTMPBUF_LEN		MAX(MAX(MAXFN*2+MAXSTRING*2,MAXMACRO),MAX(MAXFIND,MAXINSERT))

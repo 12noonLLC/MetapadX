@@ -6,8 +6,8 @@ built-in string with that ID (see LoadLng and GetString in strings.c). The templ
 lists every string a plugin may replace, in English, so it must follow the string
 table. After changing a string that users see, run:
 
-    unix/lng-template.py            # rewrite english-template.lng
-    unix/lng-template.py --check    # only verify (exit 1 if out of date)
+    tools/lng-template.py            # rewrite english-template.lng
+    tools/lng-template.py --check    # only verify (exit 1 if out of date)
 
 Left out: the strings a plugin cannot replace (NONLOCALIZED_BASE to NONLOCALIZED_END in
 resource.h: setting names, the About box), empty entries, and a menu item's shortcut
@@ -130,6 +130,6 @@ if OUT.exists() and OUT.read_bytes() == new:
     print(f"english-template.lng is up to date ({len(lines) - 3} strings)")
     sys.exit(0)
 if "--check" in sys.argv:
-    sys.exit("english-template.lng is out of date: run unix/lng-template.py")
+    sys.exit("english-template.lng is out of date: run tools/lng-template.py")
 OUT.write_bytes(new)
 print(f"english-template.lng rewritten ({len(lines) - 3} strings)")

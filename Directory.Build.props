@@ -20,7 +20,6 @@
 		A C++ project does not read the properties above by itself: they reach the code and metapad.rc
 		as these macros (see include/consts.h). The copyright sign is written as an escape, as the
 		code and the resource compiler read their text in different code pages.
-		unix/version-macros.py reads them too, for the builds that do not use MSBuild.
 	-->
 	<PropertyGroup>
 		<MetapadVersionMacros>VI_VERSION="$(VersionPrefix)";VI_VERVI=$(FileVersion.Replace('.', ','));VI_BUILDER="$(Company)";VI_COPY_OWNER="$(Copyright.Replace('©', '\xa9'))";VI_URL_COMPANY="$(PackageProjectUrl)"</MetapadVersionMacros>

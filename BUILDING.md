@@ -58,11 +58,11 @@ Every string copy, concatenation and format names the size of its destination:
 - Strings: the `StringCch...` functions of `strsafe.h`. `pch.h` includes it last, which marks
   the unbounded functions (`lstrcpy`, `lstrcat`, `wsprintf`, `wcscpy`, `sprintf`...) as
   deprecated. Both projects treat warnings C4995 (a function `strsafe.h` deprecates) and C4996
-  (a deprecated C runtime or Windows function) as errors, and MinGW-w64 refuses them outright.
+  (a deprecated C runtime or Windows function) as errors.
 - Memory: `memcpy_s`; a structure is copied by assignment.
-- Sizes: `ARRLEN(array)` gives an array's size in characters. With GCC it does not compile when
-  given a pointer, whose size is that of the pointer, not of its buffer: the MinGW-w64 check
-  catches that. A pointer's size comes from its allocation (`GTMPBUF_LEN` for `gTmpBuf`, for one).
+- Sizes: `ARRLEN(array)` gives an array's size in characters. Never give it a pointer, whose size
+  is that of the pointer, not of its buffer. A pointer's size comes from its allocation
+  (`GTMPBUF_LEN` for `gTmpBuf`, for one).
 
 ## Configurations
 
@@ -239,41 +239,19 @@ C++". Build the solution for x64, then run the tests from **Test > Test Explorer
 them with `vstest.console.exe` on every push, for Debug and Release; a failed test fails the
 build, and each failure is shown on the run's summary page.
 
-The tests cover the code that does not need the main window: text encodings and line endings
-(`encoding.c`), DPI scaling and fonts (`dpi.c`), escape sequences and the string table
-(`strings.c`), and Replace All's string replacement (`file_utils.c`). The test DLL compiles
+The tests cover text encodings and line endings (`encoding.c`), DPI scaling and fonts
+(`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
+replacement (`file_utils.c`), line counting (`lines.c`), the Favorites menu (`menus.c`), and
+settings kept in an INI file (`settings_load.c` and `settings_save.c`). The test DLL compiles
 those files itself, with `tests/stubs.c` standing in for the rest of the program.
 `tests/test_hooks.h` is force-included ahead of them, so that an error message box records
 the message instead (a test can check it was reported) and never waits for a click.
 
-To test more of a file, add it to the project's `ClCompile` items and to `unix/mingw-test.sh`,
-and stub in `tests/stubs.c` whatever it calls that the tests do not link.
-
-On Linux, `unix/mingw-test.sh` builds the same tests with MinGW-w64, using a small stand-in for
-the framework's header (`tests/shim/`), and runs them under Wine (`wine64` package):
-
-```bash
-unix/mingw-test.sh            # all tests
-unix/mingw-test.sh Replace    # tests whose Class::Method name contains "Replace"
-```
-
-Some tests create (hidden) windows. The script runs Wine with its null graphics driver, so
-they need no display. It sets that in its own Wine prefix (`obj/mingw-test/wineprefix`) only:
-with a `WINEPREFIX` of your own, run it where Wine has a display.
+To test another file, add it to the project's `ClCompile` items, and stub in `tests/stubs.c`
+whatever it calls that the tests do not link.
 
 Resources the tests load (the app icon) are in `tests/TestResources.rc`, compiled into the
 tests' own module.
-
-## Compile check on Linux (MinGW-w64)
-
-`unix/mingw-build.sh` cross-compiles with MinGW-w64 to catch compile and link errors
-without Windows. It covers x64 only (MinGW has no ARM64 target here). MSVC remains
-the release compiler. MinGW's `libuser32.a` lacks a few Windows 10 exports, so the
-script makes a small import library for them.
-
-```bash
-unix/mingw-build.sh
-```
 
 ## Version and name
 
@@ -282,8 +260,7 @@ projects: `VersionPrefix` (A.B.C), `Company`, `Copyright`, and `PackageProjectUr
 company's web site). The copyright year runs to the year of the build. A C++ project does not
 read these properties by itself, so `Directory.Build.props` passes them to the compiler and the
 resource compiler as macros (`MetapadVersionMacros`: `VI_VERSION`, `VI_VERVI`, `VI_BUILDER`,
-`VI_COPY_OWNER`, and `VI_URL_COMPANY`). The MinGW-w64 scripts take the same macros from
-`unix/version-macros.py`, which reads `Directory.Build.props`.
+`VI_COPY_OWNER`, and `VI_URL_COMPANY`).
 
 The product name and the program's file name are in `include/consts.h` (`VI_NAME` and
 `VI_FILENAME`), with the original authors' copyright notices. The version resource, window
@@ -300,18 +277,20 @@ The built-in strings live in `strings.c`, in one array, with a delta-encoded lis
 IDs (`stringsidx`) beside it. The two must stay in step. After adding, removing or
 renumbering a string, regenerate the list:
 
-```bash
-unix/strings-index.py
+```powershell
+python tools/strings-index.py
 ```
 
-`unix/mingw-build.sh` runs `unix/strings-index.py --check` and fails if the list is out of date.
+CI runs it with `--check`, and fails if the list is out of date.
 
 `english-template.lng`, the file translators start from, lists the strings a language plugin
 may replace. It is generated from the table, so after changing a string that users see, run:
 
-```bash
-unix/lng-template.py
+```powershell
+python tools/lng-template.py
 ```
+
+CI checks the template the same way.
 
 A language plugin replaces strings by ID, and plugins made for metapad 3.7 still load. So when
 a string's meaning changes, not just its wording, give it a new ID and retire the old one:

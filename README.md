@@ -16,8 +16,8 @@ modernized fork of [metapad](https://github.com/sobitcorp/metapad).
 
 ## Building
 
-See [BUILDING.md](BUILDING.md): Visual Studio 2026 (`MetapadX.slnx`), or MinGW-w64 on Linux,
-and how the Microsoft Store package is made.
+See [BUILDING.md](BUILDING.md): Visual Studio 2026 (`MetapadX.slnx`), and how the Microsoft
+Store package is made.
 
 ## Regenerating the icon images
 

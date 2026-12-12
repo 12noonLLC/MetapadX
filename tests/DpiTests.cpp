@@ -26,7 +26,7 @@
 #include "metapad_api.h"
 #include "test_resources.h"
 
-extern "C" IMAGE_DOS_HEADER __ImageBase;	// this module: the DLL, or the MinGW tests' .exe
+extern "C" IMAGE_DOS_HEADER __ImageBase;	// this module: the tests' DLL
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace metapad_tests;

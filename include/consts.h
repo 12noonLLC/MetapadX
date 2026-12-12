@@ -37,7 +37,7 @@
 //The version, the company, and its copyright notice and web site come from Directory.Build.props,
 //which defines these macros for the compiler and the resource compiler.
 #if !defined(VI_VERSION) || !defined(VI_VERVI) || !defined(VI_BUILDER) || !defined(VI_COPY_OWNER) || !defined(VI_URL_COMPANY)
-#error Directory.Build.props defines the version and company macros: build with MSBuild, or see unix/version-macros.py
+#error Directory.Build.props defines the version and company macros: build with MSBuild
 #endif
 #define VI_VER		VI_VERSION VI_BUILD
 //Language plugins built for metapad 3.7 still fit this string table, so keep accepting them.

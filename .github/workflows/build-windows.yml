@@ -41,6 +41,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # strings.c's list of string IDs and english-template.lng are generated from the string table.
+      - name: Check generated files
+        if: matrix.platform == 'x64'
+        shell: pwsh
+        run: |
+          python -I tools/strings-index.py --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -I tools/lng-template.py --check
+
       - name: Locate toolchain
         shell: pwsh
         run: |

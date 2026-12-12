@@ -1,9 +1,3 @@
-/Output
-/Objects
-Makefile.win
-metapad.layout
-metapad.dev
-
 # Visual Studio build output and per-user state
 /bin/
 /obj/

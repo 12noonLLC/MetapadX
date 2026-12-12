@@ -14,8 +14,8 @@ in encoding.c): the first value is the first ID (0, the empty entry before the f
 "\\0"), and each later value is `id[i] - id[i-1] - 1`. The table and the index must
 stay in step. After adding, removing or renumbering a string, run:
 
-    unix/strings-index.py            # rewrite stringsidx in strings.c
-    unix/strings-index.py --check    # only verify (exit 1 if out of date)
+    tools/strings-index.py            # rewrite stringsidx in strings.c
+    tools/strings-index.py --check    # only verify (exit 1 if out of date)
 
 Both branches of an `#ifdef UNICODE ... #else ... #endif` block in the table must
 yield the same IDs, since one index serves both.
@@ -85,6 +85,6 @@ if current.group(0) == line:
     print(f"stringsidx is up to date ({len(ids)} entries)")
     sys.exit(0)
 if "--check" in sys.argv:
-    sys.exit(f"stringsidx is out of date ({len(ids)} entries): run unix/strings-index.py")
+    sys.exit(f"stringsidx is out of date ({len(ids)} entries): run tools/strings-index.py")
 SRC.write_bytes(pat.sub(lambda _: line, text, count=1).replace("\n", eol).encode("latin-1"))
 print(f"stringsidx rewritten ({len(ids)} entries)")
