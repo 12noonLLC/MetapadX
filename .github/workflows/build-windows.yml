@@ -116,6 +116,16 @@ jobs:
           Write-Host "::notice title=Size $env:PLATFORM::MetapadX.exe, $([Math]::Round((Get-Item $exe).Length / 1KB)) KB"
           $vi = (Get-Item $exe).VersionInfo
           Write-Host "::notice title=Version resource $env:PLATFORM::$($vi.FileDescription) | $($vi.ProductName) $($vi.ProductVersion) | file $($vi.FileVersion) | $($vi.CompanyName) | $($vi.OriginalFilename) | $($vi.LegalCopyright)"
+          # The program's manifest: the build gives it the identity 12noon.MetapadX and the version in
+          # Directory.Build.props (AssemblyIdentity in MetapadX.vcxproj).
+          $prefix = ([xml](Get-Content Directory.Build.props -Raw)).SelectSingleNode('/Project/PropertyGroup/VersionPrefix').InnerText
+          $mt = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\mt.exe" | Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          & $mt.FullName -nologo "-inputresource:$exe;#1" -out:MetapadX.exe.manifest
+          if ($LASTEXITCODE) { Write-Host "::error::The manifest could not be read from MetapadX.exe"; exit 1 }
+          $identity = ([xml](Get-Content MetapadX.exe.manifest -Raw)).DocumentElement.FirstChild
+          $id = "$($identity.LocalName) $($identity.GetAttribute('name')) $($identity.GetAttribute('version'))"
+          if ($id -ne "assemblyIdentity 12noon.MetapadX $prefix.0") { Write-Host "::error::The manifest's first element is '$id', not the identity 12noon.MetapadX $prefix.0"; exit 1 }
+          Write-Host "::notice title=Manifest $env:PLATFORM::$id"
 
       # The Microsoft Store package (see package/ and BUILDING.md).
       - name: MSIX package

@@ -291,7 +291,10 @@ The product name and the program's file name are in `include/consts.h` (`VI_NAME
 `VI_FILENAME`), with the original authors' copyright notices. The version resource, window
 titles, and About box use all of these. `VI_VER` is `VersionPrefix` (`4.0.0`), and the
 release tag is `v` and `VersionPrefix` (`v4.0.0`). `VersionPrefix` is also the Store
-package's version, with a fourth part of 0 (see "Microsoft Store package").
+package's version, with a fourth part of 0 (see "Microsoft Store package"), and the version
+in the program's manifest, which `AssemblyIdentity` in `MetapadX.vcxproj` adds.
+`metapad.manifest` has no identity of its own, since the manifest tool stops when the two
+versions differ. A release changes only `VersionPrefix`.
 
 `VI_VERSYNC` stays `3.7`: it is the string-table version that metapad language plugins are
 checked against, and plugins built for metapad 3.7 still fit.

@@ -84,6 +84,9 @@
       <!-- DPI awareness (per-monitor v2) is declared in metapad.manifest: this keeps the
            manifest tool from adding its own. -->
       <EnableDpiAwareness>false</EnableDpiAwareness>
+      <!-- The program's identity in its manifest (the manifest tool's /identity), with the version
+           in Directory.Build.props, so a release changes only VersionPrefix. -->
+      <AssemblyIdentity>12noon.MetapadX, type=win32, version=$(VersionPrefix).0</AssemblyIdentity>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(MetapadDebug)'=='true'">
