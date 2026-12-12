@@ -17,6 +17,16 @@
 	</PropertyGroup>
 
 	<!--
+		The build's output, outside the repository, as in 12noon's other projects:
+		bin\<project>\<Platform>\<Configuration>\ and obj\<project>\<Platform>\<Configuration>\
+		(OutDir and IntDir in each .vcxproj), and the Store packages (package/make-msix.ps1).
+	-->
+	<PropertyGroup>
+		<ArtifactsPath>C:\VSIntermediate\MetapadX\artifacts\</ArtifactsPath>
+		<BaseIntermediateOutputPath>$(ArtifactsPath)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+	</PropertyGroup>
+
+	<!--
 		A C++ project does not read the properties above by itself: they reach the code and metapad.rc
 		as these macros (see include/consts.h). The copyright sign is written as an escape, as the
 		code and the resource compiler read their text in different code pages.

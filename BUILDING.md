@@ -38,7 +38,11 @@ Open `MetapadX.slnx`, pick a configuration and platform, and build. Or from a De
 msbuild MetapadX.slnx -p:Configuration=Release -p:Platform=x64
 ```
 
-Output: `bin\<Platform>\<Configuration>\MetapadX.exe` (plus `MetapadX.pdb`).
+Output: `C:\VSIntermediate\MetapadX\artifacts\bin\MetapadX\<Platform>\<Configuration>\MetapadX.exe`
+(plus `MetapadX.pdb`). As in 12noon's other projects, the build writes outside the repository,
+to `ArtifactsPath` in `Directory.Build.props`: `bin\<project>\` for the programs (the unit tests
+are `MetapadX.Tests`), `obj\<project>\` for the intermediate files, and `package\` for the
+Store packages.
 
 The Visual C++ runtime is linked in, and the Universal C runtime, which is part of Windows 10
 and later, is used from Windows (the "hybrid" C runtime). So the executable runs without the
@@ -162,7 +166,7 @@ package (`GetCurrentPackageFullName`):
 |---|---|
 | `AppxManifest.xml` | The package manifest: identity, Start menu entry, file types, alias |
 | `Assets/` | Its images, made by `make-assets.py` (see [App icon](#app-icon)) |
-| `make-msix.ps1` | Makes `bin\msix\MetapadX_<version>_<arch>.msix` for one platform |
+| `make-msix.ps1` | Makes `package\MetapadX_<version>_<arch>.msix` in the artifacts folder for one platform |
 | `make-store-upload.ps1` | Bundles both platforms and their symbols into the `.msixupload` for Partner Center |
 | `store/AppTileIcon.png` | The Store listing's 1:1 app tile icon (300 × 300), uploaded in Partner Center under Store listings > Store logos; the Store shows it instead of the package's images |
 

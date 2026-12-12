@@ -2,7 +2,7 @@
 # Store listing and the website. CI runs it on a manual run of the Windows build
 # (see BUILDING.md); it needs an interactive desktop.
 #
-#   .\package\take-screenshots.ps1 -Exe bin\x64\Release\MetapadX.exe -OutDir screenshots
+#   .\package\take-screenshots.ps1 -Exe C:\VSIntermediate\MetapadX\artifacts\bin\MetapadX\x64\Release\MetapadX.exe -OutDir screenshots
 #
 # Writes to OutDir:
 #   main-window.png               the window, with the editor font set to Consolas 11 pt

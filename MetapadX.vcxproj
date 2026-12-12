@@ -43,8 +43,9 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <TargetName>MetapadX</TargetName>
-    <OutDir>$(MSBuildProjectDirectory)\bin\$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\obj\$(Platform)\$(Configuration)\</IntDir>
+    <!-- ArtifactsPath and BaseIntermediateOutputPath are in Directory.Build.props. -->
+    <OutDir>$(ArtifactsPath)bin\$(MSBuildProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(BaseIntermediateOutputPath)$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>$(MetapadDebug)</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup>

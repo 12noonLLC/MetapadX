@@ -46,8 +46,9 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <TargetName>MetapadX.Tests</TargetName>
-    <OutDir>$(MSBuildProjectDirectory)\..\bin\tests\$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\..\obj\tests\$(Platform)\$(Configuration)\</IntDir>
+    <!-- ArtifactsPath and BaseIntermediateOutputPath are in Directory.Build.props. -->
+    <OutDir>$(ArtifactsPath)bin\$(MSBuildProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(BaseIntermediateOutputPath)$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>$(MetapadDebug)</LinkIncremental>
     <!-- The C++ Unit Test Framework, part of Visual Studio's "Desktop development with C++". -->
     <UnitTestDir>$(VCInstallDir)Auxiliary\VS\UnitTest\</UnitTestDir>
