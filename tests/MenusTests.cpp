@@ -19,7 +19,8 @@
 /*                                                                          */
 /****************************************************************************/
 
-// Tests for menus.c: the Favorites menu, filled from the names in the favorites file.
+// Tests for menus.c: the menu bar's order, and the Favorites menu, filled from the names in the
+// favorites file.
 
 #include "metapad_api.h"
 
@@ -54,22 +55,22 @@ namespace metapad_tests
 		{
 			wchar_t dir[MAX_PATH], file[MAX_PATH];
 			TestResetGlobals();
-			TestOptions()->bRecentOnOwn = FALSE;	// so the Favorites menu is the third
+			TestOptions()->bRecentOnOwn = FALSE;	// so the Favorites menu is the second
 			Assert::IsTrue(GetTempPathW(ARRAYSIZE(dir), dir) != 0);
 			Assert::IsTrue(GetTempFileNameW(dir, L"mpx", 0, file) != 0);
 			m_file = file;
 			TestUseFavoritesFile(file);
 
-			// A menu bar like Metapad X's: File, Edit, and Favorites, which has four items of its own.
+			// A menu bar like Metapad X's: File, Favorites, which has four items of its own, and Edit.
 			HMENU bar = CreateMenu();
 			AppendMenuW(bar, MF_POPUP, (UINT_PTR)CreatePopupMenu(), L"File");
-			AppendMenuW(bar, MF_POPUP, (UINT_PTR)CreatePopupMenu(), L"Edit");
 			m_favorites = CreatePopupMenu();
 			AppendMenuW(m_favorites, MF_STRING, 1, L"Add to Favorites");
 			AppendMenuW(m_favorites, MF_STRING, 2, L"Edit Favorites");
 			AppendMenuW(m_favorites, MF_STRING, 3, L"Reload Favorites");
 			AppendMenuW(m_favorites, MF_SEPARATOR, 0, nullptr);
 			AppendMenuW(bar, MF_POPUP, (UINT_PTR)m_favorites, L"Favorites");
+			AppendMenuW(bar, MF_POPUP, (UINT_PTR)CreatePopupMenu(), L"Edit");
 			m_window = CreateWindowExW(0, L"STATIC", L"", WS_OVERLAPPEDWINDOW, 0, 0, 200, 200, nullptr, bar, nullptr, nullptr);
 			Assert::IsTrue(m_window != nullptr);
 			TestSetMainWindow(m_window);
@@ -145,6 +146,92 @@ namespace metapad_tests
 			Assert::IsTrue(text.size() > 4000 && text.size() < name.size());
 			Assert::IsTrue(text == L"&1 " + name.substr(0, text.size() - 3));
 			Assert::AreEqual(L"&2 Plan", ItemText(5).c_str());
+		}
+	};
+
+	TEST_CLASS(MenuBarTests)
+	{
+		HWND m_window = nullptr;
+
+		/** A menu bar as LocalizeMenu makes Metapad X's from its resource: File, Edit, Favorites, Options, and Help. */
+		static HMENU MakeMenuBar()
+		{
+			HMENU bar = CreateMenu();
+			for (const wchar_t* name : { L"File", L"Edit", L"Favorites", L"Options", L"Help" }) {
+				HMENU sub = CreatePopupMenu();
+				AppendMenuW(sub, MF_STRING, 1, name);
+				AppendMenuW(bar, MF_POPUP, (UINT_PTR)sub, name);
+			}
+			return bar;
+		}
+
+		/** The name of the menu bar's menu at a position. */
+		static std::wstring NameAt(HMENU bar, int pos)
+		{
+			wchar_t name[64] = L"";
+			GetMenuStringW(bar, pos, name, ARRAYSIZE(name), MF_BYPOSITION);
+			return name;
+		}
+
+	public:
+		TEST_METHOD_INITIALIZE(ResetTheGlobals)
+		{
+			TestResetGlobals();
+		}
+
+		TEST_METHOD_CLEANUP(DestroyTheMainWindow)
+		{
+			TestSetMainWindow(nullptr);
+			if (m_window)
+				DestroyWindow(m_window);	// and its menus
+			m_window = nullptr;
+		}
+
+		TEST_METHOD(FavoritesMovesNextToFile)
+		{
+			HMENU bar = MakeMenuBar();
+			HMENU favorites = GetSubMenu(bar, 2);
+			MoveFavouritesMenu(bar);
+			Assert::AreEqual(5, GetMenuItemCount(bar));
+			const wchar_t* order[] = { L"File", L"Favorites", L"Edit", L"Options", L"Help" };
+			for (int pos = 0; pos < 5; pos++)
+				Assert::AreEqual(order[pos], NameAt(bar, pos).c_str());
+			Assert::IsTrue(GetSubMenu(bar, 1) == favorites, L"The Favorites menu itself moves, with its items");
+			DestroyMenu(bar);
+		}
+
+		TEST_METHOD(TheMenuPositionsFollowTheSettings)
+		{
+			for (int recentOnOwn = 0; recentOnOwn < 2; recentOnOwn++) {
+				for (int faves = 0; faves < 2; faves++) {
+					// The menu bar as CreateMainMenu arranges it for these settings.
+					TestResetGlobals();
+					TestOptions()->bRecentOnOwn = recentOnOwn;
+					TestOptions()->bFaves = faves;
+					HMENU bar = MakeMenuBar();
+					MoveFavouritesMenu(bar);
+					m_window = CreateWindowExW(0, L"STATIC", L"", WS_OVERLAPPEDWINDOW, 0, 0, 200, 200, nullptr, bar, nullptr, nullptr);
+					Assert::IsTrue(m_window != nullptr);
+					TestSetMainWindow(m_window);
+					if (recentOnOwn)
+						FixMRUMenus();	// puts Recent Files after File
+					if (!faves)
+						DeleteMenu(bar, TestFavoritesMenuPosition(), MF_BYPOSITION);
+
+					std::wstring when = std::wstring(recentOnOwn ? L"Recent Files on its own" : L"Recent Files in File") +
+						(faves ? L", with Favorites" : L", without Favorites");
+					Assert::AreEqual(4 + recentOnOwn + faves, GetMenuItemCount(bar), when.c_str());
+					Assert::AreEqual(L"File", NameAt(bar, 0).c_str(), when.c_str());
+					if (faves)
+						Assert::AreEqual(L"Favorites", NameAt(bar, TestFavoritesMenuPosition()).c_str(), when.c_str());
+					Assert::AreEqual(L"Edit", NameAt(bar, TestEditMenuPosition()).c_str(), when.c_str());
+					Assert::AreEqual(L"Help", NameAt(bar, GetMenuItemCount(bar) - 1).c_str(), when.c_str());
+
+					TestSetMainWindow(nullptr);
+					DestroyWindow(m_window);
+					m_window = nullptr;
+				}
+			}
 		}
 	};
 }

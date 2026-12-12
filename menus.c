@@ -252,6 +252,27 @@ void FixMRUMenus(void)
 	DrawMenuBar(hwnd);
 }
 
+/**
+ * Moves the Favorites menu from after Edit, where the menu resource has it, to after File, next to
+ * the other menus that open a file (Recent Files goes between them when it is a menu of its own).
+ * The resource keeps the old order because LocalizeMenu names the menus by position, and language
+ * plugins translate those names: IDM_MENU_BASE+20 is Edit's, +30 Favorites'.
+ * @param hmenu The menu bar, as LocalizeMenu made it: File, Edit, Favorites, Options, Help.
+ */
+void MoveFavouritesMenu(HMENU hmenu) {
+	TCHAR szName[128];
+	MENUITEMINFO mio;
+
+	mio.cbSize = sizeof(MENUITEMINFO);
+	mio.fMask = MIIM_FTYPE | MIIM_STATE | MIIM_ID | MIIM_SUBMENU | MIIM_STRING | MIIM_DATA;
+	mio.dwTypeData = szName;
+	mio.cch = ARRLEN(szName);
+	if (!GetMenuItemInfo(hmenu, 2, TRUE, &mio))
+		return;
+	RemoveMenu(hmenu, 2, MF_BYPOSITION);	//keeps the menu itself, which goes back in at 1
+	InsertMenuItem(hmenu, 1, TRUE, &mio);
+}
+
 BOOL CreateMainMenu(HWND hwnd) {
 	MENUITEMINFO mio;
 	HMENU hmenu, hsub, hmold = GetMenu(hwnd);
@@ -260,6 +281,7 @@ BOOL CreateMainMenu(HWND hwnd) {
 		ReportLastError();
 		return FALSE;
 	}
+	MoveFavouritesMenu(hmenu);	//Options and Help stay at 3 and 4, where the code below finds them
 	SetMenu(hwnd, hmenu);
 	mio.cbSize = sizeof(MENUITEMINFO);
 	if (HaveLanguagePlugin()) {

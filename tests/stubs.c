@@ -39,6 +39,7 @@
 #include "../include/globals.h"
 #include "../include/resource.h"
 #include "../include/macros.h"
+#include "../include/consts.h"
 #include "test_support.h"
 
 TCHAR gTmpBuf[GTMPBUF_LEN];	//defined in metapad.c, which the tests do not compile
@@ -61,6 +62,7 @@ void TestResetGlobals(void)
 	globalHeap = GetProcessHeap();
 	hinstThis = GetModuleHandle(NULL);
 	hwnd = client = status = toolbar = hdlgFind = NULL;
+	hrecentmenu = NULL;	//FixMRUMenus destroys the one it made before
 	gbNT = TRUE;
 	nFormat = FC_ENC_ANSI | (FC_LFMT_DOS << 16);
 	randVal = 1;
@@ -109,6 +111,16 @@ void TestUseFavoritesFile(LPCWSTR path)
 option_struct* TestOptions(void)
 {
 	return &options;
+}
+
+int TestFavoritesMenuPosition(void)
+{
+	return MPOS_FAVE;
+}
+
+int TestEditMenuPosition(void)
+{
+	return MPOS_EDIT;
 }
 
 void TestSetEditor(HWND edit, BOOL wordWrap)

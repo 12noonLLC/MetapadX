@@ -264,7 +264,8 @@ page.
 
 The tests cover text encodings and line endings (`encoding.c`), DPI scaling and fonts
 (`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
-replacement (`file_utils.c`), line counting (`lines.c`), the Favorites menu (`menus.c`),
+replacement (`file_utils.c`), line counting (`lines.c`), the menu bar's order and the
+Favorites menu (`menus.c`),
 settings kept in an INI file (`settings_load.c` and `settings_save.c`), and the keyboard
 shortcuts (`accelerators.rc2`). The test DLL compiles those files itself, with
 `tests/stubs.c` standing in for the rest of the program.

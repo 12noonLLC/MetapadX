@@ -212,6 +212,7 @@ void PopulateFavourites(void);
 void PopulateMRUList(void);
 void FixReadOnlyMenu(void);
 void FixMRUMenus(void);
+void MoveFavouritesMenu(HMENU hmenu);
 BOOL CreateMainMenu(HWND hwnd);
 
 
