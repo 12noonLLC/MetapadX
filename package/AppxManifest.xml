@@ -2,8 +2,8 @@
 <!--
   Metapad X - Copyright (C) 2026 12noon LLC - GPLv3 or later (see LICENSE.txt)
 
-  The MSIX package manifest. package/make-msix.ps1 fills in $VERSION$ (from VI_VERVI in
-  include/consts.h) and $ARCH$ (x64 or arm64).
+  The MSIX package manifest. package/make-msix.ps1 fills in $VERSION$ (VersionPrefix in
+  Directory.Build.props, with a fourth part of 0) and $ARCH$ (x64 or arm64).
 
   Identity and PublisherDisplayName are the values Partner Center assigned to the app
   (Product management > Product identity); the Store refuses a package with any others.
