@@ -167,6 +167,7 @@ BOOL CALLBACK AboutPluginDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPAR
 BOOL CALLBACK GotoDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK AddFavDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK CPDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int AskAboutFile(WORD question, WORD details, const WORD* ids, int n, TASKDIALOG_COMMON_BUTTON_FLAGS flags);
 
 
 // editor.c //
@@ -251,6 +252,20 @@ void FreeRecovery(void);
 BOOL RecoverFrom(LPCTSTR path);
 void OfferRecovery(void);
 
+// file_watch.c //
+typedef struct {
+	DWORD sizeHigh, sizeLow;
+	FILETIME written;
+} FileStamp;
+BOOL StampOpenFile(HANDLE file, FileStamp* stamp);
+void WatchFile(const FileStamp* stamp);
+void StopWatchingFile(void);
+BOOL WatchedFileChanged(void);
+void CheckWatchedFile(void);
+void WatchedFileChecked(void);
+void OfferReload(void);
+int ConfirmReplaceFile(void);
+
 // theme.c //
 enum {	//the colours of ThemeColor
 	TC_CHROME, TC_CHROME_TEXT, TC_CHROME_TEXT_DISABLED, TC_CHROME_HOT, TC_CHROME_PRESSED, TC_CHROME_CHECKED, TC_CHROME_LINE,
@@ -298,6 +313,7 @@ void LaunchExternalViewer(int);
 
 // file_load.c //
 BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD format, LPTSTR* textOut);
+void ReloadFile(void);
 BOOL LoadFileFromMenu(WORD wMenu, BOOL bMRU);
 BOOL BrowseFile(HWND owner, LPCTSTR defExt, LPCTSTR defDir, LPCTSTR filter, BOOL load, BOOL bMRU, BOOL insert, LPTSTR* fileName);
 

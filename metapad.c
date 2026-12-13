@@ -167,6 +167,13 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		CleanUp();
 		PostQuitMessage(0);
 		break;
+	case WM_ACTIVATEAPP:	//also when the person comes back to the Find dialog
+		if (wParam)
+			CheckWatchedFile();
+		return DefWindowProc(hwndMain, Msg, wParam, lParam);
+	case WM_FILE_CHECKED:
+		WatchedFileChecked();
+		break;
 	case WM_ACTIVATE:
 		if (bLoading) break;
 		UpdateStatus(FALSE);
@@ -1365,9 +1372,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case ID_RELOAD_CURRENT:
 				if (!*SCNUL(szFile) || !SaveIfDirty()) break;
-				RestoreClientView(0, FALSE, TRUE, TRUE);
-				LoadFile(szFile, FALSE, FALSE, FALSE, 0, NULL);
-				RestoreClientView(0, TRUE, TRUE, TRUE);
+				ReloadFile();
 				break;
 /*#ifdef USE_RICH_EDIT
 //This is now done automatically in UpdateStatus(). (v3.7+)
@@ -1531,6 +1536,9 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case IDT_RECOVERY_OFFER:
 				OfferRecovery();
+				break;
+			case IDT_FILE_CHANGED:
+				OfferReload();
 				break;
 		}
 		break;

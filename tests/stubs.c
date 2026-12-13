@@ -24,7 +24,7 @@
  * @brief Stands in for the parts of metapad the unit tests do not link.
  *
  * The tests compile the files under test (encoding.c, dpi.c, strings.c, file_utils.c, lines.c,
- * menus.c, settings_load.c, settings_save.c, bookmark_store.c) but not metapad.c, file_load.c and the rest, which
+ * menus.c, settings_load.c, settings_save.c, bookmark_store.c, file_watch.c) but not metapad.c, file_load.c and the rest, which
  * need the main window. This file defines the few
  * functions of those the files under test call, and sets up metapad's globals.
  */
@@ -33,6 +33,7 @@
 #define _WIN32_WINNT 0x0A00	// Windows 10 and later
 
 #include <windows.h>
+#include <commctrl.h>
 #include <tchar.h>
 #include <strsafe.h>
 
@@ -48,6 +49,9 @@ static int nMessages;
 static WCHAR szLastMessage[1024];
 static WCHAR szTestIni[MAX_PATH];
 static WCHAR szTestFav[MAX_PATH];
+static WCHAR szTestFile[MAX_PATH];
+static int nAnswer;
+static WORD lastQuestion;
 
 int TestRecordMessage(const wchar_t* text, unsigned int type)
 {
@@ -67,6 +71,10 @@ void TestResetGlobals(void)
 	randVal = 1;
 	nMessages = 0;
 	szLastMessage[0] = L'\0';
+	szFile = NULL;
+	bLoading = FALSE;
+	nAnswer = IDCANCEL;
+	lastQuestion = 0;
 }
 
 void TestSetFileFormat(DWORD format)
@@ -105,6 +113,22 @@ void TestUseFavoritesFile(LPCWSTR path)
 {
 	StringCchCopyW(szTestFav, ARRAYSIZE(szTestFav), path ? path : L"");
 	szFav = path ? szTestFav : NULL;
+}
+
+void TestSetDocumentFile(LPCWSTR path)
+{
+	StringCchCopyW(szTestFile, ARRAYSIZE(szTestFile), path ? path : L"");
+	szFile = path ? szTestFile : NULL;
+}
+
+void TestSetAnswer(int button)
+{
+	nAnswer = button;
+}
+
+WORD TestLastQuestion(void)
+{
+	return lastQuestion;
 }
 
 option_struct* TestOptions(void)
@@ -153,6 +177,17 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 {
 	(void)szFilename; (void)bCreate; (void)bMRU; (void)insert; (void)format; (void)textOut;
 	return FALSE;
+}
+
+void ReloadFile(void)
+{
+}
+
+int AskAboutFile(WORD question, WORD details, const WORD* ids, int n, TASKDIALOG_COMMON_BUTTON_FLAGS flags)
+{
+	(void)details; (void)ids; (void)n; (void)flags;
+	lastQuestion = question;
+	return nAnswer;
 }
 
 void QueueUpdateStatus(void)

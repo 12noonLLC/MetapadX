@@ -57,10 +57,11 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `editor.c` | The editor control: creation, its window procedure, fonts, tab stops, Go To |
 | `find_dialog.c` | The Find and Replace dialogs |
 | `menus.c` | Main menu, recent files, favorites |
-| `dialogs.c` | About, Go To, Add Favorite and code page dialogs |
+| `dialogs.c` | About, Go To, Add Favorite, code page, and changed-file dialogs |
 | `settings_dialog.c` | The Settings dialog's pages |
 | `print.c` | Printing and page setup |
 | `file_load.c`, `file_save.c`, `file_utils.c` | Opening, saving, searching and replacing |
+| `file_watch.c` | Noticing that the open file changed outside the window |
 | `settings_load.c`, `settings_save.c` | Settings in the registry or the portable INI file |
 | `encoding.c` | Text encodings, line endings, base-N numbers |
 | `strings.c` | The string table, language plugins, escape sequences |
@@ -276,8 +277,9 @@ The tests cover text encodings and line endings (`encoding.c`), DPI scaling and 
 (`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
 replacement (`file_utils.c`), line counting (`lines.c`), the menu bar
 (`menu.rc2`) and the Recent Files and Favorites menus (`menus.c`),
-settings kept in an INI file (`settings_load.c` and `settings_save.c`), and the keyboard
-shortcuts (`accelerators.rc2`). The test DLL compiles those files itself, with
+settings kept in an INI file (`settings_load.c` and `settings_save.c`), the check for changes
+made to the open file outside the window (`file_watch.c`), and the keyboard shortcuts
+(`accelerators.rc2`). The test DLL compiles those files itself, with
 `tests/stubs.c` standing in for the rest of the program.
 `tests/test_hooks.h` is force-included ahead of them, so that an error message box records
 the message instead (a test can check it was reported) and never waits for a click.

@@ -71,6 +71,15 @@ LPVOID TestHeapAlloc(SIZE_T bytes);
 /** Frees memory the code under test allocated from metapad's heap. NULL is ignored. */
 void TestHeapFree(LPVOID p);
 
+/** Makes the document's file the one at path (the global "szFile"). NULL: a document without a file. */
+void TestSetDocumentFile(LPCWSTR path);
+
+/** Sets the button that answers the next questions about the document's file (AskAboutFile). */
+void TestSetAnswer(int button);
+
+/** The string ID of the last question asked about the document's file since the last reset, or 0. */
+WORD TestLastQuestion(void);
+
 /**
  * Makes the edit control metapad's editor (the global "client"), with word wrap on or off as metapad sees it
  * (bWordWrap), and has the code under test read its text afresh. NULL: no editor.

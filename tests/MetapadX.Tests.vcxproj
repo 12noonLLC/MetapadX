@@ -105,6 +105,7 @@
     <ClCompile Include="DpiTests.cpp" />
     <ClCompile Include="EncodingTests.cpp" />
     <ClCompile Include="FileUtilsTests.cpp" />
+    <ClCompile Include="FileWatchTests.cpp" />
     <ClCompile Include="LinesTests.cpp" />
     <ClCompile Include="MenusTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
@@ -126,6 +127,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\file_utils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\file_watch.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\lines.c">

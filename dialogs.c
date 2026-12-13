@@ -243,3 +243,44 @@ BOOL CALLBACK CPDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 			return FALSE;
 	}
 }
+
+/**
+ * Asks a question about the document's file.
+ * @param question The string that asks it, with the file's name.
+ * @param details The string that says what happened.
+ * @param ids The buttons' strings, which are their IDs too. The first is the default.
+ * @param n The number of buttons, at most 2.
+ * @param flags The buttons of Windows' own to add (TDCBF_).
+ * @return The button, or IDCANCEL.
+ */
+int AskAboutFile(WORD question, WORD details, const WORD* ids, int n, TASKDIALOG_COMMON_BUTTON_FLAGS flags)
+{
+	TCHAR title[MAX_PATH + 100], text[MAXSTRING], names[2][64];	//copies: a language plugin's strings share one buffer
+	TASKDIALOG_BUTTON buttons[2];
+	TASKDIALOGCONFIG tdc;
+	LPCTSTR name = lstrrchr(szFile, _T('\\'));
+	int i, button = IDCANCEL;
+
+	StringCchPrintf(title, ARRLEN(title), GetString(question), name ? name + 1 : szFile);
+	StringCchCopy(text, ARRLEN(text), GetString(details));
+	for (i = 0; i < n; i++) {
+		StringCchCopy(names[i], ARRLEN(names[i]), GetString(ids[i]));
+		buttons[i].nButtonID = ids[i];
+		buttons[i].pszButtonText = names[i];
+	}
+	ZeroMemory(&tdc, sizeof(tdc));
+	tdc.cbSize = sizeof(tdc);
+	tdc.hwndParent = hwnd;
+	tdc.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_POSITION_RELATIVE_TO_WINDOW;
+	tdc.dwCommonButtons = flags;
+	tdc.pszWindowTitle = GetString(STR_METAPAD);
+	tdc.pszMainIcon = TD_WARNING_ICON;
+	tdc.pszMainInstruction = title;
+	tdc.pszContent = text;
+	tdc.cButtons = n;
+	tdc.pButtons = buttons;
+	tdc.nDefaultButton = ids[0];
+	if (FAILED(TaskDialogIndirect(&tdc, &button, NULL, NULL)))
+		button = IDCANCEL;
+	return button;
+}

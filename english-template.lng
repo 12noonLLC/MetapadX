@@ -128,6 +128,14 @@
 229		Zoom Out
 230		Restore Default Zoom
 231		%d%%
+232		Reload %s?
+233		The file was changed outside this window.
+234		The file was changed outside this window. If you reload it, you lose your unsaved changes.
+235		&Reload
+236		Replace %s?
+237		The file was changed outside this window. If you replace it, those changes are lost.
+238		&Replace
+239		Save &As...
 441		Invalid code string length!
 442		Invalid code characters!
 490		Migration to INI completed.

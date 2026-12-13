@@ -127,6 +127,7 @@ void MakeNewFile(void) {
 	SwitchReadOnly(FALSE);
 	FREE(szFile);
 	FREE(szCaptionFile);
+	StopWatchingFile();
 	SetFileFormat(options.nFormat, 0);
 	bLoading = FALSE;
 	UpdateSavedInfo();

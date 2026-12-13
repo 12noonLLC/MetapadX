@@ -82,7 +82,8 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 	LPCTSTR tbuf = NULL;
 	TCHAR cPad = _T(' '), msgbuf[MAXFN + 40];
 	DWORD lChars, nCR, nLF, nStrays, nSub, cfmt = format ? format : nFormat;
-	BOOL b;
+	BOOL b, bStamped;
+	FileStamp stamp;
 	HCURSOR hcur = SetCursor(LoadCursor(NULL, IDC_WAIT));
 
 	if (!insert && !textOut)
@@ -156,6 +157,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 		}
 	}
 
+	bStamped = StampOpenFile(hFile, &stamp);	//before it is read: a change while it is read counts
 	if ((LONG)(lChars = LoadFileIntoBuffer(hFile, (LPBYTE*)&szBuffer, &cfmt)) < 0) {
 		CloseHandle(hFile);
 		bLoading = FALSE;
@@ -244,6 +246,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 				bLoading = FALSE;
 				UpdateSavedInfo();
 				RestoreBookmarks();
+				WatchFile(bStamped ? &stamp : NULL);
 			} else
 				MakeNewFile();
 		}
@@ -261,6 +264,13 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 }
 
 
+
+/** Loads the document's file again, in place of the text, and goes back to where the caret was. */
+void ReloadFile(void) {
+	RestoreClientView(0, FALSE, TRUE, TRUE);
+	LoadFile(szFile, FALSE, FALSE, FALSE, 0, NULL);
+	RestoreClientView(0, TRUE, TRUE, TRUE);
+}
 
 BOOL LoadFileFromMenu(WORD wMenu, BOOL bMRU) {
 	HMENU hmenu = GetMenu(hwnd);

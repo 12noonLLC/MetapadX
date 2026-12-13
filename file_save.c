@@ -96,6 +96,8 @@ BOOL SaveFile(LPCTSTR szFilename, BOOL bMRU) {
 		SetEndOfFile(hFile);
 		CloseHandle(hFile);
 		if (written != nBytes) {
+			if (szFile == szFilename)
+				WatchFile(NULL);	//the file changed, but it was Metapad X that changed it
 			ERROROUT(GetString(IDS_ERROR_LOCKED));
 			fail = TRUE;
 		}
@@ -117,6 +119,7 @@ BOOL SaveFile(LPCTSTR szFilename, BOOL bMRU) {
 		bLoading = FALSE;
 		UpdateSavedInfo();
 		BookmarksDocumentSaved();
+		WatchFile(NULL);
 	}
 	bLoading = FALSE;
 	UpdateStatus(TRUE);
@@ -185,6 +188,10 @@ BOOL SaveCurrentFile(void) {
 				return SaveCurrentFileAs();
 			}
 			return FALSE;
+		}
+		switch (ConfirmReplaceFile()) {
+			case IDNO: return SaveCurrentFileAs();
+			case IDCANCEL: return FALSE;
 		}
 		return SaveFile(szFile, FALSE);
 	} else

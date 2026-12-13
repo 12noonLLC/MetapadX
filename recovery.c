@@ -340,6 +340,7 @@ static void PutText(const RecoveryHeader* header)
 			SSTRCPY(szDir, szFile);
 			if (szDir && (pch = lstrrchr(szDir, _T('\\'))) != NULL)
 				*pch = _T('\0');
+			WatchFile(NULL);
 		}
 	}
 	bLoading = FALSE;

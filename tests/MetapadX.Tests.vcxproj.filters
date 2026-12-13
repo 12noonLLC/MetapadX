@@ -16,6 +16,7 @@
     <ClCompile Include="DpiTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="EncodingTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="FileUtilsTests.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="FileWatchTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="LinesTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="MenusTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="SettingsTests.cpp"><Filter>Tests</Filter></ClCompile>
@@ -27,6 +28,7 @@
     <ClCompile Include="..\dpi.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\encoding.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\file_utils.c"><Filter>Code under test</Filter></ClCompile>
+    <ClCompile Include="..\file_watch.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\lines.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\menus.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\settings_load.c"><Filter>Code under test</Filter></ClCompile>
