@@ -1,0 +1,195 @@
+/****************************************************************************/
+/*                                                                          */
+/*   metapad 3.6+                                                           */
+/*                                                                          */
+/*   Copyright (C) 2026 12noon LLC                                          */
+/*   Copyright (C) 2021 SoBiT Corp                                          */
+/*   Copyright (C) 2013 Mario Rugiero                                       */
+/*   Copyright (C) 1999-2011 Alexander Davidson                             */
+/*                                                                          */
+/*   This program is free software: you can redistribute it and/or modify   */
+/*   it under the terms of the GNU General Public License as published by   */
+/*   the Free Software Foundation, either version 3 of the License, or      */
+/*   (at your option) any later version.                                    */
+/*                                                                          */
+/*   This program is distributed in the hope that it will be useful,        */
+/*   but WITHOUT ANY WARRANTY; without even the implied warranty of         */
+/*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the          */
+/*   GNU General Public License for more details.                           */
+/*                                                                          */
+/*   You should have received a copy of the GNU General Public License      */
+/*   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
+/*                                                                          */
+/****************************************************************************/
+
+// The main window's menus. metapad.rc includes this file, and so do the unit tests' resources
+// (tests/TestResources.rc), so the tests check the menus the program uses (MenusTests.cpp).
+//
+// The order follows Microsoft's standard menus for programs that edit documents: File, Edit, View,
+// Tools, and Help.
+// https://learn.microsoft.com/windows/win32/uxguide/cmd-menus
+// - A menu has at most 25 items, not counting submenus, and a group at most seven.
+// - Tools opens with Alt+O: Alt+T is Title Case (accelerators.rc2).
+//
+// Each submenu has an ID (IDM_, resource.h). It names the submenu (strings.c), and the code finds
+// the submenu by it, so a menu or a command can move without a change to the code. CreateMainMenu
+// (menus.c) takes out what Settings turns off, and fills Recent Files and Favorites.
+//
+// A separator is an item of type MFT_SEPARATOR: rc.exe crashes on MENUITEM SEPARATOR in a MENUEX.
+
+IDR_MENU MENUEX
+BEGIN
+	POPUP "",		IDM_FILE
+	BEGIN
+		MENUITEM "",		ID_MYFILE_NEW
+		MENUITEM "",		ID_NEW_INSTANCE
+		MENUITEM "",		ID_MYFILE_OPEN
+		POPUP "",		IDM_FILE_RECENT
+		BEGIN
+			MENUITEM "",		IDC_STATIC
+		END
+		POPUP "",		IDM_FAVORITES
+		BEGIN
+			MENUITEM "",		ID_FAV_ADD
+			MENUITEM "",		ID_FAV_EDIT
+			MENUITEM "",		ID_FAV_RELOAD
+			MENUITEM "",		0, MFT_SEPARATOR
+		END
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_MYFILE_SAVE
+		MENUITEM "",		ID_MYFILE_SAVEAS
+		POPUP "",		IDM_FILE_FORMAT
+		BEGIN
+			MENUITEM "\3",		ID_LFMT_UNKNOWN, MFT_STRING, MFS_GRAYED
+			MENUITEM "",		ID_LFMT_DOS
+			MENUITEM "",		ID_LFMT_UNIX
+			MENUITEM "",		ID_LFMT_MAC
+			MENUITEM "",		ID_LFMT_MIXED
+			MENUITEM "",		0, MFT_SEPARATOR
+			MENUITEM "\3",		ID_ENC_UNKNOWN, MFT_STRING, MFS_GRAYED
+			MENUITEM "",		ID_ENC_ANSI
+			MENUITEM "",		ID_ENC_UTF8
+			MENUITEM "",		ID_ENC_UTF16
+			MENUITEM "",		ID_ENC_UTF16BE
+#ifdef UNICODE
+			MENUITEM "",		ID_ENC_BIN
+			MENUITEM "",		ID_ENC_CUSTOM
+#endif
+		END
+		MENUITEM "",		ID_READONLY
+		MENUITEM "",		ID_RELOAD_CURRENT
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_PAGESETUP
+		MENUITEM "",		ID_PRINT
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_MYFILE_EXIT
+	END
+	POPUP "",		IDM_EDIT
+	BEGIN
+		MENUITEM "",		ID_MYEDIT_UNDO
+		MENUITEM "",		ID_MYEDIT_REDO
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_MYEDIT_CUT
+		MENUITEM "",		ID_MYEDIT_COPY
+		MENUITEM "",		ID_MYEDIT_PASTE
+		MENUITEM "",		ID_PASTE_MUL
+		POPUP "",		IDM_EDIT_ENCODED
+		BEGIN
+			MENUITEM "",		ID_COPY_HEX
+			MENUITEM "",		ID_PASTE_HEX
+			MENUITEM "",		ID_COPY_B64
+			MENUITEM "",		ID_PASTE_B64
+/*			MENUITEM "",		ID_BASECONV*/
+		END
+		MENUITEM "",		ID_CLEAR_CLIPBRD
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_MYEDIT_SELECTALL
+		MENUITEM "",		ID_EDIT_SELECTWORD
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_FIND
+		MENUITEM "",		ID_FIND_NEXT
+		MENUITEM "",		ID_FIND_NEXT_WORD
+		MENUITEM "",		ID_FIND_PREV
+		MENUITEM "",		ID_REPLACE
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_GOTOLINE
+		MENUITEM "",		ID_SCROLLTO_SELA
+		MENUITEM "",		ID_SCROLLTO_SELE
+		POPUP "",		IDM_EDIT_BOOKMARKS
+		BEGIN
+			MENUITEM "",		ID_BOOKMARK_TOGGLE
+			MENUITEM "",		ID_BOOKMARK_NEXT
+			MENUITEM "",		ID_BOOKMARK_PREV
+			MENUITEM "",		0, MFT_SEPARATOR
+			MENUITEM "",		ID_BOOKMARK_CLEAR
+		END
+		MENUITEM "",		0, MFT_SEPARATOR
+		POPUP "",		IDM_EDIT_DATE
+		BEGIN
+			MENUITEM "",		ID_DATE_TIME
+			MENUITEM "",		ID_DATE_TIME_LONG
+			MENUITEM "",		ID_DATE_TIME_CUSTOM
+			MENUITEM "",		ID_DATE_TIME_CUSTOM2
+		END
+		MENUITEM "",		ID_INSERT_TEXT
+		MENUITEM "",		ID_INSERT_FILE
+		MENUITEM "",		0, MFT_SEPARATOR
+		POPUP "",		IDM_EDIT_BLOCK
+		BEGIN
+			MENUITEM "",		ID_INDENT
+			MENUITEM "",		ID_UNINDENT
+			MENUITEM "",		ID_QUOTE
+			MENUITEM "",		ID_STRIPCHAR
+			MENUITEM "",		ID_STRIP_TRAILING_WS
+			MENUITEM "",		ID_STRIP_CR
+			MENUITEM "",		ID_STRIP_CR_SPACE
+		END
+		POPUP "",		IDM_EDIT_CONVERT
+		BEGIN
+			MENUITEM "",		ID_MAKE_UPPER
+			MENUITEM "",		ID_MAKE_LOWER
+			MENUITEM "",		ID_MAKE_INVERSE
+			MENUITEM "",		ID_MAKE_TITLE
+			MENUITEM "",		ID_MAKE_SENTENCE
+			MENUITEM "",		0, MFT_SEPARATOR
+			MENUITEM "",		ID_TABIFY
+			MENUITEM "",		ID_UNTABIFY
+			MENUITEM "",		0, MFT_SEPARATOR
+			MENUITEM "",		ID_MAKE_OEM
+			MENUITEM "",		ID_MAKE_ANSI
+		END
+		MENUITEM "",		ID_COMMIT_WORDWRAP
+	END
+	POPUP "",		IDM_VIEW
+	BEGIN
+		MENUITEM "",		ID_SHOWTOOLBAR
+		MENUITEM "",		ID_SHOWSTATUS
+		MENUITEM "",		ID_SHOWLINENUMBERS
+		MENUITEM "",		0, MFT_SEPARATOR
+		POPUP "",		IDM_VIEW_ZOOM
+		BEGIN
+			MENUITEM "",		ID_ZOOM_IN
+			MENUITEM "",		ID_ZOOM_OUT
+			MENUITEM "",		ID_ZOOM_RESET
+		END
+		MENUITEM "",		ID_EDIT_WORDWRAP
+		MENUITEM "",		ID_FONT_PRIMARY
+		MENUITEM "",		ID_SHOWHYPERLINKS
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_ALWAYSONTOP
+		MENUITEM "",		ID_TRANSPARENT
+	END
+	POPUP "",		IDM_TOOLS
+	BEGIN
+		MENUITEM "",		ID_FILE_LAUNCHVIEWER
+		MENUITEM "",		ID_LAUNCH_SECONDARY_VIEWER
+		MENUITEM "",		ID_LAUNCH_ASSOCIATED_VIEWER
+		MENUITEM "",		0, MFT_SEPARATOR
+		MENUITEM "",		ID_SMARTSELECT
+		MENUITEM "",		ID_VIEW_OPTIONS
+	END
+	POPUP "",		IDM_HELP
+	BEGIN
+		MENUITEM "",		ID_HELP_ABOUT
+	END
+END

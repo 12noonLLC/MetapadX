@@ -90,15 +90,6 @@
 #define IDT_RECOVERY 2			//copy the unsaved text (recovery.c)
 #define IDT_RECOVERY_OFFER 3	//offer the copies left by a crash
 
-#define MPOS_FILE_READONLY 4
-#define MPOS_FILE_FORMAT_STATIC 8
-#define MPOS_FILE_FORMAT (options.bReadOnlyMenu ? 8 : 7)
-#define MPOS_FILE_RECENT (options.bReadOnlyMenu ? 14 : 13)
-//The menu bar: File, Recent Files (when it is a menu of its own), Favorites (unless it is turned
-//off), Edit, Options, and Help. The menu resource has Favorites after Edit: CreateMainMenu moves it.
-#define MPOS_FAVE (options.bRecentOnOwn ? 2 : 1)
-#define MPOS_EDIT (MPOS_FAVE + (options.bFaves ? 1 : 0))
-
 #define ID_CLIENT 100
 #define ID_STATUSBAR 101
 #define ID_TOOLBAR 102

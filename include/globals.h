@@ -40,7 +40,6 @@ HWND status;
 HWND toolbar;
 HWND hdlgCancel;
 HWND hdlgFind;
-HMENU hrecentmenu;
 HFONT hfontmain;
 HFONT hfontfind;
 WNDPROC wpOrigEditProc;

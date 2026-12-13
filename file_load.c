@@ -264,19 +264,13 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 
 BOOL LoadFileFromMenu(WORD wMenu, BOOL bMRU) {
 	HMENU hmenu = GetMenu(hwnd);
-	HMENU hsub = NULL;
 	MENUITEMINFO mio;
 	TCHAR szBuffer[MAXFN+4] = _T("");
 	LPTSTR pbuf = szBuffer+3;
 
 	if (!SaveIfDirty())
 		return FALSE;
-	if (bMRU) {
-		if (options.bRecentOnOwn) 	hsub = GetSubMenu(hmenu, 1);
-		else 						hsub = GetSubMenu(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT);
-	} else if (options.bFaves) {
-		hsub = GetSubMenu(hmenu, MPOS_FAVE);
-	} else
+	if (!bMRU && !options.bFaves)
 		return FALSE;
 
 	*pbuf = _T('\0');
@@ -285,7 +279,7 @@ BOOL LoadFileFromMenu(WORD wMenu, BOOL bMRU) {
 	mio.fType = MFT_STRING;
 	mio.cch = MAXFN;
 	mio.dwTypeData = szBuffer;
-	GetMenuItemInfo(hsub, wMenu, FALSE, &mio);
+	GetMenuItemInfo(hmenu, wMenu, FALSE, &mio);
 	if (*pbuf) {
 		if (!bMRU) {
 			GetPrivateProfileString(GetString(STR_FAV_APPNAME), pbuf, _T(""), pbuf, MAXFN, SCNUL(szFav));

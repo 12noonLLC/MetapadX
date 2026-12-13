@@ -9,7 +9,7 @@
     rest of the program (stubs.c), and with test_hooks.h
     force-included so that error messages are recorded instead of shown in message boxes.
     TestResources.rc gives it resources of its own to load: the app icon, and the program's
-    keyboard shortcuts (accelerators.rc2, which metapad.rc includes too).
+    keyboard shortcuts and the menu bar (accelerators.rc2 and menu.rc2, which metapad.rc includes too).
 
     x64 only: tests run on the build machine, and CI's runners are x64.
     The test framework's library uses the DLL C runtime, so this project does too (/MD).

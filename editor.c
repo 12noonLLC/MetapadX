@@ -99,7 +99,7 @@ static void ShowContextMenu(POINT pt) {
 	HMENU hsub = GetSubMenu(hmenu, 0);
 	UINT id;
 
-	SendMessage(hwnd, WM_INITMENUPOPUP, (WPARAM)hsub, MAKELPARAM(MPOS_EDIT, FALSE));	//enabled as on the Edit menu
+	SendMessage(hwnd, WM_INITMENUPOPUP, (WPARAM)hsub, MAKELPARAM(0, FALSE));	//enabled as on the Edit menu
 	id = TrackPopupMenuEx(hsub, TPM_RETURNCMD | TPM_TOPALIGN | TPM_LEFTALIGN | TPM_RIGHTBUTTON, pt.x, pt.y, hwnd, NULL);
 	PostMessage(hwnd, WM_COMMAND, MAKEWPARAM(id, 0), 0);
 	DestroyMenu(hmenu);

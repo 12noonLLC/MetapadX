@@ -207,12 +207,12 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 
 // menus.c //
 BOOL GetCheckedState(HMENU hmenu, UINT nID, BOOL bToggle);
+HMENU FindSubMenu(HMENU hmenu, UINT id);
 void SaveMRUInfo(LPCTSTR szFullPath);
 void PopulateFavourites(void);
 void PopulateMRUList(void);
 void FixReadOnlyMenu(void);
 void FixMRUMenus(void);
-void MoveFavouritesMenu(HMENU hmenu);
 BOOL CreateMainMenu(HWND hwnd);
 
 

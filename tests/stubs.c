@@ -62,7 +62,6 @@ void TestResetGlobals(void)
 	globalHeap = GetProcessHeap();
 	hinstThis = GetModuleHandle(NULL);
 	hwnd = client = status = toolbar = hdlgFind = NULL;
-	hrecentmenu = NULL;	//FixMRUMenus destroys the one it made before
 	gbNT = TRUE;
 	nFormat = FC_ENC_ANSI | (FC_LFMT_DOS << 16);
 	randVal = 1;
@@ -113,14 +112,9 @@ option_struct* TestOptions(void)
 	return &options;
 }
 
-int TestFavoritesMenuPosition(void)
+void TestUseResourcesOf(HINSTANCE module)
 {
-	return MPOS_FAVE;
-}
-
-int TestEditMenuPosition(void)
-{
-	return MPOS_EDIT;
+	hinstThis = module;
 }
 
 void TestSetEditor(HWND edit, BOOL wordWrap)

@@ -136,6 +136,7 @@
     <None Include="accelerators.rc2" />
     <None Include="drop_arrow.bmp" />
     <None Include="linkhand.cur" />
+    <None Include="menu.rc2" />
     <None Include="metapad.ico" />
   </ItemGroup>
   <ItemGroup>

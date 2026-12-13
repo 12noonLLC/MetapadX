@@ -352,7 +352,7 @@ static const CHAR strings[] = ""
 /*		25310	IDDC_SETTINGS_GENERAL_BASE+IDC_CHECK_QUICKEXIT%100	*/	"\0Close " VI_NAME " with the &Esc key"
 /*		25311	IDDC_SETTINGS_GENERAL_BASE+IDC_CHECK_SAVEWINDOWPLACEMENT%100	*/	"\0Remember the window's &position and size"
 /*		25313	IDDC_SETTINGS_GENERAL_BASE+IDC_BUTTON_BROWSE%100	*/	"\0&Browse..."
-/*		25338	IDDC_SETTINGS_GENERAL_BASE+IDC_CHECK_SAVEMENUSETTINGS%100	*/	"\0Remember &Options menu settings"
+/*		25338	IDDC_SETTINGS_GENERAL_BASE+IDC_CHECK_SAVEMENUSETTINGS%100	*/	"\0Remember the &options on the View and Tools menus"
 /*		25342	IDDC_SETTINGS_GENERAL_BASE+IDC_CAPTION_DIR%100	*/	"\0Show the &folder in the title bar"
 /*		25347	IDDC_SETTINGS_GENERAL_BASE+IDC_STICKY_WINDOW%100	*/	"\0Use a fi&xed window position:"
 /*		25348	IDDC_SETTINGS_GENERAL_BASE+IDC_BUTTON_STICK%100	*/	"\0Sa&ve Current Position"
@@ -455,7 +455,7 @@ static const CHAR strings[] = ""
 /*		40011	ID_EDIT_WORDWRAP				*/	"\0&Word Wrap\tCtrl+W"
 /*		40012	ID_MYFILE_NEW					*/	"\0&New\tCtrl+N"
 /*		40013	ID_MYFILE_SAVE					*/	"\0&Save\tCtrl+S"
-/*		40017	ID_FILE_LAUNCHVIEWER			*/	"\0&Primary Viewer\tCtrl+L"
+/*		40017	ID_FILE_LAUNCHVIEWER			*/	"\0Launch &Primary Viewer\tCtrl+L"
 /*		40020	ID_VIEW_OPTIONS					*/	"\0&Settings...\tAlt+Enter"
 /*		40021	ID_DATE_TIME					*/	"\0&Short Format\tF6"
 /*		40023	ID_FONT_PRIMARY					*/	"\0&Primary Font\tCtrl+R"
@@ -482,25 +482,25 @@ static const CHAR strings[] = ""
 /*		40053	ID_RELOAD_CURRENT				*/	"\0&Refresh/Revert\tF5"
 /*	R	40054	ID_MYEDIT_REDO					*/	"\0&Redo\tCtrl+Y"
 /*		40055	ID_READONLY						*/	"\0R&ead-Only\tCtrl+E"
-/*		40057	ID_SHOWSTATUS					*/	"\0Show Status &Bar\tCtrl+B"
+/*		40057	ID_SHOWSTATUS					*/	"\0Status &Bar\tCtrl+B"
 /*		40058	ID_DATE_TIME_LONG				*/	"\0&Long Format\tF7"
 /*		40059	ID_FIND_NEXT_WORD				*/	"\0Find Next &Word\tCtrl+F3"
 /*		40062	ID_STRIPCHAR					*/	"\0S&trip First Character\tAlt+Z"
 /*		40063	ID_MAKE_OEM						*/	"\0&OEM/DOS Encoding\tShift+F11"
 /*		40064	ID_MAKE_ANSI					*/	"\0&ANSI/Windows Encoding\tCtrl+F11"
 /*		40065	ID_COMMIT_WORDWRAP				*/	"\0Co&mmit Word Wrap\tCtrl+F9"
-/*	R	40067	ID_SHOWHYPERLINKS				*/	"\0Show Hyperlin&ks\tCtrl+K"
+/*	R	40067	ID_SHOWHYPERLINKS				*/	"\0Hyperlin&ks\tCtrl+K"
 /*		40071	ID_PAGESETUP					*/	"\0Page Se&tup..."
 /*		40072	ID_MAKE_UPPER					*/	"\0&Uppercase\tAlt+U"
 /*		40073	ID_MAKE_LOWER					*/	"\0&Lowercase\tAlt+L"
 /*		40074	ID_STRIP_CR						*/	"\0Un&wrap Lines\tF9"
-/*		40075	ID_SHOWTOOLBAR					*/	"\0Show &Toolbar\tCtrl+T"
+/*		40075	ID_SHOWTOOLBAR					*/	"\0&Toolbar\tCtrl+T"
 /*		40078	ID_TABIFY						*/	"\0Ta&bified\tF8"
 /*		40079	ID_UNTABIFY						*/	"\0U&ntabified\tCtrl+F8"
-/*		40081	ID_NEW_INSTANCE					*/	"\0New W&indow\tCtrl+I"
+/*		40081	ID_NEW_INSTANCE					*/	"\0New &Window\tCtrl+I"
 /*		40082	ID_ALWAYSONTOP					*/	"\0&Always On Top\tAlt+Home"
 /*		40084	ID_STRIP_CR_SPACE				*/	"\0Unwrap Lines (w/ S&pace)\tAlt+F9"
-/*		40087	ID_LAUNCH_ASSOCIATED_VIEWER		*/	"\0&Default Viewer\tCtrl+D"
+/*		40087	ID_LAUNCH_ASSOCIATED_VIEWER		*/	"\0Launch &Default Viewer\tCtrl+D"
 /*		40088	ID_STRIP_TRAILING_WS			*/	"\0&Strip Trailing Whitespace\tAlt+W"
 /*		40089	ID_ENC_UTF16					*/	"\0Un&icode\tCtrl+3"
 /*		40090	ID_ENC_UTF16BE					*/	"\0Unicode (&Big Endian)\tCtrl+4"
@@ -515,7 +515,7 @@ static const CHAR strings[] = ""
 /*		40099	ID_ESCAPE_NEWLINE				*/	"\0Newline"
 /*		40100	ID_INSERT_FILE					*/	"\0&Insert File...\tAlt+D"
 /*		40101	ID_ESCAPE_BACKSLASH				*/	"\0Backslash"
-/*		40105	ID_LAUNCH_SECONDARY_VIEWER		*/	"\0&Secondary Viewer\tCtrl+J"
+/*		40105	ID_LAUNCH_SECONDARY_VIEWER		*/	"\0Launch Se&condary Viewer\tCtrl+J"
 /*		40109	ID_ENC_UTF8						*/	"\0UTF-&8\tCtrl+8"
 /*		40110	ID_ESCAPE_TAB					*/	"\0Tab"
 /*		40111	ID_ENC_ANSI						*/	"\0&ANSI\tCtrl+7"
@@ -548,7 +548,7 @@ static const CHAR strings[] = ""
 /*		40228	ID_ESCAPE_REP1					*/	"\0""1+ of Preceding Character"
 /*		40229	ID_SCROLLTO_SELA				*/	"\0Go To Selection"
 /*		40230	ID_SCROLLTO_SELE				*/	"\0Go To Caret"
-/*		40231	ID_SHOWLINENUMBERS				*/	"\0Show &Line Numbers"
+/*		40231	ID_SHOWLINENUMBERS				*/	"\0&Line Numbers"
 /*		40232	ID_BOOKMARK_TOGGLE				*/	"\0&Toggle Bookmark\tAlt+F2"
 /*		40233	ID_BOOKMARK_NEXT				*/	"\0&Next Bookmark\tF2"
 /*		40234	ID_BOOKMARK_PREV				*/	"\0&Previous Bookmark\tShift+F2"
@@ -557,20 +557,20 @@ static const CHAR strings[] = ""
 /*		40237	ID_ZOOM_OUT						*/	"\0Zoom &Out\tCtrl+Minus"
 /*		40238	ID_ZOOM_RESET					*/	"\0&Restore Default Zoom\tCtrl+0"
 /*		40239	ID_ESCAPE_ENABLE				*/	"\0Use Escape Sequences"
-/*		41110	IDM_MENU_BASE+10				*/	"\0&File"
-/*		41111	IDM_MENU_BASE+11				*/	"\0&Launch"
-/*		41112	IDM_MENU_BASE+12				*/	"\0F&ile Format"
-/*		41113	IDM_MENU_BASE+13				*/	"\0Recent &Files"
-/*		41120	IDM_MENU_BASE+20				*/	"\0&Edit"
-/*		41121	IDM_MENU_BASE+21				*/	"\0E&ncoded text"
-/*		41122	IDM_MENU_BASE+22				*/	"\0&Block"
-/*		41123	IDM_MENU_BASE+23				*/	"\0C&onvert Selected"
-/*		41124	IDM_MENU_BASE+24				*/	"\0Insert &Date/Time"
-/*		41125	IDM_MENU_BASE+25				*/	"\0Boo&kmarks"
-/*		41130	IDM_MENU_BASE+30				*/	"\0F&avorites"
-/*		41140	IDM_MENU_BASE+40				*/	"\0&Options"
-/*		41141	IDM_MENU_BASE+41				*/	"\0&Zoom"
-/*		41150	IDM_MENU_BASE+50				*/	"\0&Help"
+/*		41110	IDM_FILE						*/	"\0&File"
+/*		41112	IDM_FILE_FORMAT					*/	"\0F&ile Format"
+/*		41113	IDM_FILE_RECENT					*/	"\0Recent &Files"
+/*		41120	IDM_EDIT						*/	"\0&Edit"
+/*		41121	IDM_EDIT_ENCODED				*/	"\0E&ncoded text"
+/*		41122	IDM_EDIT_BLOCK					*/	"\0&Block"
+/*		41123	IDM_EDIT_CONVERT				*/	"\0C&onvert Selected"
+/*		41124	IDM_EDIT_DATE					*/	"\0Insert &Date/Time"
+/*		41125	IDM_EDIT_BOOKMARKS				*/	"\0Boo&kmarks"
+/*		41130	IDM_FAVORITES					*/	"\0Fa&vorites"
+/*		41141	IDM_VIEW_ZOOM					*/	"\0&Zoom"
+/*		41150	IDM_HELP						*/	"\0&Help"
+/*		41160	IDM_VIEW						*/	"\0&View"
+/*		41170	IDM_TOOLS						*/	"\0T&ools"
 /*		41211	IDM_POPUP_BASE+11				*/	"\0&Make"
 /*		41212	IDM_POPUP_BASE+12				*/	"\0&Insert Date"
 /*		44200	ID_TRANSPARENT					*/	"\0T&ransparent Mode\tCtrl+U"
@@ -579,7 +579,7 @@ static const CHAR strings[] = ""
 	Import:	\n->\n/*\t		(~A->\t~A)		~A\t->		~B\t->\t\t\t*\/\t"\\0		\n->"\n		`->		(*\/->\t*\/)	(\t*\/->*\/)
 	Export:
 */
-static WORD stringsidx[] = {0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,2,13,70,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,209,0,47,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,79,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,69,0,243,0,10,1,21,2,0,1,1,0,29,1,7,0,0,0,0,0,0,447,0,4,3,0,0,0,0,0,0,0,0,0,479,0,7,0,39,0,18,1,0,5,21882,0,53,0,14,28,0,21,0,0,475,0,0,0,69,0,0,0,422,0,207,0,1,24,3,4,0,9,1,25,0,30,0,0,0,1,0,0,0,0,21,0,2,2,0,0,0,2,4,13,52,0,17,1,12,1,80,81,12,3,6,3,10,68,0,9,1,18,0,18,19,1,0,13,0,0,5368,98,2708,891,1,1,1,92,2,1,194,5,3,89,3,8,9,0,1,2,70,0,4,2,90,0,20,0,2,1,71,5,93,5,0,1,90,0,2,1,0,2,1,4089,0,0,4,1,0,0,3,2,0,1,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,4,0,1,0,0,0,0,1,0,0,2,0,0,0,1,3,0,0,0,0,2,0,1,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,5,0,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,870,0,0,0,6,0,0,0,0,0,4,9,0,8,60,0,2987};
+static WORD stringsidx[] = {0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,2,13,70,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,209,0,47,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,79,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,69,0,243,0,10,1,21,2,0,1,1,0,29,1,7,0,0,0,0,0,0,447,0,4,3,0,0,0,0,0,0,0,0,0,479,0,7,0,39,0,18,1,0,5,21882,0,53,0,14,28,0,21,0,0,475,0,0,0,69,0,0,0,422,0,207,0,1,24,3,4,0,9,1,25,0,30,0,0,0,1,0,0,0,0,21,0,2,2,0,0,0,2,4,13,52,0,17,1,12,1,80,81,12,3,6,3,10,68,0,9,1,18,0,18,19,1,0,13,0,0,5368,98,2708,891,1,1,1,92,2,1,194,5,3,89,3,8,9,0,1,2,70,0,4,2,90,0,20,0,2,1,71,5,93,5,0,1,90,0,2,1,0,2,1,4089,0,0,4,1,0,0,3,2,0,1,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,4,0,1,0,0,0,0,1,0,0,2,0,0,0,1,3,0,0,0,0,2,0,1,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,5,0,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,870,1,0,6,0,0,0,0,0,4,10,8,9,9,40,0,2987};
 
 static LPTSTR pstrings = NULL;
 static WORD *pstringsidx = NULL, *pstringsofs = NULL;
@@ -998,93 +998,89 @@ LPCTSTR GetString(WORD uID) {
 }
 
 
-void LocalizeMenuItems(HMENU m, HMENU pm, WORD pos, WORD depth, LPTSTR tpbuf){
-	MENUITEMINFO mio;
-	LPCTSTR ts = NULL, pts = NULL;
-	TCHAR tbuf[2];
-	LPVOID *psub = NULL;
-	WORD cmd=0, gpos, *pgpos = NULL;
-	INT i, j, ct, pct=0;
-	BOOL popup = FALSE;
-	mio.cbSize = sizeof(MENUITEMINFO);
-	if (pm && IsMenu(pm) && (pct = GetMenuItemCount(pm)) > 0) {
-		psub = (LPVOID*)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, pct * sizeof(LPVOID));
-		pgpos = (WORD*)HeapAlloc(globalHeap, HEAP_ZERO_MEMORY, pct * sizeof(WORD));
-		for (j=0, gpos=0; j<pct; j++) {
-			mio.fMask = MIIM_TYPE | MIIM_ID | MIIM_SUBMENU;
-			mio.fType = MFT_STRING;
-			mio.cch = 2;
-			mio.dwTypeData = tbuf;
-			GetMenuItemInfo(pm, j, TRUE, &mio);
-			if (mio.hSubMenu && IsMenu(mio.hSubMenu)) {
-				psub[j] = mio.hSubMenu;
-				pgpos[j] = gpos;
-				gpos++;
-			} else if (mio.wID <= 0xffff && (LPVOID)(UINT_PTR)mio.wID != (LPVOID)mio.hSubMenu)
-				pgpos[j] = mio.wID;
-			else gpos = (gpos & ~0xf) + 0x10;
-		}
-	} else pm=NULL;
-	for (i=0, ct=GetMenuItemCount(m), gpos=0; i<ct; i++, popup=FALSE, cmd=0, ts=pts=NULL) {
-		mio.fMask = MIIM_TYPE | MIIM_ID | MIIM_SUBMENU;
-		mio.fType = MFT_STRING;
-		mio.cch = 2;
-		mio.dwTypeData = tbuf;
-		GetMenuItemInfo(m, i, TRUE, &mio);
-		if (mio.hSubMenu && IsMenu(mio.hSubMenu)) {
-			popup = TRUE;
-			cmd = pos;
-		} else if (mio.wID <= 0xffff && (LPVOID)(UINT_PTR)mio.wID != (LPVOID)mio.hSubMenu)
-			cmd = (WORD)mio.wID;
-		else gpos = (gpos & ~0xf) + 0x10;
-		if (pm && cmd) {
-			for (j=0; j<pct; j++)
-				if (pgpos[j] == (popup ? gpos : cmd))
-					break;
-		} else j = pct;
-		if (popup) {
-			LocalizeMenuItems(mio.hSubMenu, j<pct ? psub[j] : NULL, pos+depth/10, depth/10, tpbuf);
-			pos += depth;
-			gpos++;
-		}
-		if (!mio.dwTypeData || *mio.dwTypeData < _T(' ')) {
-			if (cmd) ts = GetString(cmd);
-			if (j<pct) {
-				mio.fMask = MIIM_TYPE;
-				mio.fType = MFT_STRING;
-				mio.cch = MAXSTRING;
-				mio.dwTypeData = tpbuf;
-				GetMenuItemInfo(pm, j, TRUE, &mio);
-				if (mio.dwTypeData && *mio.dwTypeData)
-					pts = mio.dwTypeData;
-			}
-			if (ts && *ts) {
-				if (pts) {
-					AlterMenuAccelText(pts, ts, tpbuf, MAXSTRING);
-					ts = pts;
-				}
-				mio.fMask = MIIM_TYPE | MIIM_STATE;
-				mio.fType = MFT_STRING;
-				mio.fState = (mio.dwTypeData && *mio.dwTypeData < _T(' ') ? *mio.dwTypeData : MFS_ENABLED);
-				mio.dwTypeData = (LPTSTR)ts;
-				SetMenuItemInfo(m, i, TRUE, &mio);
-			}
-		}
+/**
+ * Finds a submenu's name in a language plugin's menu. Plugins (.dll) are made for metapad 3.7, whose
+ * submenus have no IDs: a submenu's ID is the number its position gives it there (IDM_, resource.h).
+ * @param pm The plugin's menu, or one of its submenus.
+ * @param id The submenu's ID.
+ * @param pos The number of pm's first submenu.
+ * @param depth What each submenu of pm adds to the number: 10 on the menu bar, 1 below it.
+ * @param buf Receives the name.
+ * @param cch buf's room, in characters.
+ * @return Whether the plugin has the submenu.
+ */
+static BOOL GetPluginMenuName(HMENU pm, WORD id, WORD pos, WORD depth, LPTSTR buf, int cch) {
+	HMENU psub;
+	int i, ct;
+
+	for (i = 0, ct = GetMenuItemCount(pm); i < ct; i++) {
+		if (!(psub = GetSubMenu(pm, i)))
+			continue;
+		if (pos == id)
+			return GetMenuString(pm, i, buf, cch, MF_BYPOSITION) > 0;
+		if (GetPluginMenuName(psub, id, pos + depth/10, depth/10, buf, cch))
+			return TRUE;
+		pos += depth;
 	}
-	FREE(psub);
-	FREE(pgpos);
+	return FALSE;
+}
+
+/**
+ * Gives a menu's items the names that their IDs have in the string table or in the language plugin.
+ * @param m The menu.
+ * @param pm The language plugin's (.dll) whole menu, where a command is found wherever it is, or NULL.
+ * @param base The number of the whole menu's first submenu (see GetPluginMenuName).
+ * @param pos The ID of m's first submenu, if it has none of its own.
+ * @param depth What each submenu of m adds to pos.
+ * @param tpbuf Room for MAXSTRING characters, if pm isn't NULL.
+ */
+static void LocalizeMenuItems(HMENU m, HMENU pm, WORD base, WORD pos, WORD depth, LPTSTR tpbuf) {
+	MENUITEMINFO mio;
+	LPCTSTR ts;
+	TCHAR tbuf[2];
+	WORD cmd;
+	BOOL translated;
+	int i, ct;
+
+	mio.cbSize = sizeof(MENUITEMINFO);
+	for (i = 0, ct = GetMenuItemCount(m); i < ct; i++) {
+		tbuf[0] = _T('\0');
+		mio.fMask = MIIM_STRING | MIIM_ID | MIIM_SUBMENU;
+		mio.cch = ARRLEN(tbuf);
+		mio.dwTypeData = tbuf;
+		if (!GetMenuItemInfo(m, i, TRUE, &mio))
+			continue;
+		if (mio.hSubMenu) {
+			cmd = (mio.wID > IDM_BASE && mio.wID < IDM_BASE + 1000) ? (WORD)mio.wID : pos;
+			LocalizeMenuItems(mio.hSubMenu, pm, base, pos + depth/10, depth/10, tpbuf);
+			pos += depth;
+		} else
+			cmd = mio.wID <= 0xffff ? (WORD)mio.wID : 0;	//0: a separator. Windows takes an item without text for one too.
+		//An item with text of its own keeps it. One character below a space is the item's state.
+		if (!cmd || tbuf[0] >= _T(' '))
+			continue;
+		ts = GetString(cmd);
+		if (!*ts)
+			continue;
+		translated = pm && (mio.hSubMenu ? GetPluginMenuName(pm, cmd, base, 10, tpbuf, MAXSTRING) :
+			GetMenuString(pm, cmd, tpbuf, MAXSTRING, MF_BYCOMMAND) > 0);
+		mio.fMask = MIIM_FTYPE | MIIM_STRING | MIIM_STATE;
+		mio.fType = MFT_STRING;
+		mio.fState = tbuf[0] ? tbuf[0] : MFS_ENABLED;
+		mio.dwTypeData = translated ? AlterMenuAccelText(tpbuf, ts, tpbuf, MAXSTRING) : (LPTSTR)ts;
+		SetMenuItemInfo(m, i, TRUE, &mio);
+	}
 }
 
 HMENU LocalizeMenu(WORD mID) {
 	HMENU menu, pmenu = NULL;
 	LPTSTR pbuf = NULL;
+	WORD base = IDM_BASE+(mID-IDR_BASE)*100+10;
 	if (!(menu = LoadMenu(hinstThis, MAKEINTRESOURCE(mID))))
 		return menu;
-	if (hinstLang && hinstThis != hinstLang) {
-		pmenu = LoadMenu(hinstLang, MAKEINTRESOURCE(mID));
+	if (hinstLang && hinstThis != hinstLang && (pmenu = LoadMenu(hinstLang, MAKEINTRESOURCE(mID))))
 		pbuf = (LPTSTR)HeapAlloc(globalHeap, 0, MAXSTRING * sizeof(TCHAR));
-	}
-	LocalizeMenuItems(menu, pmenu, IDM_BASE+(mID-IDR_BASE)*100+10, 10, pbuf);
+	LocalizeMenuItems(menu, pbuf ? pmenu : NULL, base, base, 10, pbuf);
 	if (pmenu) {
 		FREE(pbuf);
 		DestroyMenu(pmenu);

@@ -70,7 +70,6 @@ void CleanUp(void)
 		szShadow -= 8;
 		FREE(szShadow);
 	}
-	if (hrecentmenu) DestroyMenu(hrecentmenu);
 	if (hfontmain) DeleteObject(hfontmain);
 	if (hfontfind) DeleteObject(hfontfind);
 	FreeChrome();
@@ -236,44 +235,41 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		SaveBookmarks();	//Windows may end Metapad X without closing its window
 		return TRUE;
 	case WM_INITMENUPOPUP:
-		hMenu = (HMENU)wParam;
-		nPos = LOWORD(lParam);
-		if ((BOOL)HIWORD(lParam) == TRUE)
+		if (HIWORD(lParam))		//the window menu
 			break;
+		hMenu = (HMENU)wParam;
 
-		// Options > Zoom, wherever its menu is: nothing happens if hMenu doesn't have these.
+		// The commands are wherever the menus have them, and on the context menu too: nothing happens to
+		// a command that hMenu and its submenus don't have.
 		EnableMenuItem(hMenu, ID_ZOOM_IN, MF_BYCOMMAND | (GetZoom() < ZOOM_MAX ? MF_ENABLED : MF_GRAYED));
 		EnableMenuItem(hMenu, ID_ZOOM_OUT, MF_BYCOMMAND | (GetZoom() > ZOOM_MIN ? MF_ENABLED : MF_GRAYED));
 		EnableMenuItem(hMenu, ID_ZOOM_RESET, MF_BYCOMMAND | (GetZoom() != 100 ? MF_ENABLED : MF_GRAYED));
 
-		if (nPos == MPOS_EDIT) {
-			ena = IsClipboardFormatAvailable(_CF_TEXT) ? MF_ENABLED : MF_GRAYED;
-			EnableMenuItem(hMenu, ID_MYEDIT_PASTE, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_PASTE_B64, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_PASTE_HEX, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_PASTE_MUL, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_COMMIT_WORDWRAP, MF_BYCOMMAND | (bWordWrap ? MF_ENABLED : MF_GRAYED));
-			cr = GetSelection();
-			ena = (cr.cpMin != cr.cpMax ? MF_ENABLED : MF_GRAYED);
-			EnableMenuItem(hMenu, ID_MYEDIT_CUT, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_MYEDIT_COPY, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_MYEDIT_DELETE, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_COPY_B64, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_COPY_HEX, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_MYEDIT_UNDO, MF_BYCOMMAND | (SendMessage(client, EM_CANUNDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
-			EnableMenuItem(hMenu, ID_MYEDIT_REDO, MF_BYCOMMAND | (SendMessage(client, EM_CANREDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
-			ena = HasBookmarks() ? MF_ENABLED : MF_GRAYED;
-			EnableMenuItem(hMenu, ID_BOOKMARK_NEXT, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_BOOKMARK_PREV, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_BOOKMARK_CLEAR, MF_BYCOMMAND | ena);
-		} else if (nPos == 0) {
-			ena = SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED;
-			EnableMenuItem(hMenu, ID_RELOAD_CURRENT, MF_BYCOMMAND | ena);
-			EnableMenuItem(hMenu, ID_READONLY, MF_BYCOMMAND | ena);
-		} else if (options.bFaves && nPos == MPOS_FAVE) {
-			EnableMenuItem(hMenu, ID_FAV_ADD, MF_BYCOMMAND | (SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED));
-			EnableMenuItem(hMenu, ID_FAV_EDIT, MF_BYCOMMAND | (bHasFaves ? MF_ENABLED : MF_GRAYED));
-		}
+		ena = IsClipboardFormatAvailable(_CF_TEXT) ? MF_ENABLED : MF_GRAYED;
+		EnableMenuItem(hMenu, ID_MYEDIT_PASTE, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_PASTE_B64, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_PASTE_HEX, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_PASTE_MUL, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_COMMIT_WORDWRAP, MF_BYCOMMAND | (bWordWrap ? MF_ENABLED : MF_GRAYED));
+		cr = GetSelection();
+		ena = (cr.cpMin != cr.cpMax ? MF_ENABLED : MF_GRAYED);
+		EnableMenuItem(hMenu, ID_MYEDIT_CUT, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_MYEDIT_COPY, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_MYEDIT_DELETE, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_COPY_B64, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_COPY_HEX, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_MYEDIT_UNDO, MF_BYCOMMAND | (SendMessage(client, EM_CANUNDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
+		EnableMenuItem(hMenu, ID_MYEDIT_REDO, MF_BYCOMMAND | (SendMessage(client, EM_CANREDO, 0, 0) ? MF_ENABLED : MF_GRAYED));
+		ena = HasBookmarks() ? MF_ENABLED : MF_GRAYED;
+		EnableMenuItem(hMenu, ID_BOOKMARK_NEXT, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_BOOKMARK_PREV, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_BOOKMARK_CLEAR, MF_BYCOMMAND | ena);
+
+		ena = SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED;
+		EnableMenuItem(hMenu, ID_RELOAD_CURRENT, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_READONLY, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_FAV_ADD, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_FAV_EDIT, MF_BYCOMMAND | (bHasFaves ? MF_ENABLED : MF_GRAYED));
 		break;
 	case WM_NOTIFY:
 		switch (((LPNMHDR)lParam)->code) {
@@ -1654,7 +1650,6 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	bLoading = bStarted = FALSE;
 	ZeroMemory(&options, sizeof(options));
 	hwnd = client = status = toolbar = hdlgCancel = hdlgFind = NULL;
-	hrecentmenu = NULL;
 	hfontmain = hfontfind = NULL;
 	szFile = szCaptionFile = szFav = szDir = szMetapadIni = szFindText = szReplaceText = szInsert = szCustomFilter = NULL;
 	pbFindTextSpec = NULL;

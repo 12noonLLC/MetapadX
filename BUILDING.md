@@ -66,7 +66,7 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `strings.c` | The string table, language plugins, escape sequences |
 | `dpi.c` | High-DPI helpers |
 | `external_viewers.c` | Opening the file in the external viewers |
-| `metapad.rc`, `accelerators.rc2` | The resources (menus, dialogs, icons), and the keyboard shortcuts |
+| `metapad.rc`, `menu.rc2`, `accelerators.rc2` | The resources (dialogs, icons, context menus), the menu bar, and the keyboard shortcuts |
 | `pch.h` | The headers every source file includes first |
 
 A function used by another source file is declared in `include/metapad.h`, under its file's
@@ -274,8 +274,8 @@ page.
 
 The tests cover text encodings and line endings (`encoding.c`), DPI scaling and fonts
 (`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
-replacement (`file_utils.c`), line counting (`lines.c`), the menu bar's order and the
-Favorites menu (`menus.c`),
+replacement (`file_utils.c`), line counting (`lines.c`), the menu bar
+(`menu.rc2`) and the Recent Files and Favorites menus (`menus.c`),
 settings kept in an INI file (`settings_load.c` and `settings_save.c`), and the keyboard
 shortcuts (`accelerators.rc2`). The test DLL compiles those files itself, with
 `tests/stubs.c` standing in for the rest of the program.
@@ -336,6 +336,10 @@ otherwise the plugin shows its translation of the old meaning. That is why the S
 boxes that were phrased negatively until 4.0 ("Don't auto-save extensions") have new control
 IDs (see "Retired check boxes" in `include/resource.h`). With a 3.7 plugin, those check boxes
 are in English.
+
+The menus' names follow the same rule. Each submenu of the menu bar has an ID (`IDM_` in
+`include/resource.h`), so it can move without losing its translation. The menus that replaced
+metapad's Options menu in 4.2, View and Tools, have new IDs, and are in English with a 3.7 plugin.
 
 ## App icon
 

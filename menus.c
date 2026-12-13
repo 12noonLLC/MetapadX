@@ -43,6 +43,19 @@ BOOL GetCheckedState(HMENU hmenu, UINT nID, BOOL bToggle){
 	return mio.fState == MFS_CHECKED ? TRUE : FALSE;
 }
 
+/**
+ * Finds a submenu by its ID, wherever it is.
+ * @param hmenu The menu bar.
+ * @param id The submenu's ID (IDM_, resource.h).
+ * @return The submenu, or NULL if the menu bar doesn't have it.
+ */
+HMENU FindSubMenu(HMENU hmenu, UINT id) {
+	MENUITEMINFO mio;
+	mio.cbSize = sizeof(MENUITEMINFO);
+	mio.fMask = MIIM_SUBMENU;
+	return GetMenuItemInfo(hmenu, id, FALSE, &mio) ? mio.hSubMenu : NULL;
+}
+
 void SaveMRUInfo(LPCTSTR szFullPath)
 {
 	HKEY key = NULL;
@@ -91,8 +104,7 @@ void PopulateFavourites(void) {
 	TCHAR *szMenu = gTmpBuf+MAXFN;
 	INT cnt, accel;
 	MENUITEMINFO mio;
-	HMENU hmenu = GetMenu(hwnd);
-	HMENU hsub = GetSubMenu(hmenu, MPOS_FAVE);
+	HMENU hsub = FindSubMenu(GetMenu(hwnd), IDM_FAVORITES);
 
 	bHasFaves = FALSE;
 	while (GetMenuItemCount(hsub) > 4)
@@ -134,28 +146,13 @@ void PopulateMRUList(void)
 	TCHAR* szBuffer = gTmpBuf;
 	LPTSTR szBuff2 = NULL;
 	HMENU hmenu = GetMenu(hwnd);
-	HMENU hsub;
+	HMENU hsub = FindSubMenu(hmenu, IDM_FILE_RECENT);
 	TCHAR szKey[16];
 	MENUITEMINFO mio;
 
-	if (options.bRecentOnOwn)
-		hsub = GetSubMenu(hmenu, 1);
-	else
-		hsub = GetSubMenu(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT);
-
-	if (options.nMaxMRU == 0) {
-		if (options.bRecentOnOwn)
-			EnableMenuItem(hmenu, 1, MF_BYPOSITION | MF_GRAYED);
-		else
-			EnableMenuItem(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT, MF_BYPOSITION | MF_GRAYED);
+	EnableMenuItem(hmenu, IDM_FILE_RECENT, MF_BYCOMMAND | (options.nMaxMRU ? MF_ENABLED : MF_GRAYED));
+	if (options.nMaxMRU == 0)
 		return;
-	}
-	else {
-		if (options.bRecentOnOwn)
-			EnableMenuItem(hmenu, 1, MF_BYPOSITION | MF_ENABLED);
-		else
-			EnableMenuItem(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT, MF_BYPOSITION | MF_ENABLED);
-	}
 
 	if (!g_bIniMode && RegCreateKeyEx(HKEY_CURRENT_USER, GetString(STR_REGKEY), 0, NULL, 0, KEY_ALL_ACCESS, NULL, &key, &nPrevSave) != ERROR_SUCCESS)
 		ReportLastError();
@@ -196,6 +193,7 @@ void PopulateMRUList(void)
 	FREE(szBuff2);
 }
 
+/** Puts Read-Only on the File menu, before Refresh, or takes it out, as the setting says. */
 void FixReadOnlyMenu(void)
 {
 	HMENU hmenu = GetMenu(hwnd);
@@ -211,86 +209,55 @@ void FixReadOnlyMenu(void)
 		else
 			mio.fState = 0;
 
-		InsertMenuItem(GetSubMenu(hmenu, 0), MPOS_FILE_READONLY, TRUE, &mio);
+		InsertMenuItem(hmenu, ID_RELOAD_CURRENT, FALSE, &mio);
 	}
 	else
-		DeleteMenu(GetSubMenu(hmenu, 0), MPOS_FILE_READONLY, MF_BYPOSITION);
-}
-
-void FixMRUMenus(void)
-{
-	HMENU hmenu = GetMenu(hwnd);
-	MENUITEMINFO mio;
-
-	mio.cbSize = sizeof(MENUITEMINFO);
-	mio.fMask = MIIM_TYPE | MIIM_SUBMENU;
-	mio.fType = MFT_STRING;
-	mio.hSubMenu = CreateMenu();
-
-	if (options.bRecentOnOwn) {
-		mio.dwTypeData = (LPTSTR)GetString(IDS_RECENT_MENU);
-		InsertMenuItem(hmenu, 1, TRUE, &mio);
-		if (hrecentmenu)
-			DestroyMenu(hrecentmenu);
-		hrecentmenu = mio.hSubMenu;
-
-		DeleteMenu(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT, MF_BYPOSITION);
-		DeleteMenu(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT, MF_BYPOSITION);
-	}
-	else {
-		mio.dwTypeData = (LPTSTR)GetString(IDM_MENU_BASE+13);
-		InsertMenuItem(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT, TRUE, &mio);
-		if (hrecentmenu)
-			DestroyMenu(hrecentmenu);
-		hrecentmenu = mio.hSubMenu;
-		mio.hSubMenu = 0;
-		mio.fType = MFT_SEPARATOR;
-		mio.fMask = MIIM_TYPE;
-		InsertMenuItem(GetSubMenu(hmenu, 0), MPOS_FILE_RECENT + 1, TRUE, &mio);
-		DeleteMenu(hmenu, 1, MF_BYPOSITION);
-	}
-	DrawMenuBar(hwnd);
+		DeleteMenu(hmenu, ID_READONLY, MF_BYCOMMAND);
 }
 
 /**
- * Moves the Favorites menu from after Edit, where the menu resource has it, to after File, next to
- * the other menus that open a file (Recent Files goes between them when it is a menu of its own).
- * The resource keeps the old order because LocalizeMenu names the menus by position, and language
- * plugins translate those names: IDM_MENU_BASE+20 is Edit's, +30 Favorites'.
- * @param hmenu The menu bar, as LocalizeMenu made it: File, Edit, Favorites, Options, Help.
+ * Moves Recent Files to where the setting puts it: on the menu bar after File, as Recent, or on the
+ * File menu after Open.
  */
-void MoveFavouritesMenu(HMENU hmenu) {
-	TCHAR szName[128];
+void FixMRUMenus(void)
+{
+	HMENU hmenu = GetMenu(hwnd), hto = hmenu;
 	MENUITEMINFO mio;
+	UINT pos = 1;
 
 	mio.cbSize = sizeof(MENUITEMINFO);
-	mio.fMask = MIIM_FTYPE | MIIM_STATE | MIIM_ID | MIIM_SUBMENU | MIIM_STRING | MIIM_DATA;
-	mio.dwTypeData = szName;
-	mio.cch = ARRLEN(szName);
-	if (!GetMenuItemInfo(hmenu, 2, TRUE, &mio))
+	mio.fMask = MIIM_STATE | MIIM_ID | MIIM_SUBMENU;
+	if (!GetMenuItemInfo(hmenu, IDM_FILE_RECENT, FALSE, &mio))
 		return;
-	RemoveMenu(hmenu, 2, MF_BYPOSITION);	//keeps the menu itself, which goes back in at 1
-	InsertMenuItem(hmenu, 1, TRUE, &mio);
+	RemoveMenu(hmenu, IDM_FILE_RECENT, MF_BYCOMMAND);	//keeps the submenu itself, with its files
+	if (!options.bRecentOnOwn) {
+		hto = FindSubMenu(hmenu, IDM_FILE);
+		for (pos = 0; pos < (UINT)GetMenuItemCount(hto) && GetMenuItemID(hto, pos) != ID_MYFILE_OPEN; pos++)
+			;
+		pos++;
+	}
+	mio.fMask |= MIIM_STRING;
+	mio.dwTypeData = (LPTSTR)GetString(options.bRecentOnOwn ? IDS_RECENT_MENU : IDM_FILE_RECENT);
+	InsertMenuItem(hto, pos, TRUE, &mio);
+	DrawMenuBar(hwnd);
 }
 
 BOOL CreateMainMenu(HWND hwnd) {
 	MENUITEMINFO mio;
-	HMENU hmenu, hsub, hmold = GetMenu(hwnd);
+	HMENU hmenu, hmold = GetMenu(hwnd);
 	TCHAR* bufFn = gTmpBuf;
 	if (!(hmenu = LocalizeMenu(IDR_MENU))){
 		ReportLastError();
 		return FALSE;
 	}
-	MoveFavouritesMenu(hmenu);	//Options and Help stay at 3 and 4, where the code below finds them
 	SetMenu(hwnd, hmenu);
 	mio.cbSize = sizeof(MENUITEMINFO);
 	if (HaveLanguagePlugin()) {
-		hsub = GetSubMenu(hmenu, 4);
 		mio.fMask = MIIM_TYPE | MIIM_ID;
 		mio.fType = MFT_STRING;
 		mio.wID = ID_ABOUT_PLUGIN;
 		mio.dwTypeData = (LPTSTR)GetString(IDS_MENU_LANGUAGE_PLUGIN);
-		InsertMenuItem(hsub, 1, TRUE, &mio);
+		InsertMenuItem(FindSubMenu(hmenu, IDM_HELP), 1, TRUE, &mio);
 	}
 	mio.fMask = MIIM_STATE;
 	mio.fState = bWordWrap ? MFS_CHECKED : MFS_UNCHECKED;
@@ -302,8 +269,7 @@ BOOL CreateMainMenu(HWND hwnd) {
 	if (SetLWA) {
 		if (bTransparent) SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_TRANSPARENT, 0);
 	} else {
-		hsub = GetSubMenu(GetMenu(hwnd), 3);
-		DeleteMenu(hsub, 4, MF_BYPOSITION);
+		DeleteMenu(hmenu, ID_TRANSPARENT, MF_BYCOMMAND);
 	}
 	mio.fState = bShowStatus ? MFS_CHECKED : MFS_UNCHECKED;
 	SetMenuItemInfo(hmenu, ID_SHOWSTATUS, 0, &mio);
@@ -320,7 +286,7 @@ BOOL CreateMainMenu(HWND hwnd) {
 		FixReadOnlyMenu();
 	PopulateMRUList();
 	if (!options.bFaves) {
-		DeleteMenu(hmenu, MPOS_FAVE, MF_BYPOSITION);
+		DeleteMenu(hmenu, IDM_FAVORITES, MF_BYCOMMAND);
 		SetWindowPos(hwnd, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 	} else {
 		WIN32_FIND_DATA FindFileData;

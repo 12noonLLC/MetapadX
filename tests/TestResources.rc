@@ -10,3 +10,9 @@ IDI_TEST_ICON	ICON	"../metapad.ico"
 
 // The program's keyboard shortcuts, as metapad.rc has them (ShortcutTests.cpp).
 #include "../accelerators.rc2"
+
+// The program's menu bar, as metapad.rc has it (MenusTests.cpp).
+#ifndef IDC_STATIC
+#define IDC_STATIC (-1)
+#endif
+#include "../menu.rc2"

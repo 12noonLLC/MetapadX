@@ -202,7 +202,7 @@
 25310	Close Metapad X with the &Esc key
 25311	Remember the window's &position and size
 25313	&Browse...
-25338	Remember &Options menu settings
+25338	Remember the &options on the View and Tools menus
 25342	Show the &folder in the title bar
 25347	Use a fi&xed window position:
 25348	Sa&ve Current Position
@@ -305,7 +305,7 @@
 40011	&Word Wrap
 40012	&New
 40013	&Save
-40017	&Primary Viewer
+40017	Launch &Primary Viewer
 40020	&Settings...
 40021	&Short Format
 40023	&Primary Font
@@ -332,25 +332,25 @@
 40053	&Refresh/Revert
 40054	&Redo
 40055	R&ead-Only
-40057	Show Status &Bar
+40057	Status &Bar
 40058	&Long Format
 40059	Find Next &Word
 40062	S&trip First Character
 40063	&OEM/DOS Encoding
 40064	&ANSI/Windows Encoding
 40065	Co&mmit Word Wrap
-40067	Show Hyperlin&ks
+40067	Hyperlin&ks
 40071	Page Se&tup...
 40072	&Uppercase
 40073	&Lowercase
 40074	Un&wrap Lines
-40075	Show &Toolbar
+40075	&Toolbar
 40078	Ta&bified
 40079	U&ntabified
-40081	New W&indow
+40081	New &Window
 40082	&Always On Top
 40084	Unwrap Lines (w/ S&pace)
-40087	&Default Viewer
+40087	Launch &Default Viewer
 40088	&Strip Trailing Whitespace
 40089	Un&icode
 40090	Unicode (&Big Endian)
@@ -365,7 +365,7 @@
 40099	Newline
 40100	&Insert File...
 40101	Backslash
-40105	&Secondary Viewer
+40105	Launch Se&condary Viewer
 40109	UTF-&8
 40110	Tab
 40111	&ANSI
@@ -398,7 +398,7 @@
 40228	1+ of Preceding Character
 40229	Go To Selection
 40230	Go To Caret
-40231	Show &Line Numbers
+40231	&Line Numbers
 40232	&Toggle Bookmark
 40233	&Next Bookmark
 40234	&Previous Bookmark
@@ -408,7 +408,6 @@
 40238	&Restore Default Zoom
 40239	Use Escape Sequences
 41110	&File
-41111	&Launch
 41112	F&ile Format
 41113	Recent &Files
 41120	&Edit
@@ -417,10 +416,11 @@
 41123	C&onvert Selected
 41124	Insert &Date/Time
 41125	Boo&kmarks
-41130	F&avorites
-41140	&Options
+41130	Fa&vorites
 41141	&Zoom
 41150	&Help
+41160	&View
+41170	T&ools
 41211	&Make
 41212	&Insert Date
 44200	T&ransparent Mode

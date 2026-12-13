@@ -64,8 +64,9 @@ ID mapping:
  s			40200-40299		3.7+ new
 			40300-40899		 (rsvd for menu commands)
 
- s	41000-41999		IDM_ menu by-position text. Currently used for menu items which do not / cannot have IDs assigned.
- 						Matched by (parent menu IDR_ id minus IDR_BASE (129)) times 100 plus IDM_BASE (41000) plus position*10 plus submenu-position.
+ s	41000-41999		IDM_ submenus' names. A submenu with an ID in this range (menu.rc2) has the name with that ID.
+						A submenu without an ID is matched by (parent menu IDR_ id minus IDR_BASE (129)) times 100 plus IDM_BASE (41000)
+						plus position*10 plus submenu-position, as every submenu was until 4.1.
 			41000-41099		 (unused - rsvd for IDR_ESCAPE_SEQUENCES)
  s			41100-41199		for IDR_MENU (main menu)
  s			41200-41299		for IDR_POPUP (right-click menu)
@@ -713,9 +714,26 @@ ID mapping:
 #define ID_ZOOM_RESET					40238	//4.0
 #define ID_ESCAPE_ENABLE				40239	//4.0: was ID_ESCAPE_DISABLE
 
-/* IDM_ menu by-position text. Currently used for menu items which do not / cannot have IDs assigned. */
+/* IDM_ submenus' names. */
 #define IDM_BASE						41000	//(range)
 #define IDM_MENU_BASE					41100	//(range)
+/* The main menu's submenus (menu.rc2). Up to IDM_HELP, the numbers are the positions the submenus had
+   until 4.1, where language plugins made for metapad 3.7 have them (strings.c, GetPluginMenuName).
+   Retired: 41111 (File > Launch, whose commands are now on Tools), 41140 (Options, now View and Tools). */
+#define IDM_FILE						41110
+#define IDM_FILE_FORMAT					41112
+#define IDM_FILE_RECENT					41113
+#define IDM_EDIT						41120
+#define IDM_EDIT_ENCODED				41121
+#define IDM_EDIT_BLOCK					41122
+#define IDM_EDIT_CONVERT				41123
+#define IDM_EDIT_DATE					41124
+#define IDM_EDIT_BOOKMARKS				41125
+#define IDM_FAVORITES					41130
+#define IDM_VIEW_ZOOM					41141
+#define IDM_HELP						41150
+#define IDM_VIEW						41160	//4.2
+#define IDM_TOOLS						41170	//4.2
 #define IDM_POPUP_BASE					41200	//(range)
 
 /* ID_ non-menu / accel / manually-inserted commands */

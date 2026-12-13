@@ -21,6 +21,9 @@
     <None Include="accelerators.rc2">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="menu.rc2">
+      <Filter>Resource Files</Filter>
+    </None>
     <None Include="drop_arrow.bmp">
       <Filter>Resource Files</Filter>
     </None>

@@ -509,8 +509,7 @@ static void ChooseDefaultFormat(HWND hwndDlg)
 	WORD enc, lfmt, cp;
 
 	hmenu = LocalizeMenu(IDR_MENU);
-	hsub = GetSubMenu(hmenu, 0);
-	hsub = GetSubMenu(hsub, MPOS_FILE_FORMAT_STATIC);
+	hsub = FindSubMenu(hmenu, IDM_FILE_FORMAT);
 	SendMessage(hwnd, WM_INITMENUPOPUP, (WPARAM)hsub, MAKELPARAM(1, FALSE));
 	GetWindowRect(GetDlgItem(hwndDlg, IDC_BUTTON_FORMAT), &rc);
 	enc = cp = (WORD)newFormat;

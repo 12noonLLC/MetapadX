@@ -19,20 +19,83 @@
 /*                                                                          */
 /****************************************************************************/
 
-// Tests for menus.c: the menu bar's order, and the Favorites menu, filled from the names in the
-// favorites file.
+// Tests for menus.c and the menu bar (menu.rc2): the menus' order and names, where Recent Files goes,
+// and the Favorites menu, filled from the names in the favorites file (metafav.ini). The tests' own
+// resources (TestResources.rc) include the same menu bar that metapad.rc does.
 
 #include "metapad_api.h"
+
+#include <map>
+#include <memory>
+
+extern "C" IMAGE_DOS_HEADER __ImageBase;	// this module: the tests' DLL
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace metapad_tests;
 
 namespace metapad_tests
 {
+	/** Metapad X's menu bar, with its names, in a window that the menu code takes for the main window. */
+	class MainMenu
+	{
+		HWND m_window = nullptr;
+
+	public:
+		MainMenu()
+		{
+			TestUseResourcesOf((HINSTANCE)&__ImageBase);
+			HMENU bar = LocalizeMenu(IDR_MENU);
+			Assert::IsNotNull(bar, L"The tests' resources have no IDR_MENU");
+			m_window = CreateWindowExW(0, L"STATIC", L"", WS_OVERLAPPEDWINDOW, 0, 0, 200, 200, nullptr, bar, nullptr, nullptr);
+			Assert::IsNotNull(m_window);
+			TestSetMainWindow(m_window);
+		}
+		~MainMenu()
+		{
+			TestSetMainWindow(nullptr);
+			DestroyWindow(m_window);	// and its menus
+		}
+		MainMenu(const MainMenu&) = delete;
+		MainMenu& operator=(const MainMenu&) = delete;
+
+		HMENU Bar() const { return GetMenu(m_window); }
+	};
+
+	/** The text of a menu's item at a position. */
+	static std::wstring TextAt(HMENU menu, int pos)
+	{
+		int len = GetMenuStringW(menu, pos, nullptr, 0, MF_BYPOSITION);
+		std::vector<wchar_t> text(len + 1);
+		GetMenuStringW(menu, pos, text.data(), len + 1, MF_BYPOSITION);
+		return text.data();
+	}
+
+	static bool IsSeparator(HMENU menu, int pos)
+	{
+		MENUITEMINFOW mio = { sizeof(mio), MIIM_FTYPE };
+		GetMenuItemInfoW(menu, pos, TRUE, &mio);
+		return (mio.fType & MFT_SEPARATOR) != 0;
+	}
+
+	/** A menu's items in order, such as "&New, &Open... | E&xit", without their shortcuts. */
+	static std::wstring Items(HMENU menu)
+	{
+		std::wstring items;
+		for (int i = 0; i < GetMenuItemCount(menu); i++) {
+			if (IsSeparator(menu, i)) {
+				items += L" |";
+				continue;
+			}
+			std::wstring text = TextAt(menu, i);
+			items += (items.empty() ? L"" : items.back() == L'|' ? L" " : L", ") + text.substr(0, text.find(L'\t'));
+		}
+		return items;
+	}
+
 	TEST_CLASS(FavoritesMenuTests)
 	{
 		std::wstring m_file;
-		HWND m_window = nullptr;
+		std::unique_ptr<MainMenu> m_menu;
 		HMENU m_favorites = nullptr;
 
 		/** Adds a favorite to the favorites file, as Favorites > Add to Favorites does. */
@@ -44,10 +107,7 @@ namespace metapad_tests
 		/** The text of the Favorites menu's item at a position. */
 		std::wstring ItemText(int pos)
 		{
-			int len = GetMenuStringW(m_favorites, pos, nullptr, 0, MF_BYPOSITION);
-			std::vector<wchar_t> text(len + 1);
-			GetMenuStringW(m_favorites, pos, text.data(), len + 1, MF_BYPOSITION);
-			return text.data();
+			return TextAt(m_favorites, pos);
 		}
 
 	public:
@@ -55,33 +115,21 @@ namespace metapad_tests
 		{
 			wchar_t dir[MAX_PATH], file[MAX_PATH];
 			TestResetGlobals();
-			TestOptions()->bRecentOnOwn = FALSE;	// so the Favorites menu is the second
 			Assert::IsTrue(GetTempPathW(ARRAYSIZE(dir), dir) != 0);
 			Assert::IsTrue(GetTempFileNameW(dir, L"mpx", 0, file) != 0);
 			m_file = file;
 			TestUseFavoritesFile(file);
-
-			// A menu bar like Metapad X's: File, Favorites, which has four items of its own, and Edit.
-			HMENU bar = CreateMenu();
-			AppendMenuW(bar, MF_POPUP, (UINT_PTR)CreatePopupMenu(), L"File");
-			m_favorites = CreatePopupMenu();
-			AppendMenuW(m_favorites, MF_STRING, 1, L"Add to Favorites");
-			AppendMenuW(m_favorites, MF_STRING, 2, L"Edit Favorites");
-			AppendMenuW(m_favorites, MF_STRING, 3, L"Reload Favorites");
-			AppendMenuW(m_favorites, MF_SEPARATOR, 0, nullptr);
-			AppendMenuW(bar, MF_POPUP, (UINT_PTR)m_favorites, L"Favorites");
-			AppendMenuW(bar, MF_POPUP, (UINT_PTR)CreatePopupMenu(), L"Edit");
-			m_window = CreateWindowExW(0, L"STATIC", L"", WS_OVERLAPPEDWINDOW, 0, 0, 200, 200, nullptr, bar, nullptr, nullptr);
-			Assert::IsTrue(m_window != nullptr);
-			TestSetMainWindow(m_window);
+			m_menu = std::make_unique<MainMenu>();
+			m_favorites = FindSubMenu(m_menu->Bar(), IDM_FAVORITES);
+			Assert::AreEqual(4, GetMenuItemCount(m_favorites), L"Add, Edit, Reload, and a separator");
 		}
 
 		TEST_METHOD_CLEANUP(DestroyTheMainWindow)
 		{
-			TestSetMainWindow(nullptr);
+			m_menu.reset();
 			TestUseFavoritesFile(nullptr);
-			DestroyWindow(m_window);	// and its menus
 			DeleteFileW(m_file.c_str());
+			TestResetGlobals();
 		}
 
 		TEST_METHOD(FavoritesAndSeparatorsFollowTheMenusOwnItems)
@@ -151,87 +199,130 @@ namespace metapad_tests
 
 	TEST_CLASS(MenuBarTests)
 	{
-		HWND m_window = nullptr;
+		std::unique_ptr<MainMenu> m_menu;
 
-		/** A menu bar as LocalizeMenu makes Metapad X's from its resource: File, Edit, Favorites, Options, and Help. */
-		static HMENU MakeMenuBar()
+		/** Checks a menu and its submenus. @param where The menu's name, for the messages. */
+		void CheckMenu(HMENU menu, const std::wstring& where)
 		{
-			HMENU bar = CreateMenu();
-			for (const wchar_t* name : { L"File", L"Edit", L"Favorites", L"Options", L"Help" }) {
-				HMENU sub = CreatePopupMenu();
-				AppendMenuW(sub, MF_STRING, 1, name);
-				AppendMenuW(bar, MF_POPUP, (UINT_PTR)sub, name);
+			int items = 0, group = 0;
+			std::map<wchar_t, std::wstring> keys;
+
+			for (int i = 0; i < GetMenuItemCount(menu); i++) {
+				if (IsSeparator(menu, i)) {
+					// Windows takes an item without a name for a separator.
+					Assert::AreEqual(0u, GetMenuItemID(menu, i), (where + L" has an item without a name").c_str());
+					group = 0;
+					continue;
+				}
+				std::wstring text = TextAt(menu, i), name = where + L" > " + text;
+				Assert::IsFalse(text.empty(), (name + L" has no name").c_str());
+
+				size_t amp = text.find(L'&');
+				if (amp != std::wstring::npos) {
+					auto [key, added] = keys.emplace(towupper(text[amp + 1]), text);
+					Assert::IsTrue(added, (name + L" has the access key of " + key->second).c_str());
+				}
+				// https://learn.microsoft.com/windows/win32/uxguide/cmd-menus: at most 25 items, not
+				// counting submenus, in groups of seven or fewer.
+				HMENU sub = GetSubMenu(menu, i);
+				if (!sub)
+					Assert::IsTrue(++items <= 25, (where + L" has more than 25 items").c_str());
+				Assert::IsTrue(++group <= 7, (name + L" is the eighth in its group").c_str());
+				if (sub && sub != FindSubMenu(m_menu->Bar(), IDM_FILE_RECENT))	// PopulateMRUList fills it
+					CheckMenu(sub, name);
 			}
-			return bar;
-		}
-
-		/** The name of the menu bar's menu at a position. */
-		static std::wstring NameAt(HMENU bar, int pos)
-		{
-			wchar_t name[64] = L"";
-			GetMenuStringW(bar, pos, name, ARRAYSIZE(name), MF_BYPOSITION);
-			return name;
 		}
 
 	public:
-		TEST_METHOD_INITIALIZE(ResetTheGlobals)
+		TEST_METHOD_INITIALIZE(MakeTheMainWindow)
 		{
 			TestResetGlobals();
+			m_menu = std::make_unique<MainMenu>();
 		}
 
 		TEST_METHOD_CLEANUP(DestroyTheMainWindow)
 		{
-			TestSetMainWindow(nullptr);
-			if (m_window)
-				DestroyWindow(m_window);	// and its menus
-			m_window = nullptr;
+			TestOptions()->bRecentOnOwn = FALSE;
+			TestOptions()->bReadOnlyMenu = FALSE;
+			m_menu.reset();
+			TestResetGlobals();
 		}
 
-		TEST_METHOD(FavoritesMovesNextToFile)
+		TEST_METHOD(TheMenuBarHasTheStandardMenus)
 		{
-			HMENU bar = MakeMenuBar();
-			HMENU favorites = GetSubMenu(bar, 2);
-			MoveFavouritesMenu(bar);
-			Assert::AreEqual(5, GetMenuItemCount(bar));
-			const wchar_t* order[] = { L"File", L"Favorites", L"Edit", L"Options", L"Help" };
-			for (int pos = 0; pos < 5; pos++)
-				Assert::AreEqual(order[pos], NameAt(bar, pos).c_str());
-			Assert::IsTrue(GetSubMenu(bar, 1) == favorites, L"The Favorites menu itself moves, with its items");
-			DestroyMenu(bar);
+			Assert::AreEqual(L"&File, &Edit, &View, T&ools, &Help", Items(m_menu->Bar()).c_str());
 		}
 
-		TEST_METHOD(TheMenuPositionsFollowTheSettings)
+		TEST_METHOD(RecentFilesAndFavoritesFollowOpen)
 		{
-			for (int recentOnOwn = 0; recentOnOwn < 2; recentOnOwn++) {
-				for (int faves = 0; faves < 2; faves++) {
-					// The menu bar as CreateMainMenu arranges it for these settings.
-					TestResetGlobals();
-					TestOptions()->bRecentOnOwn = recentOnOwn;
-					TestOptions()->bFaves = faves;
-					HMENU bar = MakeMenuBar();
-					MoveFavouritesMenu(bar);
-					m_window = CreateWindowExW(0, L"STATIC", L"", WS_OVERLAPPEDWINDOW, 0, 0, 200, 200, nullptr, bar, nullptr, nullptr);
-					Assert::IsTrue(m_window != nullptr);
-					TestSetMainWindow(m_window);
-					if (recentOnOwn)
-						FixMRUMenus();	// puts Recent Files after File
-					if (!faves)
-						DeleteMenu(bar, TestFavoritesMenuPosition(), MF_BYPOSITION);
+			Assert::AreEqual(
+				L"&New, New &Window, &Open..., Recent &Files, Fa&vorites | "
+				L"&Save, Save &As..., F&ile Format, R&ead-Only, &Refresh/Revert | "
+				L"Page Se&tup..., &Print... | E&xit",
+				Items(FindSubMenu(m_menu->Bar(), IDM_FILE)).c_str());
+		}
 
-					std::wstring when = std::wstring(recentOnOwn ? L"Recent Files on its own" : L"Recent Files in File") +
-						(faves ? L", with Favorites" : L", without Favorites");
-					Assert::AreEqual(4 + recentOnOwn + faves, GetMenuItemCount(bar), when.c_str());
-					Assert::AreEqual(L"File", NameAt(bar, 0).c_str(), when.c_str());
-					if (faves)
-						Assert::AreEqual(L"Favorites", NameAt(bar, TestFavoritesMenuPosition()).c_str(), when.c_str());
-					Assert::AreEqual(L"Edit", NameAt(bar, TestEditMenuPosition()).c_str(), when.c_str());
-					Assert::AreEqual(L"Help", NameAt(bar, GetMenuItemCount(bar) - 1).c_str(), when.c_str());
+		TEST_METHOD(EveryMenuFollowsTheGuidelines)
+		{
+			CheckMenu(m_menu->Bar(), L"Menu bar");
+		}
 
-					TestSetMainWindow(nullptr);
-					DestroyWindow(m_window);
-					m_window = nullptr;
-				}
+		// A shortcut takes Alt and a letter before the menu bar can open the menu with that access key.
+		TEST_METHOD(NoShortcutTakesAMenusAccessKey)
+		{
+			HACCEL accel = LoadAcceleratorsW((HINSTANCE)&__ImageBase, MAKEINTRESOURCEW(IDR_ACCELERATOR));
+			std::vector<ACCEL> table(CopyAcceleratorTableW(accel, nullptr, 0));
+			CopyAcceleratorTableW(accel, table.data(), (int)table.size());
+			DestroyAcceleratorTable(accel);
+			TestOptions()->bRecentOnOwn = TRUE;
+			FixMRUMenus();
+			for (int i = 0; i < GetMenuItemCount(m_menu->Bar()); i++) {
+				std::wstring name = TextAt(m_menu->Bar(), i);
+				WORD key = towupper(name[name.find(L'&') + 1]);
+				for (const ACCEL& a : table)
+					Assert::IsFalse(a.key == key && (a.fVirt & (FCONTROL | FSHIFT | FALT)) == FALT, name.c_str());
 			}
+		}
+
+		TEST_METHOD(RecentFilesMovesToTheMenuBarAndBack)
+		{
+			HMENU bar = m_menu->Bar(), recent = FindSubMenu(bar, IDM_FILE_RECENT);
+			std::wstring file = Items(FindSubMenu(bar, IDM_FILE));
+
+			TestOptions()->bRecentOnOwn = TRUE;
+			FixMRUMenus();
+			Assert::AreEqual(L"&File, &Recent, &Edit, &View, T&ools, &Help", Items(bar).c_str());
+			Assert::IsTrue(GetSubMenu(bar, 1) == recent, L"The submenu itself moves, with its files");
+			Assert::IsTrue(FindSubMenu(bar, IDM_FILE_RECENT) == recent);
+
+			TestOptions()->bRecentOnOwn = FALSE;
+			FixMRUMenus();
+			Assert::AreEqual(L"&File, &Edit, &View, T&ools, &Help", Items(bar).c_str());
+			Assert::AreEqual(file.c_str(), Items(FindSubMenu(bar, IDM_FILE)).c_str());
+			Assert::IsTrue(FindSubMenu(bar, IDM_FILE_RECENT) == recent);
+		}
+
+		TEST_METHOD(ReadOnlyFollowsItsSetting)
+		{
+			HMENU menu = FindSubMenu(m_menu->Bar(), IDM_FILE);
+			std::wstring with = Items(menu);
+			TestOptions()->bReadOnlyMenu = FALSE;
+			FixReadOnlyMenu();
+			Assert::IsTrue(Items(menu).find(L"R&ead-Only") == std::wstring::npos);
+			TestOptions()->bReadOnlyMenu = TRUE;
+			FixReadOnlyMenu();
+			Assert::AreEqual(with.c_str(), Items(menu).c_str());
+		}
+
+		// CreateMainMenu and PopulateMRUList use a submenu's ID as they do a command's.
+		TEST_METHOD(ASubmenuIsFoundByItsId)
+		{
+			HMENU bar = m_menu->Bar();
+			EnableMenuItem(bar, IDM_FILE_RECENT, MF_BYCOMMAND | MF_GRAYED);
+			Assert::IsTrue((GetMenuState(FindSubMenu(bar, IDM_FILE), 3, MF_BYPOSITION) & MF_GRAYED) != 0);
+			Assert::IsTrue(DeleteMenu(bar, IDM_FAVORITES, MF_BYCOMMAND) != FALSE);
+			Assert::IsNull(FindSubMenu(bar, IDM_FAVORITES));
+			Assert::AreEqual(5, GetMenuItemCount(bar));
 		}
 	};
 }

@@ -27,7 +27,7 @@
 
 void SetFileFormat(DWORD format, WORD reinterp) {
 	HCURSOR hcur = NULL;
-	HMENU hMenu = GetSubMenu(GetSubMenu(GetMenu(hwnd), 0), MPOS_FILE_FORMAT);
+	HMENU hMenu = FindSubMenu(GetMenu(hwnd), IDM_FILE_FORMAT);
 	MENUITEMINFO mio;
 	TCHAR mbuf[64], mbuf2[128];
 	LPTSTR buf = NULL, pmbuf2 = mbuf2;

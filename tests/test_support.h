@@ -62,11 +62,8 @@ void TestUseFavoritesFile(LPCWSTR path);
 /** metapad's settings (the global "options"). Include metapad.h before this header. */
 option_struct* TestOptions(void);
 
-/** Where the menu code finds the Favorites menu on the menu bar for the settings (MPOS_FAVE). */
-int TestFavoritesMenuPosition(void);
-
-/** Where the menu code finds the Edit menu on the menu bar for the settings (MPOS_EDIT). */
-int TestEditMenuPosition(void);
+/** Makes metapad load its resources (the menu bar) from module, until TestResetGlobals. */
+void TestUseResourcesOf(HINSTANCE module);
 
 /** Allocates from metapad's heap, as the code under test does; for buffers it may free or replace. */
 LPVOID TestHeapAlloc(SIZE_T bytes);
