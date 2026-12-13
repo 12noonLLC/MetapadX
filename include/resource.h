@@ -726,6 +726,8 @@ ID mapping:
 #define ID_LINES_DOWN					40242	//4.2
 #define ID_LINES_SORT					40243	//4.2
 #define ID_LINES_UNIQUE					40244	//4.2
+#define ID_FILE_LOCATION				40245	//4.2
+#define ID_FILE_COPYPATH				40246	//4.2
 
 /* IDM_ submenus' names. */
 #define IDM_BASE						41000	//(range)

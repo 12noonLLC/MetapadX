@@ -274,6 +274,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 
 		ena = SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED;
 		EnableMenuItem(hMenu, ID_RELOAD_CURRENT, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_FILE_LOCATION, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_FILE_COPYPATH, MF_BYCOMMAND | ena);
 		EnableMenuItem(hMenu, ID_READONLY, MF_BYCOMMAND | ena);
 		EnableMenuItem(hMenu, ID_FAV_ADD, MF_BYCOMMAND | ena);
 		EnableMenuItem(hMenu, ID_FAV_EDIT, MF_BYCOMMAND | (bHasFaves ? MF_ENABLED : MF_GRAYED));
@@ -1359,6 +1361,12 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				GetModuleFileName(hinstThis, szTmp, MAXFN);
 				//ShellExecute(NULL, NULL, szTmp, NULL, SCNUL(szDir), SW_SHOWNORMAL);
 				ExecuteProgram(szTmp, _T(""));
+				break;
+			case ID_FILE_LOCATION:
+				OpenFileLocation();
+				break;
+			case ID_FILE_COPYPATH:
+				CopyFilePath();
 				break;
 			case ID_LAUNCH_ASSOCIATED_VIEWER:
 				LaunchInViewer(FALSE, FALSE);

@@ -144,3 +144,64 @@ void LaunchInViewer(BOOL bCustom, BOOL bSecondary)
 	if (options.bLaunchClose)
 		DestroyWindow(hwnd);
 }
+
+/** Opens the folder of the document's file in File Explorer, with the file selected. */
+void OpenFileLocation(void)
+{
+	TCHAR explorer[MAX_PATH + 16], args[MAXFN + 16];
+	LPTSTR name = NULL, slash;
+	INT_PTR ret;
+
+	if (!SCNUL(szFile)[0])
+		return;
+	GetReadableFilename(szFile, &name);	//Explorer doesn't take \\?\ names
+	if (!name)
+		return;
+	if (GetFileAttributes(szFile) != INVALID_FILE_ATTRIBUTES) {
+		//by its full path, so that no other explorer.exe runs, such as one in the file's folder
+		if (!GetWindowsDirectory(explorer, MAX_PATH))
+			*explorer = _T('\0');
+		StringCchCat(explorer, ARRLEN(explorer), _T("\\explorer.exe"));
+		StringCchPrintf(args, ARRLEN(args), _T("/select,\"%s\""), name);
+		ret = (INT_PTR)ShellExecute(hwnd, _T("open"), explorer, args, NULL, SW_SHOWNORMAL);
+	} else {	//the file is gone, but its folder may not be
+		if ((slash = lstrrchr(name, _T('\\'))) != NULL)
+			slash[1] = _T('\0');
+		ret = (INT_PTR)ShellExecute(hwnd, _T("explore"), name, NULL, NULL, SW_SHOWNORMAL);
+	}
+	if (ret <= 32)
+		ReportLastError();
+	FREE(name);
+}
+
+/** Puts the full path of the document's file on the clipboard. */
+void CopyFilePath(void)
+{
+	LPTSTR name = NULL, p;
+	HGLOBAL mem = NULL;
+	SIZE_T cb;
+
+	if (!SCNUL(szFile)[0])
+		return;
+	GetReadableFilename(szFile, &name);
+	if (!name)
+		return;
+	cb = ((SIZE_T)lstrlen(name) + 1) * sizeof(TCHAR);
+	if ((mem = GlobalAlloc(GMEM_MOVEABLE, cb)) != NULL && (p = (LPTSTR)GlobalLock(mem)) != NULL) {
+		CopyMemory(p, name, cb);
+		GlobalUnlock(mem);
+		if (!OpenClipboard(hwnd))
+			ERROROUT(GetString(IDS_CLIPBOARD_OPEN_ERROR));
+		else {
+			if (EmptyClipboard() && SetClipboardData(_CF_TEXT, mem))
+				mem = NULL;	//the clipboard has it now
+			else
+				ReportLastError();
+			CloseClipboard();
+		}
+	} else
+		ReportLastError();
+	if (mem)
+		GlobalFree(mem);
+	FREE(name);
+}

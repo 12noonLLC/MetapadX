@@ -317,6 +317,8 @@ int CALLBACK SheetInitProc(HWND hwndDlg, UINT uMsg, LPARAM lParam);
 BOOL ExecuteProgram(LPCTSTR lpExecutable, LPCTSTR lpCommandLine);
 void LaunchInViewer(BOOL bCustom, BOOL bSecondary);
 void LaunchExternalViewer(int);
+void OpenFileLocation(void);
+void CopyFilePath(void);
 
 
 // file_load.c //

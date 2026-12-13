@@ -67,7 +67,7 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `encoding.c` | Text encodings, line endings, base-N numbers |
 | `strings.c` | The string table, language plugins, escape sequences |
 | `dpi.c` | High-DPI helpers |
-| `external_viewers.c` | Opening the file in the external viewers |
+| `external_viewers.c` | Opening the file in the external viewers, and its folder in File Explorer |
 | `metapad.rc`, `menu.rc2`, `accelerators.rc2` | The resources (dialogs, icons, context menus), the menu bar, and the keyboard shortcuts |
 | `pch.h` | The headers every source file includes first |
 
