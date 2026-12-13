@@ -822,6 +822,44 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 	return ct;
 }
 
+/**
+ * Counts the places where Replace All would replace szFind.
+ * @param text The text to look in.
+ * @param len Its length, in characters.
+ */
+DWORD CountMatches(LPCTSTR text, DWORD len, LPCTSTR szFind, LPBYTE pbFindSpec, BOOL bCase, BOOL bWholeWord)
+{
+	LPTSTR szBuf = NULL;
+	DWORD n;
+
+	//What is found is put back, for the next match may have to start after a whole word.
+	n = StrReplace(text, &szBuf, &len, szFind, szFind, pbFindSpec, NULL, bCase, bWholeWord, 0, 0, FALSE);
+	FREE(szBuf);
+	return n;
+}
+
+static BOOL IsSpace(TCHAR c)
+{
+	if (c <= _T(' '))
+		return TRUE;
+	if (c < 0x85)
+		return FALSE;
+	return c == 0x85 || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000;
+}
+
+/** Counts the words in a text as Word does: whatever is between spaces, tabs, and line endings. */
+DWORD CountWords(LPCTSTR text, DWORD len)
+{
+	DWORD n = 0;
+	BOOL space, before = TRUE;
+
+	for (; len; len--, text++, before = space) {
+		space = IsSpace(*text);
+		n += before && !space;
+	}
+	return n;
+}
+
 DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, LPTSTR szMsgBuf, BOOL selection, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, LPCTSTR header, LPCTSTR footer){
 	HCURSOR hCur;
 	LPCTSTR szIn;

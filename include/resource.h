@@ -253,6 +253,7 @@ ID mapping:
 #define IDS_CHANGED_REPLACE_DETAILS		237		//4.2
 #define IDS_CHANGED_REPLACE				238		//4.2
 #define IDS_CHANGED_SAVEAS				239		//4.2
+#define IDS_MATCHES_FOUND				240		//4.2
 
 #define IDS_DECODEBASE_BADLEN			441
 #define IDS_DECODEBASE_BADCHAR			442
@@ -263,6 +264,7 @@ ID mapping:
 //#define IDS_STATFMT_LINE				494		//retired in 4.0: " Line: %s/%s", the caret's line and the number of lines. A 3.7 language plugin's would have two %s
 #define IDS_STATFMT_COL					495
 #define IDS_STATFMT_CARETLINE			496		//4.0: " Line: %s", in a cell of its own (the number of lines is in IDS_STATFMT_LINES's)
+#define IDS_STATFMT_WORDS				497		//4.2
 #define IDS_STATFMT_INS					498
 #define IDS_STATFMT_OVR					499
 
@@ -388,6 +390,7 @@ ID mapping:
 #define IDC_BUTTON_BROWSE				1013
 #define IDC_BUTTON_BROWSE2				1015
 #define ID_SMARTSELECT					1037	//ID_ menu command (40xxx)! Not moveable due to legacy
+#define IDC_FIND_COUNT					1027	//4.2
 #define IDC_FIND_MATCH_WORD				1040	//Win32 constants for std find dialog
 #define IDC_FIND_MATCH_CASE				1041	//Win32 constants for std find dialog
 #define IDC_OFFSET_TEXT					1043

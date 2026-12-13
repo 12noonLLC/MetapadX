@@ -276,7 +276,7 @@ page.
 
 The tests cover text encodings and line endings (`encoding.c`), DPI scaling and fonts
 (`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
-replacement (`file_utils.c`), line counting (`lines.c`), the commands that move and sort
+replacement, and counting matches and words (`file_utils.c`), line counting (`lines.c`), the commands that move and sort
 lines (`line_edit.c`), the menu bar
 (`menu.rc2`) and the Recent Files and Favorites menus (`menus.c`),
 settings kept in an INI file (`settings_load.c` and `settings_save.c`), the check for changes

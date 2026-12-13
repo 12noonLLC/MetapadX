@@ -70,7 +70,7 @@
 #define LARGEFILESIZEWARN 0x1000000
 #define LARGEPASTEWARN 0x400000
 
-#define NUMSTATPANES 8
+#define NUMSTATPANES 9
 #define THROTTLEMAX 768
 
 #define NUMFINDS 25
@@ -78,11 +78,12 @@
 #define SBPANE_TYPE 0
 #define SBPANE_INS 1
 #define SBPANE_SIZE 2
-#define SBPANE_LINES 3			//the number of lines
-#define SBPANE_LINE 4			//the caret's line
-#define SBPANE_COL 5
-#define SBPANE_ZOOM 6
-#define SBPANE_MESSAGE 7
+#define SBPANE_WORDS 3			//the number of words
+#define SBPANE_LINES 4			//the number of lines
+#define SBPANE_LINE 5			//the caret's line
+#define SBPANE_COL 6
+#define SBPANE_ZOOM 7
+#define SBPANE_MESSAGE 8
 #define ZOOM_MIN 10				//the editor's zoom, in percent: the least,
 #define ZOOM_MAX 300			//the most,
 #define ZOOM_STEP 10			//and the step for Zoom In and Zoom Out

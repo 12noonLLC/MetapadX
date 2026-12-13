@@ -145,6 +145,8 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 			if (HIWORD(wParam) != EN_CHANGE && HIWORD(wParam) != CBN_EDITCHANGE && HIWORD(wParam) != CBN_SELCHANGE && HIWORD(wParam) != CBN_SETFOCUS) break;
 			bOkEna &= (0 != SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, WM_GETTEXTLENGTH, 0, 0) || SendDlgItemMessage(hdlgFind, IDC_DROP_FIND, CB_GETCURSEL, 0, 0) >= 0);
 			EnableWindow(GetDlgItem(hdlgFind, IDOK), bOkEna);
+			if (frDlgId == ID_FIND)
+				EnableWindow(GetDlgItem(hdlgFind, IDC_FIND_COUNT), bOkEna);
 			if (frDlgId == ID_REPLACE){
 				EnableWindow(GetDlgItem(hdlgFind, 1024), bOkEna);
 				EnableWindow(GetDlgItem(hdlgFind, 1025), bOkEna);
@@ -162,6 +164,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 		case 0x400:
 		case 0x401:
 		case 0x402:
+		case IDC_FIND_COUNT:
 			if (HIWORD(wParam) != BN_CLICKED) break;
 			switch (frDlgId) {
 				case ID_REPLACE:
@@ -257,6 +260,19 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 						if (bCloseAfterFind) PostMessage(hdlgFind, WM_CLOSE, 0, 0);
 					}
 					break;
+				case IDC_FIND_COUNT: {
+					HCURSOR hCur = SetCursor(LoadCursor(NULL, IDC_WAIT));
+					LPCTSTR text = GetShadowBuffer(&j);
+
+					nPos = text ? CountMatches(text, j, szFindText, pbFindTextSpec, bMatchCase, bWholeWord) : 0;
+					SetCursor(hCur);
+					if (nPos) {
+						StringCchPrintf(szTmp, GTMPBUF_LEN, GetString(IDS_MATCHES_FOUND), FormatNumber(nPos, options.bDigitGrp, 0));
+						MessageBox(hdlgFind, szTmp, GetString(STR_METAPAD), MB_OK | MB_ICONINFORMATION);
+					} else
+						MessageBox(hdlgFind, GetString(IDS_ERROR_SEARCH), GetString(STR_METAPAD), MB_OK | MB_ICONINFORMATION);
+					break;
+				}
 				case 0x402:
 				case 0x401:
 					i = ReplaceAll(hdlgFind, 1, (LOWORD(wParam) == 0x402 ? 1 : 0), &szFindText, &szReplaceText, &pbFindTextSpec, &pbReplaceTextSpec, szTmp, bOkEna = (BST_CHECKED == SendDlgItemMessage(hdlgFind, IDC_RADIO_SELECTION, BM_GETCHECK, 0, 0)), bMatchCase, bWholeWord, 0, 0, FALSE, NULL, NULL);

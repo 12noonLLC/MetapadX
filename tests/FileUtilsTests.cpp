@@ -310,4 +310,52 @@ namespace metapad_tests
 			Assert::AreEqual(L"no bars", (LPCWSTR)buf);
 		}
 	};
+
+	/** Counts a text's matches, as Find's Count button does. */
+	static int Count(const wchar_t* text, const wchar_t* find, bool matchCase = true, bool wholeWord = false, bool wildcards = false)
+	{
+		std::vector<wchar_t> f(find, find + wcslen(find) + 1);
+		LPBYTE spec = nullptr;
+		if (wildcards) Assert::IsTrue(ParseForEscapeSeqs(f.data(), &spec, nullptr) != FALSE, find);
+		int n = (int)CountMatches(text, (DWORD)wcslen(text), f.data(), spec, matchCase, wholeWord);
+		TestHeapFree(spec);
+		return n;
+	}
+
+	static int Words(const wchar_t* text)
+	{
+		return (int)CountWords(text, (DWORD)wcslen(text));
+	}
+
+	TEST_CLASS(CountTests)
+	{
+	public:
+		TEST_METHOD_INITIALIZE(Reset) { TestResetGlobals(); }
+
+		TEST_METHOD(MatchesAreCounted)
+		{
+			Assert::AreEqual(3, Count(L"one two one\rone", L"one"));
+			Assert::AreEqual(0, Count(L"one two", L"three"));
+			Assert::AreEqual(0, Count(L"", L"one"));
+			Assert::AreEqual(2, Count(L"aaaaa", L"aa"), L"matches don't overlap");
+		}
+
+		TEST_METHOD(MatchesFollowTheCheckBoxes)
+		{
+			Assert::AreEqual(1, Count(L"One one", L"one"));
+			Assert::AreEqual(2, Count(L"One one", L"one", false));
+			Assert::AreEqual(2, Count(L"one ones (one)", L"one", true, true));
+			Assert::AreEqual(2, Count(L"a1 ab ba", L"a\\_", true, false, true), L"an a and any character");
+		}
+
+		TEST_METHOD(WordsAreBetweenSpaces)
+		{
+			Assert::AreEqual(0, Words(L""));
+			Assert::AreEqual(0, Words(L" \t\r "));
+			Assert::AreEqual(1, Words(L"one"));
+			Assert::AreEqual(5, Words(L"  It's  a\twell-known\rline - "));
+			Assert::AreEqual(3, Words(L"one\x00A0two\x3000three"));
+			Assert::AreEqual(1, Words(L"caf\x00E9"));
+		}
+	};
 }

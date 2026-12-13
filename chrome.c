@@ -488,6 +488,10 @@ void UpdateStatus(BOOL refresh) {
 					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(bytes = CalcTextSize(NULL, NULL, 0, nFormat, TRUE, &chars), options.bDigitGrp, 0));
 					nPaneSizes[SBPANE_SIZE] = txtScale * (lstrlen(szPane) - 1);
 					SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_SIZE, (LPARAM)(LPTSTR)szPane);
+					szBuf = GetShadowBuffer(&i);
+					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_WORDS), FormatNumber(szBuf ? CountWords(szBuf, i) : 0, options.bDigitGrp, 0));
+					nPaneSizes[SBPANE_WORDS] = txtScale * (lstrlen(szPane) - 1);
+					SendMessage(status, SB_SETTEXT, (WPARAM) SBPANE_WORDS, (LPARAM)(LPTSTR)szPane);
 				}
 				statup = TRUE;
 			} else

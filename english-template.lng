@@ -136,6 +136,7 @@
 237		The file was changed outside this window. If you replace it, those changes are lost.
 238		&Replace
 239		Save &As...
+240		Found %s match(es).
 441		Invalid code string length!
 442		Invalid code characters!
 490		Migration to INI completed.
@@ -144,6 +145,7 @@
 493		` Selected %s:%d  ->  %s:%d  %s  %s
 495		` Col: %d
 496		` Line: %s
+497		` Words: %s `
 498		` INS
 499		OVR
 756		> `
@@ -192,6 +194,7 @@
 2118	CP%d
 24001	&Find Next
 24002	Close
+24027	C&ount
 24056	&Up
 24057	&Down
 24072	Direction
