@@ -94,5 +94,13 @@ namespace metapad_tests
 			Assert::AreEqual((int)ID_SCROLLUP, (int)CommandOf(FALT, VK_UP));
 			Assert::AreEqual((int)ID_LINES_DUPLICATE, (int)CommandOf(FCONTROL | FSHIFT, 'D'));
 		}
+
+		TEST_METHOD(CtrlF2SetsABookmarkAndCtrlShiftSIsSaveAs)
+		{
+			Assert::AreEqual((int)ID_BOOKMARK_TOGGLE, (int)CommandOf(FCONTROL, VK_F2));
+			Assert::AreEqual((int)ID_BOOKMARK_TOGGLE, (int)CommandOf(FALT, VK_F2), L"the shortcut until 4.2");
+			Assert::AreEqual((int)ID_MYFILE_SAVEAS, (int)CommandOf(FCONTROL | FSHIFT, 'S'));
+			Assert::AreEqual((int)ID_MYFILE_SAVE, (int)CommandOf(FCONTROL, 'S'));
+		}
 	};
 }

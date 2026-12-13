@@ -318,7 +318,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 			case 'V': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_PASTE_MUL, 0); return TRUE;
 			case 'F': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_FIND, 0); return TRUE;
 			case 'H': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_REPLACE, 0); return TRUE;
-			case 'S': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYFILE_SAVE, 0); return TRUE;
+			case 'S': SendMessage(hwnd, WM_COMMAND, (WPARAM)(GetKeyState(VK_SHIFT) & 0x8000 ? ID_MYFILE_SAVEAS : ID_MYFILE_SAVE), 0); return TRUE;
 			case 'Z': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYEDIT_UNDO, 0); return TRUE;
 			case 'Y': SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_MYEDIT_REDO, 0); return TRUE;
 			case VK_F3: SendMessage(hwnd, WM_COMMAND, (WPARAM)(GetKeyState(VK_SHIFT) & 0x8000 ? ID_FIND_PREV : ID_FIND_NEXT), 0); return TRUE;
