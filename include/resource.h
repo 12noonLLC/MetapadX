@@ -721,6 +721,11 @@ ID mapping:
 #define ID_ZOOM_OUT						40237	//4.0
 #define ID_ZOOM_RESET					40238	//4.0
 #define ID_ESCAPE_ENABLE				40239	//4.0: was ID_ESCAPE_DISABLE
+#define ID_LINES_DUPLICATE				40240	//4.2
+#define ID_LINES_UP						40241	//4.2
+#define ID_LINES_DOWN					40242	//4.2
+#define ID_LINES_SORT					40243	//4.2
+#define ID_LINES_UNIQUE					40244	//4.2
 
 /* IDM_ submenus' names. */
 #define IDM_BASE						41000	//(range)

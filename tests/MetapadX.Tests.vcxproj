@@ -106,6 +106,7 @@
     <ClCompile Include="EncodingTests.cpp" />
     <ClCompile Include="FileUtilsTests.cpp" />
     <ClCompile Include="FileWatchTests.cpp" />
+    <ClCompile Include="LineEditTests.cpp" />
     <ClCompile Include="LinesTests.cpp" />
     <ClCompile Include="MenusTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
@@ -130,6 +131,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\file_watch.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\line_edit.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\lines.c">

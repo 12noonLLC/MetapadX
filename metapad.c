@@ -1150,6 +1150,13 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				InvalidateRect(client, NULL, TRUE);
 				QueueUpdateStatus();
 				break;
+			case ID_LINES_DUPLICATE:
+			case ID_LINES_UP:
+			case ID_LINES_DOWN:
+			case ID_LINES_SORT:
+			case ID_LINES_UNIQUE:
+				EditLines(LOWORD(wParam));
+				break;
 			case ID_INSERT_MODE:
 				bInsertMode = !bInsertMode;
 				SendMessage(client, WM_KEYDOWN, (WPARAM)VK_INSERT, (LPARAM)0x510001);

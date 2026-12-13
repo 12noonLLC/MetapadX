@@ -61,6 +61,7 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `settings_dialog.c` | The Settings dialog's pages |
 | `print.c` | Printing and page setup |
 | `file_load.c`, `file_save.c`, `file_utils.c` | Opening, saving, searching and replacing |
+| `line_edit.c` | Duplicating, moving, and sorting lines |
 | `file_watch.c` | Noticing that the open file changed outside the window |
 | `settings_load.c`, `settings_save.c` | Settings in the registry or the portable INI file |
 | `encoding.c` | Text encodings, line endings, base-N numbers |
@@ -275,7 +276,8 @@ page.
 
 The tests cover text encodings and line endings (`encoding.c`), DPI scaling and fonts
 (`dpi.c`), escape sequences and the string table (`strings.c`), Replace All's string
-replacement (`file_utils.c`), line counting (`lines.c`), the menu bar
+replacement (`file_utils.c`), line counting (`lines.c`), the commands that move and sort
+lines (`line_edit.c`), the menu bar
 (`menu.rc2`) and the Recent Files and Favorites menus (`menus.c`),
 settings kept in an INI file (`settings_load.c` and `settings_save.c`), the check for changes
 made to the open file outside the window (`file_watch.c`), and the keyboard shortcuts

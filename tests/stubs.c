@@ -24,7 +24,7 @@
  * @brief Stands in for the parts of metapad the unit tests do not link.
  *
  * The tests compile the files under test (encoding.c, dpi.c, strings.c, file_utils.c, lines.c,
- * menus.c, settings_load.c, settings_save.c, bookmark_store.c, file_watch.c) but not metapad.c, file_load.c and the rest, which
+ * menus.c, settings_load.c, settings_save.c, bookmark_store.c, file_watch.c, line_edit.c) but not metapad.c, file_load.c and the rest, which
  * need the main window. This file defines the few
  * functions of those the files under test call, and sets up metapad's globals.
  */
@@ -52,6 +52,7 @@ static WCHAR szTestFav[MAX_PATH];
 static WCHAR szTestFile[MAX_PATH];
 static int nAnswer;
 static WORD lastQuestion;
+static LONG movedLines[32], nMovedLines, linesAdded;
 
 int TestRecordMessage(const wchar_t* text, unsigned int type)
 {
@@ -75,6 +76,7 @@ void TestResetGlobals(void)
 	bLoading = FALSE;
 	nAnswer = IDCANCEL;
 	lastQuestion = 0;
+	nMovedLines = linesAdded = 0;
 }
 
 void TestSetFileFormat(DWORD format)
@@ -119,6 +121,13 @@ void TestSetDocumentFile(LPCWSTR path)
 {
 	StringCchCopyW(szTestFile, ARRAYSIZE(szTestFile), path ? path : L"");
 	szFile = path ? szTestFile : NULL;
+}
+
+const LONG* TestMovedLines(LONG* count, LONG* added)
+{
+	*count = nMovedLines;
+	*added = linesAdded;
+	return movedLines;
 }
 
 void TestSetAnswer(int button)
@@ -202,6 +211,22 @@ void UpdateStatus(BOOL refresh)
 void SwitchReadOnly(BOOL bNewVal)
 {
 	bReadOnly = bNewVal;
+}
+
+void BookmarksBeforeSetText(void)
+{
+}
+
+void BookmarksMoveLines(LONG first, LONG count, const LONG* moved, LONG added)
+{
+	(void)first;
+	linesAdded = added;
+	nMovedLines = MIN(count, (LONG)ARRLEN(movedLines));
+	CopyMemory(movedLines, moved, nMovedLines * sizeof(LONG));
+}
+
+void BookmarksAfterSetText(void)
+{
 }
 
 void ClearBookmarks(void)

@@ -154,6 +154,7 @@
     <ClCompile Include="file_watch.c" />
     <ClCompile Include="find_dialog.c" />
     <ClCompile Include="gutter.c" />
+    <ClCompile Include="line_edit.c" />
     <ClCompile Include="lines.c" />
     <ClCompile Include="menus.c" />
     <ClCompile Include="metapad.c" />

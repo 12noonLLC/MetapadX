@@ -415,6 +415,11 @@
 40237	Zoom &Out
 40238	&Restore Default Zoom
 40239	Use Escape Sequences
+40240	&Duplicate Lines
+40241	&Move Lines Up
+40242	Move Lines Dow&n
+40243	S&ort Lines
+40244	&Remove Duplicate Lines
 41110	&File
 41112	F&ile Format
 41113	Recent &Files

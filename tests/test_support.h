@@ -74,6 +74,13 @@ void TestHeapFree(LPVOID p);
 /** Makes the document's file the one at path (the global "szFile"). NULL: a document without a file. */
 void TestSetDocumentFile(LPCWSTR path);
 
+/**
+ * Where the last command on whole lines said its lines went, for the bookmarks (BookmarksMoveLines).
+ * @param[out] count How many lines there were (the first 32 are kept), or 0 if there was no such command.
+ * @param[out] added How many lines more there are.
+ */
+const LONG* TestMovedLines(LONG* count, LONG* added);
+
 /** Sets the button that answers the next questions about the document's file (AskAboutFile). */
 void TestSetAnswer(int button);
 

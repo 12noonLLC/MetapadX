@@ -232,6 +232,7 @@ void GoToBookmark(BOOL bNext);
 void ClearBookmarks(void);
 void FreeBookmarks(void);
 void BookmarksBeforeSetText(void);
+void BookmarksMoveLines(LONG first, LONG count, const LONG* moved, LONG added);
 void BookmarksAfterSetText(void);
 void BookmarksTextChanged(void);
 void SaveBookmarks(void);
@@ -245,6 +246,9 @@ typedef struct {	//where the person was in a file, all counted from 0
 } FilePosition;
 LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines, FilePosition* position);
 void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines, const FilePosition* position);
+
+// line_edit.c //
+void EditLines(WORD command);
 
 // recovery.c //
 void RecoveryTextChanged(void);

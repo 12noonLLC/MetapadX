@@ -85,5 +85,14 @@ namespace metapad_tests
 			Assert::AreEqual((int)ID_HOME, (int)CommandOf(0, VK_HOME));
 			Assert::AreEqual((int)ID_ALWAYSONTOP, (int)CommandOf(FALT, VK_HOME));
 		}
+
+		TEST_METHOD(LinesMoveWithWordsShortcuts)
+		{
+			// Alt+Shift+Up and Down move paragraphs in Word. Without Shift, they scroll the text.
+			Assert::AreEqual((int)ID_LINES_UP, (int)CommandOf(FALT | FSHIFT, VK_UP));
+			Assert::AreEqual((int)ID_LINES_DOWN, (int)CommandOf(FALT | FSHIFT, VK_DOWN));
+			Assert::AreEqual((int)ID_SCROLLUP, (int)CommandOf(FALT, VK_UP));
+			Assert::AreEqual((int)ID_LINES_DUPLICATE, (int)CommandOf(FCONTROL | FSHIFT, 'D'));
+		}
 	};
 }

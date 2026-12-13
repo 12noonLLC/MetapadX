@@ -367,6 +367,27 @@ void BookmarksBeforeSetText(void)
 		savedLines[i] = LineOf(MarkPosition(i));
 }
 
+/**
+ * Between BookmarksBeforeSetText and BookmarksAfterSetText: some of the lines will be in another
+ * place, and their bookmarks go with them.
+ *
+ * @param[in] first The first of those lines.
+ * @param[in] count How many of them there are.
+ * @param[in] moved Where each of them goes, from the first one's place.
+ * @param[in] added How many lines more, or if negative, fewer, there will be.
+ */
+void BookmarksMoveLines(LONG first, LONG count, const LONG* moved, LONG added)
+{
+	int i;
+
+	for (i = 0; savedLines && i < nMarks; i++) {
+		if (savedLines[i] >= first + count)
+			savedLines[i] += added;
+		else if (savedLines[i] >= first)
+			savedLines[i] = first + moved[savedLines[i] - first];
+	}
+}
+
 /** The editor's text was replaced: moves each bookmark back to its line, if the text still has it. */
 void BookmarksAfterSetText(void)
 {
