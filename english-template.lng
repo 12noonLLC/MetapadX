@@ -416,7 +416,7 @@
 40235	&Clear Bookmarks
 40236	Zoom &In
 40237	Zoom &Out
-40238	&Restore Default Zoom
+40238	Restore Default &Zoom
 40239	Use Escape Sequences
 40240	&Duplicate Lines
 40241	&Move Lines Up
@@ -435,7 +435,6 @@
 41124	Insert &Date/Time
 41125	Boo&kmarks
 41130	Fa&vorites
-41141	&Zoom
 41150	&Help
 41160	&View
 41170	T&ools

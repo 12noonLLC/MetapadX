@@ -748,7 +748,6 @@ ID mapping:
 #define IDM_EDIT_DATE					41124
 #define IDM_EDIT_BOOKMARKS				41125
 #define IDM_FAVORITES					41130
-#define IDM_VIEW_ZOOM					41141
 #define IDM_HELP						41150
 #define IDM_VIEW						41160	//4.2
 #define IDM_TOOLS						41170	//4.2
