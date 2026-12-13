@@ -21,11 +21,13 @@
 
 /**
  * @file bookmark_store.c
- * @brief The bookmarks of the recent files and the favorites, kept for the next time each is opened.
+ * @brief The bookmarks of the recent files and the favorites, and the position in each, kept for the next time it is opened.
  *
  * Each file has an entry: its name as the recent files list has it, a '|' (which no file name
  * has), and its bookmarked lines, counted from 1, in order and separated by commas:
- * "C:\Notes\todo.txt|3,10,25". The entries are the values "1", "2"... of the key Bookmarks under
+ * "C:\Notes\todo.txt|3,10,25". Another '|' and the position follow, unless it is the start of the
+ * file: the caret's line and column, and the first line in view, "C:\Notes\todo.txt|3,10,25|12,5,1".
+ * A file without bookmarks has only the position: "C:\Notes\todo.txt||12,5,1". The entries are the values "1", "2"... of the key Bookmarks under
  * metapad's own key in the registry, or, in the portable edition, of the section [Bookmarks] of
  * metapad's INI file. Their order means nothing.
  *
@@ -34,12 +36,6 @@
  */
 
 #include "pch.h"
-
-/** A file's entry. */
-typedef struct {
-	LPTSTR name;	//the file's name, with the lines after it in the same allocation
-	LPTSTR lines;	//"3,10,25"
-} Entry;
 
 /** A list of strings that grows. */
 typedef struct {
@@ -266,45 +262,66 @@ static BOOL ReadKeptFiles(StringList* kept)
 }
 
 /**
- * The bookmarked lines kept for a file, counted from 0, in order.
+ * Reads numbers separated by commas, up to the end of the text or a '|'. What isn't a number from
+ * 1 to 99,999,999, which is more than any text has lines, is left out.
+ *
+ * @param[out] numbers Receives the numbers, less 1.
+ * @param[in] max The most numbers to read.
+ * @return How many there are.
+ */
+static int ReadNumbers(LPCTSTR p, LONG* numbers, int max)
+{
+	LONG number;
+	int n = 0;
+	BOOL digits;
+
+	while (n < max && *p && *p != _T('|')) {
+		for (number = 0, digits = FALSE; *p >= _T('0') && *p <= _T('9'); p++, digits = TRUE)
+			if (number < 100000000)
+				number = number * 10 + (*p - _T('0'));
+		if (digits && number >= 1 && number < 100000000 && (!*p || *p == _T(',') || *p == _T('|')))
+			numbers[n++] = number - 1;
+		while (*p && *p != _T(',') && *p != _T('|'))
+			p++;
+		if (*p == _T(','))
+			p++;
+	}
+	return n;
+}
+
+/**
+ * The bookmarked lines kept for a file, counted from 0, in order, and the position in it.
  *
  * @param[in] szName The file's name, as the recent files list has it.
  * @param[out] pnLines How many lines there are.
+ * @param[out] position The position, or the start of the file if none is kept.
  * @return The lines, or NULL if there are none. Free with FREE.
  */
-LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines)
+LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines, FilePosition* position)
 {
 	StringList entries = {0};
-	LPTSTR p;
+	LPTSTR p, bar;
 	LONG* lines = NULL;
-	LONG line;
-	int i, n = 0, max = 0;
-	BOOL digits;
+	LONG at[3];
+	int i, n = 0, max = 1;
 
 	*pnLines = 0;
+	ZeroMemory(position, sizeof(*position));
 	if (!szName || !*szName)
 		return NULL;
 	ReadStore(&entries);
 	for (i = 0; i < entries.n && !IsEntryOf(entries.items[i], szName); i++)
 		;
 	if (i < entries.n) {
-		for (p = NameEnd(entries.items[i]) + 1, max = 1; *p; p++)
+		for (p = bar = NameEnd(entries.items[i]) + 1; *p; p++)
 			if (*p == _T(','))
 				max++;
-		if ((lines = (LONG*)HeapAlloc(globalHeap, 0, max * sizeof(LONG))) != NULL) {
-			for (p = NameEnd(entries.items[i]) + 1; *p; ) {
-				for (line = 0, digits = FALSE; *p >= _T('0') && *p <= _T('9'); p++, digits = TRUE)
-					if (line < 100000000)	//more than any text has: one too large is left out, below
-						line = line * 10 + (*p - _T('0'));
-				if (digits && line >= 1 && line < 100000000 && (!*p || *p == _T(',')))
-					lines[n++] = line - 1;
-				while (*p && *p != _T(','))	//anything but digits: the line is left out
-					p++;
-				if (*p)
-					p++;
-			}
-			if (!n)
-				FREE(lines);
+		if ((lines = (LONG*)HeapAlloc(globalHeap, 0, max * sizeof(LONG))) != NULL && !(n = ReadNumbers(bar, lines, max)))
+			FREE(lines);
+		if ((p = lstrchr(bar, _T('|'))) != NULL && ReadNumbers(p + 1, at, ARRLEN(at)) == ARRLEN(at)) {
+			position->line = at[0];
+			position->column = at[1];
+			position->top = at[2];
 		}
 	}
 	FreeStrings(&entries);
@@ -313,20 +330,22 @@ LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines)
 }
 
 /**
- * Keeps a file's bookmarked lines, if the file is in the recent files list or the favorites, or
- * forgets them if there are none; and forgets those of the files no longer in either.
+ * Keeps a file's bookmarked lines and the position in it, if the file is in the recent files list
+ * or the favorites; and forgets those of the files no longer in either. A file without bookmarks,
+ * left at its start, has nothing to keep.
  *
  * @param[in] szName The file's name, as the recent files list has it, or NULL only to forget.
  * @param[in] lines The lines, counted from 0, in order, each once.
  * @param[in] nLines How many lines there are.
+ * @param[in] position The position, or NULL for the start of the file.
  */
-void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines)
+void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines, const FilePosition* position)
 {
 	StringList entries = {0}, kept = {0};
 	LPTSTR entry, p;
 	size_t cch;
 	int i, j;
-	BOOL changed = FALSE;
+	BOOL changed = FALSE, moved = position && (position->line || position->column || position->top);
 
 	if (!ReadStore(&entries) || !ReadKeptFiles(&kept)) {	//without them all, the entries would lose some
 		FreeStrings(&entries);
@@ -351,15 +370,17 @@ void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines)
 		entries.items[j++] = entry;
 	}
 	entries.n = j;
-	if (szName && *szName && nLines > 0 && HasString(&kept, szName)) {
-		cch = lstrlen(szName) + 1 + nLines * 11 + 1;	//each line's digits (no more than 10) and a comma
+	if (szName && *szName && (nLines > 0 || moved) && HasString(&kept, szName)) {
+		cch = lstrlen(szName) + 1 + (nLines + 3) * 11 + 2;	//each number's digits (no more than 10) and a comma or bar
 		if ((entry = (LPTSTR)HeapAlloc(globalHeap, 0, cch * sizeof(TCHAR))) != NULL) {
-			StringCchCopy(entry, cch, szName);
+			StringCchPrintf(entry, cch, _T("%s|"), szName);
 			p = entry + lstrlen(entry);
 			for (i = 0; i < nLines; i++) {
-				StringCchPrintf(p, cch - (p - entry), i ? _T(",%ld") : _T("|%ld"), lines[i] + 1);
+				StringCchPrintf(p, cch - (p - entry), i ? _T(",%ld") : _T("%ld"), lines[i] + 1);
 				p += lstrlen(p);
 			}
+			if (moved)
+				StringCchPrintf(p, cch - (p - entry), _T("|%ld,%ld,%ld"), position->line + 1, position->column + 1, position->top + 1);
 			if (AddString(&entries, entry))
 				changed = TRUE;
 			else

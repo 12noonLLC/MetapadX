@@ -595,7 +595,7 @@ BOOL CALLBACK FilesPageProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 				if (key != NULL)
 					RegCloseKey(key);
 				PopulateMRUList();
-				SaveBookmarkLines(NULL, NULL, 0);	//forgets the bookmarks of the files that were recent, unless they are favorites
+				SaveBookmarkLines(NULL, NULL, 0, NULL);	//forgets the bookmarks and positions of the files that were recent, unless they are favorites
 			}
 			break;
 		case IDC_BUTTON_FORMAT:

@@ -19,7 +19,7 @@
 /*                                                                          */
 /****************************************************************************/
 
-// Tests for bookmark_store.c: the bookmarks kept for the recent files and the favorites, with the
+// Tests for bookmark_store.c: the bookmarks and the position kept for the recent files and the favorites, with the
 // settings in an INI file, as the portable edition keeps them.
 
 #include "metapad_api.h"
@@ -32,6 +32,7 @@ namespace metapad_tests
 	TEST_CLASS(BookmarkStoreTests)
 	{
 		std::wstring m_ini, m_fav;
+		FilePosition m_position = {};	// the position of the file last Loaded
 
 		/** Puts a file in the recent files list, at a position from 1. */
 		void Recent(int i, const wchar_t* path)
@@ -66,7 +67,7 @@ namespace metapad_tests
 		std::wstring Loaded(const wchar_t* path)
 		{
 			int n = -1;
-			LONG* lines = LoadSavedBookmarks(path, &n);
+			LONG* lines = LoadSavedBookmarks(path, &n, &m_position);
 			std::wstring s;
 			for (int i = 0; i < n; i++) {
 				if (i) s += L',';
@@ -79,7 +80,21 @@ namespace metapad_tests
 
 		void Save(const wchar_t* path, std::vector<LONG> lines)
 		{
-			SaveBookmarkLines(path, lines.data(), (int)lines.size());
+			SaveBookmarkLines(path, lines.data(), (int)lines.size(), nullptr);
+		}
+
+		/** Saves a file's lines, with the caret at a line and column, and the first line in view. */
+		void SaveAt(const wchar_t* path, std::vector<LONG> lines, LONG line, LONG column, LONG top)
+		{
+			FilePosition position = { line, column, top };
+			SaveBookmarkLines(path, lines.data(), (int)lines.size(), &position);
+		}
+
+		/** The position kept for a file, as "line,column,top", counted from 0. */
+		std::wstring Position(const wchar_t* path)
+		{
+			Loaded(path);
+			return std::to_wstring(m_position.line) + L"," + std::to_wstring(m_position.column) + L"," + std::to_wstring(m_position.top);
 		}
 
 		static std::wstring TempFile()
@@ -172,7 +187,7 @@ namespace metapad_tests
 			Save(L"C:\\a.txt", { 1 });
 			Save(L"C:\\b.txt", { 2 });
 			Recent(1, L"C:\\c.txt");	// a.txt left the list
-			SaveBookmarkLines(nullptr, nullptr, 0);
+			SaveBookmarkLines(nullptr, nullptr, 0, nullptr);
 			Assert::AreEqual(L"C:\\b.txt|3", Entries().c_str());
 		}
 
@@ -185,8 +200,53 @@ namespace metapad_tests
 			Save(L"C:\\b.txt", { 2 });
 			Recent(1, L"");
 			Recent(2, L"");
-			SaveBookmarkLines(nullptr, nullptr, 0);
+			SaveBookmarkLines(nullptr, nullptr, 0, nullptr);
 			Assert::AreEqual(L"C:\\b.txt|3", Entries().c_str());
+		}
+
+		TEST_METHOD(ARecentFileKeepsItsPosition)
+		{
+			Recent(1, L"C:\\a.txt");
+			SaveAt(L"C:\\a.txt", { 2, 9 }, 11, 4, 7);
+			Assert::AreEqual(L"C:\\a.txt|3,10|12,5,8", Entries().c_str());
+			Assert::AreEqual(L"2,9", Loaded(L"C:\\a.txt").c_str());
+			Assert::AreEqual(L"11,4,7", Position(L"C:\\a.txt").c_str());
+		}
+
+		TEST_METHOD(AFileWithoutBookmarksKeepsItsPosition)
+		{
+			Recent(1, L"C:\\a.txt");
+			SaveAt(L"C:\\a.txt", {}, 0, 3, 0);
+			Assert::AreEqual(L"C:\\a.txt||1,4,1", Entries().c_str());
+			Assert::AreEqual(L"", Loaded(L"C:\\a.txt").c_str());
+			Assert::AreEqual(L"0,3,0", Position(L"C:\\a.txt").c_str());
+		}
+
+		TEST_METHOD(AFileLeftAtItsStartHasNoPosition)
+		{
+			Recent(1, L"C:\\a.txt");
+			SaveAt(L"C:\\a.txt", {}, 5, 0, 0);
+			SaveAt(L"C:\\a.txt", {}, 0, 0, 0);
+			Assert::AreEqual(L"", Entries().c_str());
+			SaveAt(L"C:\\a.txt", { 1 }, 0, 0, 0);
+			Assert::AreEqual(L"C:\\a.txt|2", Entries().c_str());
+			Assert::AreEqual(L"0,0,0", Position(L"C:\\a.txt").c_str());
+		}
+
+		TEST_METHOD(AnotherFileKeepsNoPosition)
+		{
+			Recent(1, L"C:\\a.txt");
+			SaveAt(L"C:\\b.txt", {}, 5, 0, 0);
+			Assert::AreEqual(L"", Entries().c_str());
+		}
+
+		TEST_METHOD(APositionThatIsNotThreeNumbersIsTheStart)
+		{
+			for (const wchar_t* position : { L"C:\\a.txt|3|", L"C:\\a.txt|3|5,6", L"C:\\a.txt|3|5,x,6", L"C:\\a.txt|3|0,1,1" }) {
+				Assert::IsTrue(WritePrivateProfileStringW(L"Bookmarks", L"1", position, m_ini.c_str()) != FALSE);
+				Assert::AreEqual(L"0,0,0", Position(L"C:\\a.txt").c_str(), position);
+				Assert::AreEqual(L"2", Loaded(L"C:\\a.txt").c_str(), position);
+			}
 		}
 
 		TEST_METHOD(LinesThatAreNotNumbersAreLeftOut)

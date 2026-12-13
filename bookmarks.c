@@ -38,7 +38,7 @@
  *
  * The bookmarks of a file in the recent files list or the favorites are kept for the next time it
  * is opened (bookmark_store.c), as they are when it is saved and when another document takes its
- * place. The gutter shows them (gutter.c).
+ * place. So is the position in it: the caret's, and the first line in view. The gutter shows them (gutter.c).
  */
 
 #include "pch.h"
@@ -244,11 +244,43 @@ static LPTSTR DocumentName(void)
 	return name;
 }
 
+/** Where the person is in the document. */
+static void GetPosition(FilePosition* position)
+{
+	CHARRANGE cr = GetSelection();
+	LONG row = (LONG)SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0);
+
+	position->line = LineOf(cr.cpMin);
+	position->column = cr.cpMin - MAX(LineStart(position->line), 0);
+	position->top = LineOf(MAX((LONG)SendMessage(client, EM_LINEINDEX, row, 0), 0));
+}
+
 /**
- * Keeps the bookmarks for the next time the document's file is opened, if it is in the recent
- * files list or the favorites: before another document takes its place. Unsaved changes are left
- * out: a document whose text isn't its file's (its changes are being discarded) leaves the
- * bookmarks kept before, which go with the file's lines. So does a file named but not yet opened
+ * Goes back to where the person was in the document, which has just been opened. If it has fewer
+ * lines, or the line is shorter, than it was, goes to the end of them.
+ */
+static void GoToPosition(const FilePosition* position)
+{
+	CHARRANGE cr;
+	LONG lines = CountLines(), line, row;
+
+	line = MIN(position->line, lines - 1);
+	if ((cr.cpMin = LineStart(line)) < 0)
+		return;
+	cr.cpMin = cr.cpMax = position->line < lines ? MIN(cr.cpMin + position->column, LineEndChar(line)) : LineEndChar(line);
+	SetSelection(cr);
+	SendMessage(client, EM_SCROLLCARET, 0, 0);
+	if (position->top >= lines)
+		return;
+	row = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, LineStart(position->top));	//a wrapped line has several rows
+	SendMessage(client, EM_LINESCROLL, 0, row - (LONG)SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0));
+}
+
+/**
+ * Keeps the bookmarks and the position for the next time the document's file is opened, if it is
+ * in the recent files list or the favorites: before another document takes its place. Unsaved
+ * changes are left out: a document whose text isn't its file's (its changes are being discarded)
+ * leaves what was kept before, which goes with the file's lines. So does a file named but not yet opened
  * (on the command line, at startup): the editor doesn't have its bookmarks yet.
  */
 void SaveBookmarks(void)
@@ -256,6 +288,7 @@ void SaveBookmarks(void)
 	LPTSTR name;
 	LONG* lines = NULL;
 	LONG line;
+	FilePosition position;
 	int i, j, n = 0;
 
 	if (!client || bDirtyFile || (name = DocumentName()) == NULL)
@@ -278,12 +311,13 @@ void SaveBookmarks(void)
 		lines[j] = line;
 		n++;
 	}
-	SaveBookmarkLines(name, lines, n);
+	GetPosition(&position);
+	SaveBookmarkLines(name, lines, n, &position);
 	FREE(lines);
 	FREE(name);
 }
 
-/** The document was saved to its file, perhaps under a new name: keeps its bookmarks for that file. */
+/** The document was saved to its file, perhaps under a new name: keeps its bookmarks and position for that file. */
 void BookmarksDocumentSaved(void)
 {
 	FREE(szMarksFile);
@@ -291,12 +325,13 @@ void BookmarksDocumentSaved(void)
 	SaveBookmarks();
 }
 
-/** Puts back the bookmarks kept for the document's file: when it has been opened. */
+/** Puts back the bookmarks and the position kept for the document's file: when it has been opened. */
 void RestoreBookmarks(void)
 {
 	LPTSTR name;
 	LONG* lines;
 	LONG cp;
+	FilePosition position;
 	int i, n;
 	BOOL bAdded = FALSE;
 
@@ -304,7 +339,7 @@ void RestoreBookmarks(void)
 	if (!client || (name = DocumentName()) == NULL)
 		return;
 	SSTRCPY(szMarksFile, name);
-	lines = LoadSavedBookmarks(name, &n);
+	lines = LoadSavedBookmarks(name, &n, &position);
 	for (i = 0; i < n; i++) {	//a line the file no longer has is left out
 		if ((cp = LineStart(lines[i])) >= 0 && !IsBookmarkOnLine(cp, LineStart(lines[i] + 1)) && AddMark(cp))
 			bAdded = TRUE;
@@ -313,6 +348,8 @@ void RestoreBookmarks(void)
 	FREE(name);
 	if (bAdded)
 		BookmarksChanged();
+	if ((position.line || position.column || position.top) && GetSelection().cpMin == 0)	//a .LOG file is already at its end
+		GoToPosition(&position);
 }
 
 /**

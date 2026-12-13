@@ -239,8 +239,12 @@ void BookmarksDocumentSaved(void);
 void RestoreBookmarks(void);
 
 // bookmark_store.c //
-LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines);
-void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines);
+typedef struct {	//where the person was in a file, all counted from 0
+	LONG line, column;	//the caret's, or where the selection starts
+	LONG top;			//the first line in view
+} FilePosition;
+LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines, FilePosition* position);
+void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines, const FilePosition* position);
 
 // recovery.c //
 void RecoveryTextChanged(void);
