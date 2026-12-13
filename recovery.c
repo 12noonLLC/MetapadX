@@ -21,20 +21,24 @@
 
 /**
  * @file recovery.c
- * @brief Recovery of unsaved text after a crash (Settings > Files, "Keep unsaved text to
- * recover after a crash").
+ * @brief Recovers unsaved text after Metapad X or Windows stops (Settings > Files, "Keep unsaved
+ * text to recover after a crash").
  *
  * While the document has changes that aren't saved, Metapad X keeps a copy of its text in a
  * recovery file: a few seconds after the last change, written on a thread of its own. The copy
- * goes away when the document is saved, replaced, or closed, and when Metapad X exits.
+ * goes away when the document is saved or another one takes its place, and when Metapad X exits:
+ * the person was asked about saving the changes, and text they chose not to save is gone. So the
+ * copies that are left are of text that nobody was asked about, or that they didn't answer for,
+ * because Metapad X or Windows stopped.
  *
- * A copy left by a Metapad X that is no longer running (it crashed, or Windows did) is offered
- * the next time Metapad X starts: Recover puts the text in a window, unsaved, for the file it
- * was for; Delete deletes the copy; Not Now keeps it for the next start. A window that starts
- * with a document of its own leaves that alone, and recovers the text into a new window.
+ * A Metapad X that starts without a file opens the copies left by those no longer running: the
+ * newest in its own window, and each of the others in a new one (/r). The text is unsaved, for the
+ * file it was for, and a message says that it was recovered. A Metapad X that starts with a file,
+ * or for File > New Window (/n), leaves the copies alone.
  *
  * Copies are kept in %LOCALAPPDATA%\Metapad X\Recovery, or in portable mode in a Recovery
- * folder beside the INI file. Each is named for the process that wrote it.
+ * folder beside the INI file. Each is named for the process it belongs to: its ID, and when it
+ * started. A Metapad X takes a copy over by renaming it.
  */
 
 #include "pch.h"
@@ -43,11 +47,12 @@
 #define RECOVERY_VERSION	1
 #define RECOVERY_DELAY		3000		//ms after the last change before the text is copied
 #define RECOVERY_MAX_WAIT	30000		//ms of changes without a pause before it is copied anyway
-#define RECOVERY_MAX_OFFER	16			//copies offered at one start
+#define RECOVERY_MAX_OPEN	16			//copies opened at one start
 
 /** The start of a recovery file. The document's path follows it, then its text, in TCHARs. */
 typedef struct {
-	DWORD magic, version;
+	DWORD magic;
+	DWORD version;		//RECOVERY_VERSION
 	DWORD charSize;		//sizeof(TCHAR) of the Metapad X that wrote it
 	DWORD pid;			//the process that wrote it
 	FILETIME started;	//when that process started: with pid, whether it still runs
@@ -68,6 +73,9 @@ static TCHAR szOwnCopy[MAX_PATH + 1];	//this process's recovery file, once worke
 static HANDLE hWriter = NULL;			//the thread writing a copy
 static BOOL bPending = FALSE;			//a change waits to be copied
 static DWORD dwPendingSince;
+static BOOL bOpening = FALSE;			//a copy's text is being put in the editor
+static BOOL bTellRecovered = FALSE;		//the document's text was recovered, and the person hasn't been told
+static FILETIME ftRecovered;			//when its text was copied
 
 static void ProcessStartTime(FILETIME* started)
 {
@@ -238,7 +246,8 @@ void RecoveryTimer(void)
 /** The document matches its file (saved, opened, or new): there's nothing to recover. */
 void RecoveryDocumentSaved(void)
 {
-	DeleteOwnCopy();
+	if (!bOpening)
+		DeleteOwnCopy();
 }
 
 /** Windows is ending, and may end Metapad X before it saves: copies the text now. */
@@ -260,56 +269,90 @@ void RecoveryOptionChanged(void)
 		CopyText(FALSE);
 }
 
-/** Metapad X exits, with nothing left to save: deletes the copy. */
+/** Metapad X exits: the person saved the changes or chose not to, so there's nothing to recover. */
 void FreeRecovery(void)
 {
 	DeleteOwnCopy();
 }
 
-/** Whether the process that wrote a copy still runs. */
-static BOOL OwnerRuns(const RecoveryHeader* header)
+/** Whether the process that a copy is named for (OwnCopy) still runs. */
+static BOOL OwnerRuns(LPCTSTR path)
 {
 	FILETIME created, exited, kernel, user;
-	DWORD code = 0;
+	ULARGE_INTEGER started;
+	DWORD pid, code = 0;
+	LPCTSTR name = lstrrchr(path, _T('\\'));
+	LPTSTR end;
 	HANDLE process;
 	BOOL runs;
 
-	if (header->pid == GetCurrentProcessId())
+	pid = _tcstoul(name ? name + 1 : path, &end, 10);
+	if (*end != _T('-'))
+		return FALSE;
+	started.QuadPart = _tcstoui64(end + 1, &end, 16);
+	if (pid == GetCurrentProcessId())
 		return TRUE;
-	if ((process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, header->pid)) == NULL)
+	if ((process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid)) == NULL)
 		return GetLastError() == ERROR_ACCESS_DENIED;	//a process we may not look at, perhaps an elevated Metapad X
 	runs = GetExitCodeProcess(process, &code) && code == STILL_ACTIVE &&
 		GetProcessTimes(process, &created, &exited, &kernel, &user) &&
-		CompareFileTime(&created, &header->started) == 0;
+		created.dwHighDateTime == started.HighPart && created.dwLowDateTime == started.LowPart;
 	CloseHandle(process);
 	return runs;
+}
+
+/** Renames an open file. FALSE if there is a file with that name. */
+static BOOL RenameOpenFile(HANDLE file, LPCTSTR path)
+{
+	DWORD cb = lstrlen(path) * sizeof(TCHAR);
+	FILE_RENAME_INFO* info = (FILE_RENAME_INFO*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(FILE_RENAME_INFO) + cb);
+	BOOL ok;
+
+	if (!info)
+		return FALSE;
+	info->FileNameLength = cb;
+	memcpy(info->FileName, path, cb);
+	ok = SetFileInformationByHandle(file, FileRenameInfo, info, sizeof(FILE_RENAME_INFO) + cb);
+	HeapFree(GetProcessHeap(), 0, info);
+	return ok;
 }
 
 /**
  * Reads a recovery file whole.
  *
+ * @param[in] own The name to take the file over with, or NULL to leave it. Only one Metapad X at a
+ * time can have the file open to rename it, so two that start together don't open the same text.
  * @return The contents, which start with a RecoveryHeader that has been checked; free them with
- * HeapFree(GetProcessHeap()). NULL if the file can't be read or isn't a recovery file.
+ * HeapFree(GetProcessHeap()). NULL if the file can't be read or taken over, or isn't a recovery file.
  */
-static LPBYTE ReadCopy(HANDLE file)
+static LPBYTE ReadCopy(LPCTSTR path, LPCTSTR own)
 {
+	HANDLE file;
 	LARGE_INTEGER size;
 	RecoveryHeader* header;
 	LPBYTE data;
 	DWORD read = 0;
 	ULONGLONG need;
 
-	if (!GetFileSizeEx(file, &size) || size.QuadPart < (LONGLONG)sizeof(RecoveryHeader) || size.QuadPart > MAXDWORD)
+	file = CreateFile(path, GENERIC_READ | (own ? DELETE : 0), FILE_SHARE_READ | (own ? 0 : FILE_SHARE_DELETE), NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (file == INVALID_HANDLE_VALUE)
 		return NULL;
-	if ((data = (LPBYTE)HeapAlloc(GetProcessHeap(), 0, (SIZE_T)size.QuadPart)) == NULL)
+	if (!GetFileSizeEx(file, &size) || size.QuadPart < (LONGLONG)sizeof(RecoveryHeader) || size.QuadPart > MAXDWORD ||
+			(data = (LPBYTE)HeapAlloc(GetProcessHeap(), 0, (SIZE_T)size.QuadPart)) == NULL) {
+		CloseHandle(file);
 		return NULL;
+	}
 	header = (RecoveryHeader*)data;
 	need = sizeof(RecoveryHeader);
 	if (ReadFile(file, data, (DWORD)size.QuadPart, &read, NULL) && read == (DWORD)size.QuadPart &&
 			header->magic == RECOVERY_MAGIC && header->version == RECOVERY_VERSION && header->charSize == sizeof(TCHAR) &&
 			header->cchFile < MAX_PATH * 4 &&
-			(need += ((ULONGLONG)header->cchFile + header->cchText) * sizeof(TCHAR)) == (ULONGLONG)size.QuadPart)
+			(need += ((ULONGLONG)header->cchFile + header->cchText) * sizeof(TCHAR)) == (ULONGLONG)size.QuadPart &&
+			(!own || RenameOpenFile(file, own))) {
+		CloseHandle(file);
 		return data;
+	}
+	CloseHandle(file);
 	HeapFree(GetProcessHeap(), 0, data);
 	return NULL;
 }
@@ -340,7 +383,7 @@ static void PutText(const RecoveryHeader* header)
 			SSTRCPY(szDir, szFile);
 			if (szDir && (pch = lstrrchr(szDir, _T('\\'))) != NULL)
 				*pch = _T('\0');
-			WatchFile(NULL);
+			WatchFileSince(&header->saved);	//saving asks first if the file has changed since
 		}
 	}
 	bLoading = FALSE;
@@ -350,32 +393,54 @@ static void PutText(const RecoveryHeader* header)
 }
 
 /**
- * Recovers the text in a recovery file into this window (command line /r), and takes the file
- * over as this process's copy.
+ * Opens a copy's text in this window, which has a new document (at the start, and for the command
+ * line's /r), and takes the copy over.
+ * @return FALSE if it isn't a copy that can be read, or another Metapad X has taken it.
  */
 BOOL RecoverFrom(LPCTSTR path)
 {
-	HANDLE file;
 	LPBYTE data;
-	LPCTSTR own;
+	LPCTSTR own = OwnCopy();
 
-	file = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (file == INVALID_HANDLE_VALUE)
+	if (!own || (data = ReadCopy(path, own)) == NULL)
 		return FALSE;
-	data = ReadCopy(file);
-	CloseHandle(file);
-	if (!data)
-		return FALSE;
+	bOpening = TRUE;	//the new document it starts from has no changes, but the copy stays
 	PutText((const RecoveryHeader*)data);
+	bOpening = FALSE;
+	bTellRecovered = TRUE;
+	ftRecovered = ((const RecoveryHeader*)data)->saved;
 	HeapFree(GetProcessHeap(), 0, data);
-	if ((own = OwnCopy()) != NULL && lstrcmpi(own, path) != 0 && !MoveFileEx(path, own, MOVEFILE_REPLACE_EXISTING))
-		DeleteFile(path);
-	if (!options.bKeepRecovery || !bDirtyFile)
+	if (!options.bKeepRecovery)
 		DeleteOwnCopy();
 	return TRUE;
 }
 
-/** Starts another Metapad X to recover a copy's text (/r), for this window has a document of its own. */
+/** Once the window shows its text: if it was recovered, tells the person. */
+void TellRecovered(void)
+{
+	TCHAR title[MAX_PATH + 100], text[MAXSTRING], date[80], time[80];
+	SYSTEMTIME utc, local;
+	LPCTSTR name = lstrrchr(SCNUL(szFile), _T('\\'));
+
+	if (!bTellRecovered)
+		return;
+	bTellRecovered = FALSE;
+	*date = *time = _T('\0');
+	if (FileTimeToSystemTime(&ftRecovered, &utc) && SystemTimeToTzSpecificLocalTime(NULL, &utc, &local)) {
+		GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_LONGDATE, &local, NULL, date, ARRLEN(date), NULL);
+		GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &local, NULL, time, ARRLEN(time));
+	}
+	if (SCNUL(szFile)[0])
+		StringCchPrintf(title, ARRLEN(title), GetString(IDS_RECOVERED_FILE), name ? name + 1 : szFile);
+	else
+		StringCchCopy(title, ARRLEN(title), GetString(IDS_RECOVERED_TEXT));
+	StringCchPrintf(text, ARRLEN(text), GetString(IDS_RECOVERED_DETAILS), date, time);
+	UpdateWindow(hwnd);	//the text shows behind the message
+	TaskDialog(hwnd, NULL, GetString(STR_METAPAD), title, text, TDCBF_OK_BUTTON, TD_INFORMATION_ICON, NULL);
+	SetFocus(client);
+}
+
+/** Starts another Metapad X to open a copy's text (/r), for this window has one already. */
 static BOOL RecoverInNewWindow(LPCTSTR path)
 {
 	TCHAR exe[MAX_PATH + 1], cmd[MAX_PATH * 2 + 16];
@@ -393,88 +458,27 @@ static BOOL RecoverInNewWindow(LPCTSTR path)
 	return TRUE;
 }
 
-/** Whether this window has a document of its own: a file, or text. */
-static BOOL HasDocument(void)
-{
-	return (szFile && *szFile) || bDirtyFile || GetTextChars(NULL) > 0;
-}
-
-#define RECOVER_BUTTON	100
-#define DELETE_BUTTON	101
-#define LATER_BUTTON	102
-
-/** Asks what to do with a copy: RECOVER_BUTTON, DELETE_BUTTON, or LATER_BUTTON. */
-static int AskAboutCopy(const RecoveryHeader* header)
-{
-	TCHAR name[MAX_PATH + 1], date[80], time[80], content[MAX_PATH + 512];
-	TASKDIALOG_BUTTON buttons[3];
-	TASKDIALOGCONFIG tdc;
-	SYSTEMTIME utc, local;
-	LPCTSTR pch;
-	int button = LATER_BUTTON;
-
-	if (header->cchFile) {
-		StringCchCopyN(name, ARRLEN(name), (LPCTSTR)(header + 1), header->cchFile);
-		pch = lstrrchr(name, _T('\\'));
-		if (pch)
-			StringCchCopy(name, ARRLEN(name), pch + 1);
-	} else
-		StringCchCopy(name, ARRLEN(name), GetString(IDS_RECOVERY_NEW_DOCUMENT));
-	*date = *time = _T('\0');
-	if (FileTimeToSystemTime(&header->saved, &utc) && SystemTimeToTzSpecificLocalTime(NULL, &utc, &local)) {
-		GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_LONGDATE, &local, NULL, date, ARRLEN(date), NULL);
-		GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &local, NULL, time, ARRLEN(time));
-	}
-	StringCchPrintf(content, ARRLEN(content), GetString(IDS_RECOVERY_DETAILS), name, date, time);
-
-	buttons[0].nButtonID = RECOVER_BUTTON;
-	buttons[0].pszButtonText = GetString(IDS_RECOVERY_RECOVER);
-	buttons[1].nButtonID = DELETE_BUTTON;
-	buttons[1].pszButtonText = GetString(IDS_RECOVERY_DELETE);
-	buttons[2].nButtonID = LATER_BUTTON;
-	buttons[2].pszButtonText = GetString(IDS_RECOVERY_LATER);
-	ZeroMemory(&tdc, sizeof(tdc));
-	tdc.cbSize = sizeof(tdc);
-	tdc.hwndParent = hwnd;
-	tdc.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_POSITION_RELATIVE_TO_WINDOW;
-	tdc.pszWindowTitle = GetString(STR_METAPAD);
-	tdc.pszMainIcon = TD_INFORMATION_ICON;
-	tdc.pszMainInstruction = GetString(IDS_RECOVERY_QUESTION);
-	tdc.pszContent = content;
-	tdc.cButtons = ARRLEN(buttons);
-	tdc.pButtons = buttons;
-	tdc.nDefaultButton = RECOVER_BUTTON;
-	if (FAILED(TaskDialogIndirect(&tdc, &button, NULL, NULL)) || button == IDCANCEL)
-		button = LATER_BUTTON;
-	return button;
-}
-
 /**
- * Offers the copies that Metapad X processes no longer running left behind, newest first.
- * Called a moment after Metapad X starts (IDT_RECOVERY_OFFER), once its document has loaded.
+ * Opens the text that Metapad X processes no longer running left unsaved: the newest in this
+ * window, which has started without a file, and each of the others in a new one.
  */
-void OfferRecovery(void)
+void OpenUnsavedText(void)
 {
-	TCHAR folder[MAX_PATH + 1], pattern[MAX_PATH + 8], paths[RECOVERY_MAX_OFFER][MAX_PATH + 1];
-	FILETIME saved[RECOVERY_MAX_OFFER];
+	TCHAR folder[MAX_PATH + 1], pattern[MAX_PATH + 8], paths[RECOVERY_MAX_OPEN][MAX_PATH + 1];
+	FILETIME saved[RECOVERY_MAX_OPEN];
 	WIN32_FIND_DATA fd;
-	HANDLE find, file;
+	HANDLE find;
 	LPBYTE data;
-	int count = 0, i, j, button;
+	BOOL opened = FALSE, empty;
+	int count = 0, i, j;
 
-	KillTimer(hwnd, IDT_RECOVERY_OFFER);
-	if (!IsWindowEnabled(hwnd)) {	//a document is loading: ask once it has
-		SetTimer(hwnd, IDT_RECOVERY_OFFER, 500, NULL);
-		return;
-	}
 	if (!RecoveryFolder(folder, ARRLEN(folder)) || FAILED(StringCchPrintf(pattern, ARRLEN(pattern), _T("%s\\*.mpxr"), folder)))
 		return;
 	if ((find = FindFirstFile(pattern, &fd)) == INVALID_HANDLE_VALUE)
 		return;
 	do {
-		if (count >= RECOVERY_MAX_OFFER || (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
-				FAILED(StringCchPrintf(paths[count], MAX_PATH + 1, _T("%s\\%s"), folder, fd.cFileName)) ||
-				(*szOwnCopy && lstrcmpi(paths[count], szOwnCopy) == 0))
+		if (count >= RECOVERY_MAX_OPEN || (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
+				FAILED(StringCchPrintf(paths[count], MAX_PATH + 1, _T("%s\\%s"), folder, fd.cFileName)) || OwnerRuns(paths[count]))
 			continue;
 		saved[count] = fd.ftLastWriteTime;
 		for (i = count; i > 0 && CompareFileTime(&saved[i - 1], &saved[i]) < 0; i--) {	//newest first
@@ -491,29 +495,15 @@ void OfferRecovery(void)
 	FindClose(find);
 
 	for (j = 0; j < count; j++) {
-		// Opened without sharing while it is offered, so that another Metapad X starting now skips it.
-		file = CreateFile(paths[j], GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-		if (file == INVALID_HANDLE_VALUE)
+		if ((data = ReadCopy(paths[j], NULL)) == NULL)
 			continue;
-		data = ReadCopy(file);
-		if (!data || OwnerRuns((const RecoveryHeader*)data)) {
-			CloseHandle(file);
-			if (data) HeapFree(GetProcessHeap(), 0, data);
-			continue;
-		}
-		button = AskAboutCopy((const RecoveryHeader*)data);
-		CloseHandle(file);
-		if (button == RECOVER_BUTTON) {
-			if (!HasDocument()) {
-				PutText((const RecoveryHeader*)data);
-				if (OwnCopy() && !MoveFileEx(paths[j], szOwnCopy, MOVEFILE_REPLACE_EXISTING))
-					DeleteFile(paths[j]);
-				if (!options.bKeepRecovery || !bDirtyFile)
-					DeleteOwnCopy();
-			} else if (!RecoverInNewWindow(paths[j]))
-				ReportLastError();
-		} else if (button == DELETE_BUTTON)
-			DeleteFile(paths[j]);
+		empty = ((const RecoveryHeader*)data)->cchText == 0;
 		HeapFree(GetProcessHeap(), 0, data);
+		if (empty)
+			DeleteFile(paths[j]);	//all the text was deleted: nothing to open
+		else if (!opened)
+			opened = RecoverFrom(paths[j]);
+		else
+			RecoverInNewWindow(paths[j]);
 	}
 }

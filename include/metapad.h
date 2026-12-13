@@ -123,7 +123,7 @@ typedef struct tag_options {
 	BOOL bPrintWithSecondaryFont;
 	BOOL bSaveHistory;
 	BOOL bFindAutoSelect;
-	BOOL bKeepRecovery;	//keep a copy of unsaved text to recover after a crash (recovery.c)
+	BOOL bKeepRecovery;	//keep a copy of unsaved text, to recover after a crash (recovery.c)
 	BOOL bDigitGrp;
 	UINT nAppTheme;	//APPTHEME_SYSTEM, APPTHEME_LIGHT, or APPTHEME_DARK
 	LPTSTR szLangPlugin;
@@ -258,7 +258,8 @@ void RecoveryBeforeShutdown(void);
 void RecoveryOptionChanged(void);
 void FreeRecovery(void);
 BOOL RecoverFrom(LPCTSTR path);
-void OfferRecovery(void);
+void OpenUnsavedText(void);
+void TellRecovered(void);
 
 // file_watch.c //
 typedef struct {
@@ -267,6 +268,7 @@ typedef struct {
 } FileStamp;
 BOOL StampOpenFile(HANDLE file, FileStamp* stamp);
 void WatchFile(const FileStamp* stamp);
+void WatchFileSince(const FILETIME* when);
 void StopWatchingFile(void);
 BOOL WatchedFileChanged(void);
 void CheckWatchedFile(void);

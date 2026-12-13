@@ -87,11 +87,6 @@
 102		Text (*.*)|*.*|
 103		new file
 104		Selection is larger than maximum quick buffer length.
-106		Recover unsaved text?
-107		Metapad X closed before saving the changes to %s. It has a copy of the text as it was on %s at %s.
-108		a new document
-109		&Recover
-110		&Delete
 111		&Not now
 114		Go To Line
 128		Add Favorite
@@ -137,6 +132,9 @@
 238		&Replace
 239		Save &As...
 240		Found %s match(es).
+241		Your changes to %s were recovered
+242		Your unsaved text was recovered
+243		Metapad X stopped before you saved. This is the text as it was on %s at %s.\n\nTo keep it, save it. To discard it, press Ctrl+N.
 441		Invalid code string length!
 442		Invalid code characters!
 490		Migration to INI completed.

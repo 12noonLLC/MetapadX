@@ -113,6 +113,20 @@ namespace metapad_tests
 			Assert::IsTrue(WatchedFileChanged() != FALSE);
 		}
 
+		// Unsaved text opened again (recovery.c) is for the file as it was when the text was kept.
+		TEST_METHOD(WrittenSinceTheTextWasKept)
+		{
+			ULARGE_INTEGER time;
+			time.QuadPart = 134000000000000000ULL - 10000000ULL;	// a second before the file was written
+			FILETIME kept = { time.LowPart, time.HighPart };
+			WatchFileSince(&kept);
+			Assert::IsTrue(WatchedFileChanged() != FALSE);
+			time.QuadPart += 2 * 10000000ULL;	// a second after
+			kept = { time.LowPart, time.HighPart };
+			WatchFileSince(&kept);
+			Assert::IsFalse(WatchedFileChanged() != FALSE);
+		}
+
 		TEST_METHOD(SavedHere)
 		{
 			Write("two", 1);

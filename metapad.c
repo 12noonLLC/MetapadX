@@ -129,6 +129,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 	static WINDOWPLACEMENT wp, wp2;
 	static option_struct tmpOptions;
 	static TCHAR gDummyBuf[1], gDummyBuf2[1];
+	static BOOL bAskedToSave = FALSE;	//Windows is ending, and there is nothing left to ask about
 
 	ENLINK* pLink;
 	POINT pt;
@@ -237,10 +238,17 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		break;
 	case WM_QUERYENDSESSION:
 		RecoveryBeforeShutdown();	//in case Windows ends Metapad X before the changes are saved
+		bAskedToSave = FALSE;
 		if (!SaveIfDirty())
 			return FALSE;
+		bAskedToSave = TRUE;
 		SaveBookmarks();	//Windows may end Metapad X without closing its window
 		return TRUE;
+	case WM_ENDSESSION:
+		// Windows can end without an answer to SaveIfDirty (Shut down anyway): then the copy stays, to be recovered.
+		if (wParam && bAskedToSave)
+			FreeRecovery();
+		return 0;
 	case WM_INITMENUPOPUP:
 		if (HIWORD(lParam))		//the window menu
 			break;
@@ -1360,7 +1368,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_NEW_INSTANCE:
 				GetModuleFileName(hinstThis, szTmp, MAXFN);
 				//ShellExecute(NULL, NULL, szTmp, NULL, SCNUL(szDir), SW_SHOWNORMAL);
-				ExecuteProgram(szTmp, _T(""));
+				ExecuteProgram(szTmp, _T("/n"));
 				break;
 			case ID_FILE_LOCATION:
 				OpenFileLocation();
@@ -1549,9 +1557,6 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case IDT_RECOVERY:
 				RecoveryTimer();
 				break;
-			case IDT_RECOVERY_OFFER:
-				OfferRecovery();
-				break;
 			case IDT_FILE_CHANGED:
 				OfferReload();
 				break;
@@ -1641,7 +1646,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	HMODULE hmod;
 	CHARRANGE crLineCol = {-1, -1};
 	BOOL bSkipLanguagePlugin = FALSE;
-	BOOL bRecover = FALSE;	//command line /r: recover the text in a recovery file
+	BOOL bRecover = FALSE;	//command line /r: open the text in a recovery file
+	BOOL bNewWindow = FALSE;	//command line /n: a window for a new document (File > New Window)
 	BOOL bLoadStartFile = FALSE;	//the command line names a file to load
 	LPTSTR szRecovery = NULL;	//the recovery file
 	TCHAR *bufFn = gTmpBuf, *pch;
@@ -1899,6 +1905,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 					StringCchCopyN(szFile, cchFile, szCmdLine, nCmdLen);
 				bRecover = TRUE;
 				break;
+			case _T('n'):
+				bNewWindow = TRUE;
+				break;
 			default:
 				ERROROUT(GetString(IDS_COMMAND_LINE_OPTIONS));
 				CleanUp();
@@ -1920,6 +1929,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		if (bRecover) {
 			szRecovery = szFile;	//recovered once the window has started
 			szFile = NULL;
+		} else if (bNewWindow) {
+			FREE(szFile);
 		} else {
 			bufFn[0] = _T('\0');
 			GetFullPathName(szFile, MAXFN, bufFn, NULL);
@@ -1934,9 +1945,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	bStarted = TRUE;
 	if (szRecovery) {	//now that UpdateStatus runs, it marks the recovered text unsaved, and the copy is kept
 		if (!RecoverFrom(szRecovery))
-			ReportLastError();
-	} else	//a window started to recover text leaves other copies to the window that started it
-		SetTimer(hwnd, IDT_RECOVERY_OFFER, 500, NULL);
+			PostMessage(hwnd, WM_CLOSE, 0, 0);	//another Metapad X has taken it
+	} else if (!bLoadStartFile && !bNewWindow)
+		OpenUnsavedText();
 	FREE(szRecovery);
 
 	//SetWindowLongPtr(hwnd, GWL_EXSTYLE, GetWindowLongPtr(hwnd, GWL_EXSTYLE) | WS_CLIPCHILDREN);	//prevent flicker at expense of CPU time (no effect on Aero?)
@@ -1955,6 +1966,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		} else
 			DestroyWindow(hwnd);	//it could not be read, or the person canceled: close, as metapad meant to
 	}
+
+	TellRecovered();
 
 	while (GetMessage(&msg, NULL, 0,0)) {
 		if (hdlgFind && (msg.message == WM_KEYDOWN || msg.message == WM_SYSCOMMAND) && GetActiveWindow() == hdlgFind && FindProc(hdlgFind, msg.message, msg.wParam, msg.lParam)) continue;

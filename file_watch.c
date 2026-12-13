@@ -109,6 +109,17 @@ void WatchFile(const FileStamp* stamp)
 }
 
 /**
+ * The document's text is for its file as it was at a time in the past: if the file was written
+ * after that, it has changed.
+ */
+void WatchFileSince(const FILETIME* when)
+{
+	WatchFile(NULL);
+	if (bWatching && CompareFileTime(&known.written, when) > 0)
+		ZeroMemory(&known, sizeof(known));
+}
+
+/**
  * Takes note of the file's size and time.
  * @return Whether the file differs from the one that was opened or saved here.
  */

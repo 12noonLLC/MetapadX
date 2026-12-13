@@ -89,7 +89,6 @@
 #define ZOOM_STEP 10			//and the step for Zoom In and Zoom Out
 #define IDT_UPDATE 1
 #define IDT_RECOVERY 2			//copy the unsaved text (recovery.c)
-#define IDT_RECOVERY_OFFER 3	//offer the copies left by a crash
 #define IDT_FILE_CHANGED 4		//offer to reload the file, which changed outside this window (file_watch.c)
 #define WM_FILE_CHECKED (WM_APP + 2)	//to the main window: the check of the document's file ended
 

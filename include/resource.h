@@ -190,11 +190,7 @@ ID mapping:
 #define IDS_DEFAULT_FILTER_TEXT			102
 #define IDS_NEW_FILE					103
 #define IDS_MACRO_LENGTH_ERROR			104
-#define IDS_RECOVERY_QUESTION			106	//4.0
-#define IDS_RECOVERY_DETAILS			107	//4.0
-#define IDS_RECOVERY_NEW_DOCUMENT		108	//4.0
-#define IDS_RECOVERY_RECOVER			109	//4.0
-#define IDS_RECOVERY_DELETE				110	//4.0
+//#define IDS_RECOVERY_QUESTION			106	//4.0. 106 to 110 were retired in 4.2: the text opens without a question
 #define IDS_RECOVERY_LATER				111	//4.0
 //#define IDS_NEW_INSTANCE				105
 
@@ -254,6 +250,9 @@ ID mapping:
 #define IDS_CHANGED_REPLACE				238		//4.2
 #define IDS_CHANGED_SAVEAS				239		//4.2
 #define IDS_MATCHES_FOUND				240		//4.2
+#define IDS_RECOVERED_FILE				241		//4.2
+#define IDS_RECOVERED_TEXT				242		//4.2
+#define IDS_RECOVERED_DETAILS			243		//4.2
 
 #define IDS_DECODEBASE_BADLEN			441
 #define IDS_DECODEBASE_BADCHAR			442
