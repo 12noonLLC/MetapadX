@@ -1161,6 +1161,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				QueueUpdateStatus();
 				break;
 			case ID_LINES_DUPLICATE:
+			case ID_LINES_DELETE:
 			case ID_LINES_UP:
 			case ID_LINES_DOWN:
 			case ID_LINES_SORT:
@@ -1504,6 +1505,10 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					InvalidateRect(client, NULL, TRUE);
 					SetCursor(hCur);
 				}
+				break;
+			case ID_SHIFT_DELETE:
+				cr = GetSelection();
+				SendMessage(hwnd, WM_COMMAND, MAKEWPARAM(cr.cpMin != cr.cpMax ? ID_MYEDIT_CUT : ID_LINES_DELETE, 0), 0);
 				break;
 			case ID_SHIFT_ENTER:
 			case ID_CONTROL_SHIFT_ENTER:

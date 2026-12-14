@@ -730,6 +730,7 @@ ID mapping:
 #define ID_LINES_UNIQUE					40244	//4.2
 #define ID_FILE_LOCATION				40245	//4.2
 #define ID_FILE_COPYPATH				40246	//4.2
+#define ID_LINES_DELETE					40247	//4.3
 
 /* IDM_ submenus' names. */
 #define IDM_BASE						41000	//(range)
@@ -797,6 +798,7 @@ ID mapping:
 #define ID_SCROLLLEFT					44906	//3.7: moved from 40106. not associated with a string. used by accelerator only
 #define ID_SCROLLRIGHT					44907	//3.7: moved from 40107. not associated with a string. used by accelerator only
 #define ID_SAVE_AND_QUIT				44908	//3.7: moved from 40108. not associated with a string. used by accelerator only
+#define ID_SHIFT_DELETE					44909	//4.3: not associated with a string. used by accelerator only
 #define ID_CONTROL_SHIFT_ENTER			44910	//3.7: moved from 40110. not associated with a string. used by accelerator only
 #define ID_MYFILE_QUICK_EXIT			44914	//3.7: moved from 40014. not associated with a string. used by accelerator only
 #define ID_ABOUT_PLUGIN					44954	//3.7: moved from 104. not associated with a string. used as ID for function inserted into main menu dynamically

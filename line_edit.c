@@ -24,14 +24,14 @@
 
 /**
  * @file line_edit.c
- * @brief The Edit > Block commands that put whole lines in another order: Duplicate Lines, Move
- *        Lines Up and Down, Sort Lines, and Remove Duplicate Lines.
+ * @brief The Edit > Block commands on whole lines: Duplicate Lines, Delete Line, Move Lines Up and
+ *        Down, Sort Lines, and Remove Duplicate Lines.
  *
  * Each command works out which of the lines it changes come where (some twice, or not at all), and
  * puts them in place of the old ones in one step, so that one Undo takes it back. The bookmarks go
  * with their lines.
  *
- * Duplicate and Move work on the lines the selection touches, and Sort and Remove Duplicates on
+ * Duplicate, Delete, and Move work on the lines the selection touches, and Sort and Remove Duplicates on
  * the same ones, or on the whole text if nothing is selected. Lines are as lines.c counts them.
  */
 
@@ -110,8 +110,37 @@ static void SortOrder(const Line* lines, LONG* order, LONG* spare, LONG n, Compa
 }
 
 /**
+ * Deletes the lines from first to last, with a line ending: the one after them, or if they end the
+ * text, the one before them. The caret goes to the line that takes their place, in the same column
+ * if that line is long enough. Bookmarks follow, as they do when any text is deleted.
+ */
+static void DeleteLines(LONG first, LONG last, LONG column)
+{
+	CHARRANGE cr;
+	LONG line;
+
+	if (last + 1 < CountLines()) {
+		cr.cpMin = LineStartChar(first);
+		cr.cpMax = LineStartChar(last + 1);
+	} else {
+		cr.cpMin = first > 0 ? LineEndChar(first - 1) : 0;
+		cr.cpMax = LineEndChar(last);
+	}
+	if (cr.cpMin == cr.cpMax)
+		return;		//there is no text
+	SetSelection(cr);
+	SendMessage(client, EM_REPLACESEL, (WPARAM)TRUE, (LPARAM)_T(""));
+	LinesTextChanged();
+	line = MIN(first, CountLines() - 1);
+	cr.cpMin = cr.cpMax = MIN(LineStartChar(line) + column, LineEndChar(line));
+	SetSelection(cr);
+	SendMessage(client, EM_SCROLLCARET, 0, 0);
+	QueueUpdateStatus();
+}
+
+/**
  * Runs one of the commands.
- * @param command ID_LINES_DUPLICATE, ID_LINES_UP, ID_LINES_DOWN, ID_LINES_SORT, or ID_LINES_UNIQUE.
+ * @param command ID_LINES_DUPLICATE, ID_LINES_DELETE, ID_LINES_UP, ID_LINES_DOWN, ID_LINES_SORT, or ID_LINES_UNIQUE.
  */
 void EditLines(WORD command)
 {
@@ -136,6 +165,10 @@ void EditLines(WORD command)
 			last--;		//the empty line after the last line ending stays there
 	} else if (last > first && cr.cpMax == LineStartChar(last))
 		last--;		//the selection ends with the line before
+	if (command == ID_LINES_DELETE) {
+		DeleteLines(first, last, column);
+		return;
+	}
 	block = LineStartChar(first);
 	if (command == ID_LINES_UP && --first < 0)
 		return;

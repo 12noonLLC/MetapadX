@@ -19,7 +19,7 @@
 /*                                                                          */
 /****************************************************************************/
 
-// Tests for line_edit.c: duplicating, moving, and sorting lines, and removing duplicates, in a Rich
+// Tests for line_edit.c: duplicating, deleting, moving, and sorting lines, and removing duplicates, in a Rich
 // Edit control with word wrap, as Metapad X's editor is.
 
 #include "metapad_api.h"
@@ -125,6 +125,32 @@ namespace metapad_tests
 		{
 			Expect(L"one/two/o[ne/tw]o/three", ID_LINES_DUPLICATE, L"o[ne/tw]o/three");
 			Expect(L"one/two/[one/two/]three", ID_LINES_DUPLICATE, L"[one/two/]three");
+		}
+
+		TEST_METHOD(DeleteTakesTheCaretsLine)
+		{
+			Expect(L"one/th|ree", ID_LINES_DELETE, L"one/tw|o/three");
+			Expect(L"tw|o", ID_LINES_DELETE, L"on|e/two");
+			Expect(L"one/x|/end", ID_LINES_DELETE, L"one/thr|ee/x/end");	// a shorter line: at its end
+		}
+
+		TEST_METHOD(DeleteTakesTheLastLineWithTheEndingBeforeIt)
+		{
+			Expect(L"on|e", ID_LINES_DELETE, L"one/tw|o");
+			Expect(L"|one", ID_LINES_DELETE, L"one/|");
+			Expect(L"|", ID_LINES_DELETE, L"on|e");
+		}
+
+		TEST_METHOD(DeleteLeavesEmptyTextAlone)
+		{
+			Expect(L"|", ID_LINES_DELETE, L"|");
+			Assert::IsFalse(SendMessageW(m_edit, EM_CANUNDO, 0, 0) != 0);
+		}
+
+		TEST_METHOD(DeleteTakesTheSelectedLinesWhole)
+		{
+			Expect(L"a/f|our", ID_LINES_DELETE, L"a/o[ne/tw]o/four");
+			Expect(L"|three", ID_LINES_DELETE, L"[one/two/]three");
 		}
 
 		TEST_METHOD(MoveUp)

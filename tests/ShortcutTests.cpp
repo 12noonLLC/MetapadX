@@ -102,6 +102,13 @@ namespace metapad_tests
 			Assert::AreEqual((int)ID_LAUNCH_ASSOCIATED_VIEWER, (int)CommandOf(FCONTROL | FSHIFT, 'D'));
 		}
 
+		TEST_METHOD(ShiftDelDeletesALineOrCuts)
+		{
+			// The program picks: Cut with a selection, and Delete Line with none.
+			Assert::AreEqual((int)ID_SHIFT_DELETE, (int)CommandOf(FSHIFT, VK_DELETE));
+			Assert::AreEqual((int)ID_MYEDIT_CUT, (int)CommandOf(FCONTROL, 'X'));
+		}
+
 		TEST_METHOD(CtrlF2SetsABookmarkAndCtrlShiftSIsSaveAs)
 		{
 			Assert::AreEqual((int)ID_BOOKMARK_TOGGLE, (int)CommandOf(FCONTROL, VK_F2));

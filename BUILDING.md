@@ -61,7 +61,7 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `settings_dialog.c` | The Settings dialog's pages |
 | `print.c` | Printing and page setup |
 | `file_load.c`, `file_save.c`, `file_utils.c` | Opening, saving, searching and replacing |
-| `line_edit.c` | Duplicating, moving, and sorting lines |
+| `line_edit.c` | Duplicating, deleting, moving, and sorting lines |
 | `file_watch.c` | Noticing that the open file changed outside the window |
 | `settings_load.c`, `settings_save.c` | Settings in the registry or the portable INI file |
 | `encoding.c` | Text encodings, line endings, base-N numbers |

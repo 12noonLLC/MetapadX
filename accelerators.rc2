@@ -35,6 +35,9 @@
 // - Shift+F10 and the Menu key open the context menu at the caret (EditProc's WM_CONTEXTMENU).
 //   (The Menu key was a shortcut that opened it at the mouse pointer.)
 //
+// Shift+Del is Windows' Cut, and still is with a selection. With none, where Cut does nothing, it
+// deletes the caret's line.
+//
 // Ctrl+F2 sets a bookmark, as in other editors, and Save As is Ctrl+Shift+S, as in Windows Notepad.
 // (Until 4.2, Ctrl+F2 was Save As.)
 
@@ -108,7 +111,7 @@ BEGIN
 	"V",		ID_PASTE_HEX,			VIRTKEY,CONTROL,ALT,NOINVERT
 	"V",		ID_PASTE_B64,			VIRTKEY,CONTROL,ALT,SHIFT,NOINVERT
 	VK_ADD,		ID_ZOOM_IN,				VIRTKEY,CONTROL,NOINVERT
-	VK_DELETE,	ID_MYEDIT_CUT,			VIRTKEY,SHIFT,NOINVERT
+	VK_DELETE,	ID_SHIFT_DELETE,		VIRTKEY,SHIFT,NOINVERT
 	VK_DOWN,	ID_SCROLLDOWN,			VIRTKEY,CONTROL,NOINVERT
 	VK_DOWN,	ID_LINES_DOWN,			VIRTKEY,ALT,NOINVERT	//as in Visual Studio
 	VK_ESCAPE,	ID_MYFILE_QUICK_EXIT,	VIRTKEY,NOINVERT
