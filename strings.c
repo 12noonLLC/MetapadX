@@ -588,7 +588,7 @@ static const CHAR strings[] = ""
 /*		41170	IDM_TOOLS						*/	"\0T&ools"
 /*		41211	IDM_POPUP_BASE+11				*/	"\0&Make"
 /*		41212	IDM_POPUP_BASE+12				*/	"\0&Insert Date"
-/*		44200	ID_TRANSPARENT					*/	"\0T&ransparent Mode\tCtrl+U"
+/*		44200	ID_TRANSPARENT					*/	"\0T&ransparent Mode"
 "";
 /* Excel:
 	Import:	\n->\n/*\t		(~A->\t~A)		~A\t->		~B\t->\t\t\t*\/\t"\\0		\n->"\n		`->		(*\/->\t*\/)	(\t*\/->*\/)

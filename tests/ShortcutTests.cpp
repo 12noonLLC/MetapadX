@@ -114,13 +114,20 @@ namespace metapad_tests
 			Assert::AreEqual((int)ID_VIEW_OPTIONS, (int)CommandOf(FCONTROL, VK_OEM_COMMA));
 		}
 
+		TEST_METHOD(F11AndCtrlUAreFree)
+		{
+			// They were Transparent's until 4.2.1. Windows apps use F11 for full screen.
+			Assert::AreEqual(0, (int)CommandOf(0, VK_F11), L"F11");
+			Assert::AreEqual(0, (int)CommandOf(FCONTROL, 'U'), L"Ctrl+U");
+		}
+
 		TEST_METHOD(ACommandHasOneShortcut)
 		{
 			// A second shortcut for a command is one fewer for another. These have more than one:
-			// Windows' own older shortcuts for Cut, Copy, and Paste, the same keys on the number pad
-			// for zooming, and F11 and Ctrl+U for Transparent.
+			// Windows' own older shortcuts for Cut, Copy, and Paste, and the same keys on the number
+			// pad for zooming.
 			const std::set<WORD> several = { ID_MYEDIT_CUT, ID_MYEDIT_COPY, ID_MYEDIT_PASTE,
-				ID_ZOOM_IN, ID_ZOOM_OUT, ID_ZOOM_RESET, ID_TRANSPARENT };
+				ID_ZOOM_IN, ID_ZOOM_OUT, ID_ZOOM_RESET };
 			std::set<WORD> seen;
 			for (const ACCEL& a : m_table) {
 				if (!several.count(a.cmd))
