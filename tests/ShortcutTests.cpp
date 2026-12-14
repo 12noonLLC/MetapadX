@@ -24,6 +24,8 @@
 
 #include "metapad_api.h"
 
+#include <set>
+
 extern "C" IMAGE_DOS_HEADER __ImageBase;	// this module: the tests' DLL
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -86,21 +88,44 @@ namespace metapad_tests
 			Assert::AreEqual((int)ID_ALWAYSONTOP, (int)CommandOf(FALT, VK_HOME));
 		}
 
-		TEST_METHOD(LinesMoveWithWordsShortcuts)
+		TEST_METHOD(LinesMoveWithAltAndTheTextScrollsWithCtrl)
 		{
-			// Alt+Shift+Up and Down move paragraphs in Word. Without Shift, they scroll the text.
-			Assert::AreEqual((int)ID_LINES_UP, (int)CommandOf(FALT | FSHIFT, VK_UP));
-			Assert::AreEqual((int)ID_LINES_DOWN, (int)CommandOf(FALT | FSHIFT, VK_DOWN));
-			Assert::AreEqual((int)ID_SCROLLUP, (int)CommandOf(FALT, VK_UP));
-			Assert::AreEqual((int)ID_LINES_DUPLICATE, (int)CommandOf(FCONTROL | FSHIFT, 'D'));
+			Assert::AreEqual((int)ID_LINES_UP, (int)CommandOf(FALT, VK_UP));
+			Assert::AreEqual((int)ID_LINES_DOWN, (int)CommandOf(FALT, VK_DOWN));
+			Assert::AreEqual((int)ID_SCROLLUP, (int)CommandOf(FCONTROL, VK_UP));
+			Assert::AreEqual((int)ID_SCROLLDOWN, (int)CommandOf(FCONTROL, VK_DOWN));
+		}
+
+		TEST_METHOD(CtrlDDuplicatesLines)
+		{
+			Assert::AreEqual((int)ID_LINES_DUPLICATE, (int)CommandOf(FCONTROL, 'D'));
+			Assert::AreEqual((int)ID_LAUNCH_ASSOCIATED_VIEWER, (int)CommandOf(FCONTROL | FSHIFT, 'D'));
 		}
 
 		TEST_METHOD(CtrlF2SetsABookmarkAndCtrlShiftSIsSaveAs)
 		{
 			Assert::AreEqual((int)ID_BOOKMARK_TOGGLE, (int)CommandOf(FCONTROL, VK_F2));
-			Assert::AreEqual((int)ID_BOOKMARK_TOGGLE, (int)CommandOf(FALT, VK_F2), L"the shortcut until 4.2");
 			Assert::AreEqual((int)ID_MYFILE_SAVEAS, (int)CommandOf(FCONTROL | FSHIFT, 'S'));
 			Assert::AreEqual((int)ID_MYFILE_SAVE, (int)CommandOf(FCONTROL, 'S'));
+		}
+
+		TEST_METHOD(CtrlCommaOpensSettings)
+		{
+			Assert::AreEqual((int)ID_VIEW_OPTIONS, (int)CommandOf(FCONTROL, VK_OEM_COMMA));
+		}
+
+		TEST_METHOD(ACommandHasOneShortcut)
+		{
+			// A second shortcut for a command is one fewer for another. These have more than one:
+			// Windows' own older shortcuts for Cut, Copy, and Paste, the same keys on the number pad
+			// for zooming, and F11 and Ctrl+U for Transparent.
+			const std::set<WORD> several = { ID_MYEDIT_CUT, ID_MYEDIT_COPY, ID_MYEDIT_PASTE,
+				ID_ZOOM_IN, ID_ZOOM_OUT, ID_ZOOM_RESET, ID_TRANSPARENT };
+			std::set<WORD> seen;
+			for (const ACCEL& a : m_table) {
+				if (!several.count(a.cmd))
+					Assert::IsTrue(seen.insert(a.cmd).second, (L"Two shortcuts for command " + std::to_wstring(a.cmd)).c_str());
+			}
 		}
 	};
 }
