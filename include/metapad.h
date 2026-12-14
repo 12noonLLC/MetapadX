@@ -337,6 +337,7 @@ BOOL SaveIfDirty(void);
 
 
 // file_utils.c //
+BOOL OpenClipboardWhenFree(HWND owner);
 void SetFileFormat(DWORD format, WORD reinterp);
 void MakeNewFile(void);
 LPTSTR FixFilterString(LPTSTR szIn);

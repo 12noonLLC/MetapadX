@@ -23,7 +23,22 @@
 
 #include "pch.h"
 
+/**
+ * Opens the clipboard, waiting up to about a second for another program to close it. Clipboard
+ * managers and Windows' clipboard history open it as soon as it changes, which is just when Cut and
+ * Copy come back to it.
+ */
+BOOL OpenClipboardWhenFree(HWND owner)
+{
+	int i;
 
+	for (i = 0; !OpenClipboard(owner); i++) {
+		if (i == 100)
+			return FALSE;
+		Sleep(10);
+	}
+	return TRUE;
+}
 
 void SetFileFormat(DWORD format, WORD reinterp) {
 	HCURSOR hcur = NULL;

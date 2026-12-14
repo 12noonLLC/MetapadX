@@ -604,7 +604,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				QueueUpdateStatus();
 				break;
 			case ID_CLEAR_CLIPBRD:
-				if (!OpenClipboard(NULL)) {
+				if (!OpenClipboardWhenFree(NULL)) {
 					ERROROUT(GetString(IDS_CLIPBOARD_OPEN_ERROR));
 					break;
 				}
@@ -627,7 +627,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					default:
 						SendMessage(client, WM_COPY, 0, 0); break;
 				}
-				if (!OpenClipboard(NULL)) {
+				if (!OpenClipboardWhenFree(NULL)) {
 					//This happens if another program has the clipboard open. [https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-openclipboard]
 					ERROROUT(GetString(IDS_CLIPBOARD_OPEN_ERROR));
 					break;
@@ -690,7 +690,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_INT_GETCLIPBOARD:
 				base = 0;
 				enc = ((sl = nFormat) >> 31 ? FC_ENC_CODEPAGE : (WORD)nFormat);
-				if (!OpenClipboard(NULL)) {
+				if (!OpenClipboardWhenFree(NULL)) {
 					ERROROUT(GetString(IDS_CLIPBOARD_OPEN_ERROR));
 					break;
 				}

@@ -20,9 +20,11 @@
 /****************************************************************************/
 
 // Tests for file_utils.c: Replace All's string replacement (StrReplace), with and without
-// wildcards, and the file dialog filter strings.
+// wildcards, the file dialog filter strings, and waiting for the clipboard.
 
 #include "metapad_api.h"
+#include <atomic>
+#include <thread>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace metapad_tests;
@@ -358,4 +360,39 @@ namespace metapad_tests
 			Assert::AreEqual(1, Words(L"caf\x00E9"));
 		}
 	};
+	TEST_CLASS(ClipboardTests)
+	{
+		/** Holds the clipboard open for a time, as a clipboard manager does, and opens it meanwhile. */
+		static BOOL OpenWhileHeldFor(DWORD ms)
+		{
+			std::atomic<int> held{ 0 };	// 1: it has it, -1: it couldn't get it
+			std::thread other([&] {
+				HWND owner = CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, nullptr, nullptr);
+				held = OpenClipboardWhenFree(owner) ? 1 : -1;
+				Sleep(ms);
+				CloseClipboard();
+				DestroyWindow(owner);
+			});
+			while (!held)
+				Sleep(1);
+			BOOL opened = held == 1 && OpenClipboardWhenFree(nullptr);
+			if (opened)
+				CloseClipboard();
+			other.join();
+			Assert::AreEqual(1, held.load(), L"the other thread got the clipboard");
+			return opened;
+		}
+
+	public:
+		TEST_METHOD(AClipboardInUseIsWaitedFor)
+		{
+			Assert::IsTrue(OpenWhileHeldFor(200) != FALSE);
+		}
+
+		TEST_METHOD(TheWaitEnds)
+		{
+			Assert::IsFalse(OpenWhileHeldFor(3000) != FALSE);
+		}
+	};
+
 }

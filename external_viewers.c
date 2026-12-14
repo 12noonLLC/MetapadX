@@ -190,7 +190,7 @@ void CopyFilePath(void)
 	if ((mem = GlobalAlloc(GMEM_MOVEABLE, cb)) != NULL && (p = (LPTSTR)GlobalLock(mem)) != NULL) {
 		CopyMemory(p, name, cb);
 		GlobalUnlock(mem);
-		if (!OpenClipboard(hwnd))
+		if (!OpenClipboardWhenFree(hwnd))
 			ERROROUT(GetString(IDS_CLIPBOARD_OPEN_ERROR));
 		else {
 			if (EmptyClipboard() && SetClipboardData(_CF_TEXT, mem))
