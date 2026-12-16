@@ -120,6 +120,20 @@ static BOOL UseRows(void)
 	return !bWordWrap || !KnowBreaks();
 }
 
+/**
+ * Where a row starts (EM_LINEINDEX), or -1 if there is no such row. Right after its text is replaced,
+ * the Rich Edit control has laid out only the first rows of a long text, and answers -1 for the
+ * others, as it does for a row it hasn't: counting the rows (EM_GETLINECOUNT) lays them all out.
+ */
+static LONG RowStart(LONG row)
+{
+	LONG cp = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)row, 0);
+
+	if (cp < 0 && row >= 0 && row < (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0))
+		cp = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)row, 0);
+	return cp;
+}
+
 /** The line that the character at cp is on (0 is the first), or, if cp is negative, where the selection starts. */
 LONG LineFromChar(LONG cp)
 {
@@ -147,7 +161,7 @@ LONG LineFromChar(LONG cp)
 LONG LineStartChar(LONG line)
 {
 	if (UseRows())
-		return (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)line, 0);
+		return RowStart(line);
 	if (line < 0 || line > nBreaks)
 		return -1;
 	return line ? breaks[line - 1].next : 0;
@@ -159,7 +173,7 @@ LONG LineEndChar(LONG line)
 	LONG start;
 
 	if (UseRows()) {
-		if ((start = (LONG)SendMessage(client, EM_LINEINDEX, (WPARAM)line, 0)) < 0)
+		if ((start = RowStart(line)) < 0)
 			return -1;
 		return start + (LONG)SendMessage(client, EM_LINELENGTH, (WPARAM)start, 0);
 	}
