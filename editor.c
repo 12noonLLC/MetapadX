@@ -582,11 +582,13 @@ void SetTabStops(void) {
 		pf.rgxTabs[ct] = (ct+1) * nTmp;
 
 	ts = GetShadowBuffer(NULL);
+	BookmarksBeforeSetText();	//the bookmarks keep their lines through the empty text, which hasn't them
 	SendMessage(client, WM_SETTEXT, 0, (LPARAM)_T(""));
 	if (!SendMessage(client, EM_SETPARAFORMAT, 0, (LPARAM)(PARAFORMAT FAR *)&pf))
 		ERROROUT(GetString(IDS_PARA_FORMAT_ERROR));
 	SendMessage(client, WM_SETTEXT, 0, (LPARAM)_T(""));
 	SendMessage(client, WM_SETTEXT, 0, (LPARAM)ts);
+	BookmarksAfterSetText();
 
 	SendMessage(client, EM_EXSETSEL, 0, (LPARAM)&cr);
 	SendMessage(client, WM_SETREDRAW, (WPARAM)TRUE, 0);

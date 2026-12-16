@@ -81,6 +81,13 @@ void TestSetDocumentFile(LPCWSTR path);
  */
 const LONG* TestMovedLines(LONG* count, LONG* added);
 
+/**
+ * bookmarks.c's own BookmarksBeforeSetText and BookmarksAfterSetText, as bookmarks_tested.c names
+ * them. The functions of those names are stubs.c's, which LineEditTests reads.
+ */
+void TestedBookmarksBeforeSetText(void);
+void TestedBookmarksAfterSetText(void);
+
 /** Sets the button that answers the next questions about the document's file (AskAboutFile). */
 void TestSetAnswer(int button);
 
