@@ -49,6 +49,7 @@
 static ITextRange** marks = NULL;	//the bookmarks, in no order
 static int nMarks = 0, nMarksMax = 0;
 static LONG* savedLines = NULL;		//the bookmarks' lines while the editor's text is replaced (WM_SETTEXT)
+static int nReplacing = 0;			//how many BookmarksBeforeSetText are waiting for their BookmarksAfterSetText
 static LPTSTR szMarksFile = NULL;	//the file the bookmarks are of, as the recent files list names it, once it is opened or saved
 
 /**
@@ -355,11 +356,17 @@ void RestoreBookmarks(void)
 /**
  * The editor's text is about to be replaced, all of it, by the same text in another form (its
  * line endings changed, say): the bookmarks keep their lines. A new document clears them first.
+ *
+ * A replacement can be made of others: the text emptied, then put back (as SetTabStops does). Then
+ * only the outer one counts, and the bookmarks keep the lines they had before it, though the empty
+ * text has none of them.
  */
 void BookmarksBeforeSetText(void)
 {
 	int i;
 
+	if (nReplacing++)
+		return;
 	FREE(savedLines);
 	if (!nMarks || (savedLines = (LONG*)HeapAlloc(globalHeap, 0, nMarks * sizeof(LONG))) == NULL)
 		return;
@@ -394,6 +401,8 @@ void BookmarksAfterSetText(void)
 	LONG cp;
 	int i, before = nMarks;
 
+	if (nReplacing && --nReplacing)	//within another replacement, which isn't over
+		return;
 	if (!savedLines)
 		return;
 	for (i = nMarks - 1; i >= 0; i--) {	//RemoveMark moves the last bookmark, which has been put back, to i
