@@ -177,5 +177,24 @@ namespace metapad_tests
 			Assert::AreEqual(1L, LineFromChar(SecondStart + 70));
 			Assert::AreEqual(SecondEnd, LineEndChar(1));
 		}
+
+		// Right after its text is replaced, the Rich Edit control has laid out only the first rows of a
+		// long text, and EM_LINEINDEX answers -1 for the others: there would be no line 334 for its
+		// bookmark when a file is opened.
+		TEST_METHOD(WithoutWordWrapALineNotYetLaidOutHasItsStartAndEnd)
+		{
+			const std::wstring line = L"a line\tof text, with a tab, about fifty characters long";
+			std::wstring text;
+			for (int i = 0; i < 1195; i++)
+				text += line + L"\r";
+			SendMessageW(m_edit, EM_SETTARGETDEVICE, 0, 1);	// no word wrap
+			TestSetEditor(m_edit, FALSE);
+			SetText(text.c_str());
+			TestSetEditor(m_edit, FALSE);
+			const LONG start = 333 * (LONG)(line.size() + 1);
+			Assert::AreEqual(start, LineStartChar(333));
+			Assert::AreEqual(start + (LONG)line.size(), LineEndChar(333));
+			Assert::AreEqual(-1L, LineStartChar(1196), L"no such line");
+		}
 	};
 }

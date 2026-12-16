@@ -129,6 +129,36 @@ namespace metapad_tests
 			Assert::AreEqual(L"2,5", Marked().c_str());
 		}
 
+		// Recent Files opens a long file, its text just put in the editor, which has laid out only its
+		// first rows. With word wrap off, line 334 was not found, and its bookmark was left out, though
+		// the caret went back to where it was.
+		TEST_METHOD(ABookmarkFarDownALongFileComesBackWhenItIsOpened)
+		{
+			const wchar_t* const file = L"C:\\Home\\Notes\\long.txt";
+			wchar_t dir[MAX_PATH], ini[MAX_PATH];
+			Assert::IsTrue(GetTempPathW(ARRAYSIZE(dir), dir) != 0);
+			Assert::IsTrue(GetTempFileNameW(dir, L"mpx", 0, ini) != 0);
+			TestUseIniFile(ini);
+			TestOptions()->nMaxMRU = 4;
+			Assert::IsTrue(WritePrivateProfileStringW(L"Options", L"mru_1", file, ini) != FALSE);
+			LONG line = 333;
+			FilePosition position = { 365, 0, 323 };
+			SaveBookmarkLines(file, &line, 1, &position);
+
+			std::wstring text;
+			for (int i = 1; i <= 1195; i++)
+				text += L"Line " + std::to_wstring(i) + L"\tof text, with a tab, about fifty characters long/";
+			SendMessageW(m_edit, EM_SETTARGETDEVICE, 0, 1);	// no word wrap
+			TestSetDocumentFile(file);
+			SetText(text);
+			RestoreBookmarks();
+			std::wstring marked = Marked();
+
+			TestUseIniFile(nullptr);
+			DeleteFileW(ini);
+			Assert::AreEqual(L"334", marked.c_str());
+		}
+
 		TEST_METHOD(AfterTheTextIsPutBackAReplacementCountsByItself)
 		{
 			Mark(2);
