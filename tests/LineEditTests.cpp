@@ -230,4 +230,52 @@ namespace metapad_tests
 			Assert::AreEqual((after + L"|").c_str(), Run(ID_LINES_SORT, before + L"|").c_str());
 		}
 	};
+
+	// WholeLines widens the selection for Indent, Unindent, Strip First Character, Strip Trailing
+	// Whitespace, and Quote. The text has the editor's line endings, CR.
+	TEST_CLASS(WholeLinesTests)
+	{
+		static std::wstring Lines(const std::wstring& text, LONG start, LONG end)
+		{
+			CHARRANGE cr = WholeLines(text.c_str(), (LONG)text.size(), CHARRANGE{ start, end });
+			return std::to_wstring(cr.cpMin) + L"-" + std::to_wstring(cr.cpMax);
+		}
+
+	public:
+		TEST_METHOD(TheCaretAtTheStartOfTheTextIsOnTheFirstLine)
+		{
+			Assert::AreEqual(L"0-5", Lines(L"abc  \rdef", 0, 0).c_str());
+		}
+
+		TEST_METHOD(TheCaretInALineIsOnThatLine)
+		{
+			Assert::AreEqual(L"4-9", Lines(L"abc\rdef  \rghi", 5, 5).c_str());
+		}
+
+		TEST_METHOD(TheCaretAtTheEndOfTheTextStaysInTheText)
+		{
+			Assert::AreEqual(L"4-7", Lines(L"abc\rdef", 7, 7).c_str());
+		}
+
+		TEST_METHOD(EmptyTextHasNoLines)
+		{
+			Assert::AreEqual(L"0-0", Lines(L"", 0, 0).c_str());
+		}
+
+		TEST_METHOD(ASelectionTakesEveryLineItTouches)
+		{
+			Assert::AreEqual(L"0-5", Lines(L"ab\rcd\ref", 1, 4).c_str());
+		}
+
+		TEST_METHOD(ASelectionEndingAtTheStartOfALineLeavesThatLineOut)
+		{
+			Assert::AreEqual(L"0-2", Lines(L"ab\rcd\ref", 0, 3).c_str());
+		}
+
+		TEST_METHOD(OnlyLineEndingsEndBeforeTheyStart)
+		{
+			CHARRANGE cr = WholeLines(L"\rabc", 4, CHARRANGE{ 0, 0 });
+			Assert::IsTrue(cr.cpMax < cr.cpMin);
+		}
+	};
 }

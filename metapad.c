@@ -1056,13 +1056,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				j = LineFromChar(cr.cpMax);
 				if (i < j || LOWORD(wParam) != ID_INDENT) {
 					szOld = GetShadowBuffer(&l);
-					if (cr.cpMin == cr.cpMax){ cr.cpMin--; cr.cpMax++; }
-					for (sl = cr.cpMin;	sl < l	 && (szOld[sl] == '\r' || szOld[sl] == '\n'); sl++) ;
-					for (			  ;	sl--	 &&  szOld[sl] != '\r' && szOld[sl] != '\n' ; ) ;
-					cr.cpMin = sl+1;
-					for (sl = cr.cpMax;	sl--	 && (szOld[sl] == '\r' || szOld[sl] == '\n'); ) ;
-					for (			  ;	sl++ < l && szOld[sl] != '\r' && szOld[sl] != '\n'; ) ;
-					cr.cpMax = sl;
+					cr = WholeLines(szOld, (LONG)l, cr);
 					if (cr.cpMax == cr.cpMin)
 						i=j;
 					else if(cr.cpMax > cr.cpMin)
