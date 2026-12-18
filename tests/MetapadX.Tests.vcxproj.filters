@@ -25,6 +25,7 @@
     <ClCompile Include="SettingsTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="ShortcutTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="StringsTests.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="TailTests.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="TestModule.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="stubs.c"><Filter>Test support</Filter></ClCompile>
     <ClCompile Include="bookmarks_tested.c"><Filter>Test support</Filter></ClCompile>
@@ -40,6 +41,7 @@
     <ClCompile Include="..\settings_load.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\settings_save.c"><Filter>Code under test</Filter></ClCompile>
     <ClCompile Include="..\strings.c"><Filter>Code under test</Filter></ClCompile>
+    <ClCompile Include="..\tail.c"><Filter>Code under test</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="metapad_api.h"><Filter>Test support</Filter></ClInclude>

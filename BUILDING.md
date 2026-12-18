@@ -64,6 +64,7 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `line_edit.c` | Duplicating, deleting, moving, and sorting lines |
 | `brackets.c` | Going to the brackets around the caret (Ctrl+] and Ctrl+[) |
 | `file_watch.c` | Noticing that the open file changed outside the window |
+| `tail.c` | Tail mode: following the end of the file as it grows (File > Tail, `/t`) |
 | `settings_load.c`, `settings_save.c` | Settings in the registry or the portable INI file |
 | `encoding.c` | Text encodings, line endings, base-N numbers |
 | `strings.c` | The string table, language plugins, escape sequences |
@@ -281,7 +282,7 @@ replacement, and counting matches and words (`file_utils.c`), line counting (`li
 lines (`line_edit.c`), going to brackets (`brackets.c`), the menu bar
 (`menu.rc2`) and the Recent Files and Favorites menus (`menus.c`),
 settings kept in an INI file (`settings_load.c` and `settings_save.c`), the check for changes
-made to the open file outside the window (`file_watch.c`), and the keyboard shortcuts
+made to the open file outside the window (`file_watch.c`), tail mode (`tail.c`), and the keyboard shortcuts
 (`accelerators.rc2`). The test DLL compiles those files itself, with
 `tests/stubs.c` standing in for the rest of the program.
 `tests/test_hooks.h` is force-included ahead of them, so that an error message box records

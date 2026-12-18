@@ -138,6 +138,23 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 
 	//printf("\n%X %X %X  ", uMsg, wParam, lParam);
 	switch (uMsg) {
+	case EM_REPLACESEL:
+	case WM_CHAR:
+	case WM_CUT:
+	case WM_CLEAR:
+	case WM_UNDO:
+	case EM_UNDO:
+	case EM_REDO:
+	case EM_PASTESPECIAL:
+		// In tail mode the document is read-only. Rich Edit's read-only style stops typing, but not
+		// these messages, which Metapad X's own commands send (tail.c).
+		if (TailBlocksEdits()) {
+			MessageBeep(MB_OK);
+			return 0;
+		}
+		break;
+	}
+	switch (uMsg) {
 	case WM_VSCROLL:
 	case WM_HSCROLL:
 		if ((uMsg == WM_HSCROLL && (LOWORD(wParam) == SB_LINERIGHT || LOWORD(wParam) == SB_PAGERIGHT)) ||

@@ -114,6 +114,7 @@
     <ClCompile Include="SettingsTests.cpp" />
     <ClCompile Include="ShortcutTests.cpp" />
     <ClCompile Include="StringsTests.cpp" />
+    <ClCompile Include="TailTests.cpp" />
     <ClCompile Include="TestModule.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -157,6 +158,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\strings.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\tail.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
   </ItemGroup>

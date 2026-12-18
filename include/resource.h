@@ -254,6 +254,10 @@ ID mapping:
 #define IDS_RECOVERED_TEXT				242		//4.2
 #define IDS_RECOVERED_DETAILS			243		//4.2
 #define IDS_STATFMT_CHARS				244		//4.3: the selected characters, in IDS_STATFMT_SEL's lines
+#define IDS_TB_TAIL						245		//4.3
+#define IDS_TAIL_QUESTION				246		//4.3
+#define IDS_TAIL_DETAILS				247		//4.3
+#define IDS_TAIL_DISCARD				248		//4.3
 
 #define IDS_DECODEBASE_BADLEN			441
 #define IDS_DECODEBASE_BADCHAR			442
@@ -734,6 +738,7 @@ ID mapping:
 #define ID_LINES_DELETE					40247	//4.3
 #define ID_GOTO_CLOSING					40248	//4.3: Go To Closing Bracket
 #define ID_GOTO_OPENING					40249	//4.3: Go To Opening Bracket
+#define ID_TAIL							40250	//4.3: tail mode (tail.c)
 
 /* IDM_ submenus' names. */
 #define IDM_BASE						41000	//(range)

@@ -136,6 +136,7 @@ void SetFileFormat(DWORD format, WORD reinterp) {
 }
 
 void MakeNewFile(void) {
+	StopTail();
 	bLoading = TRUE;
 	ClearBookmarks();
 	SetWindowText(client, _T(""));

@@ -251,6 +251,19 @@ void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines, const File
 CHARRANGE WholeLines(LPCTSTR text, LONG len, CHARRANGE cr);
 void EditLines(WORD command);
 
+// tail.c //
+BOOL IsTailing(void);
+BOOL TailBlocksEdits(void);
+BOOL TailBlocksCommand(WORD id);
+void TailGrayCommands(HMENU menu);
+DWORD TailBytesToKeep(const BYTE* buf, DWORD len, WORD enc, WORD lfmt);
+void TailFileChanged(void);
+void TailTimer(void);
+void TailFileLoaded(BOOL sameFile, DWORD bytes);
+void StartTail(void);
+void StopTail(void);
+void ToggleTail(void);
+
 // brackets.c //
 LONG FindClosingBracket(LPCTSTR text, LONG len, LONG caret);
 LONG FindOpeningBracket(LPCTSTR text, LONG len, LONG caret);

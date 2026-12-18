@@ -25,6 +25,8 @@
 
 
 
+static DWORD nBytesRead = 0;	//how much of the file LoadFileIntoBuffer read, its byte-order mark too (for tail mode)
+
 DWORD LoadFileIntoBuffer(HANDLE hFile, LPBYTE* ppBuffer, DWORD* format) {
 	DWORD dwBytes = 0, buflen, l;
 	BOOL bResult;
@@ -49,10 +51,12 @@ DWORD LoadFileIntoBuffer(HANDLE hFile, LPBYTE* ppBuffer, DWORD* format) {
 	enc = CheckBOM(*ppBuffer, &dwBytes);
 	SetFilePointer(hFile, dwBytes, NULL, FILE_BEGIN);
 	buflen -= dwBytes;
+	nBytesRead = dwBytes;	//the byte-order mark
 	bResult = ReadFile(hFile, *ppBuffer, buflen, &dwBytes, NULL);
 	if (!bResult || dwBytes != buflen)
 		ReportLastError();
 	buflen = dwBytes;
+	nBytesRead += dwBytes;
 	(*ppBuffer)[dwBytes] = 0;
 	
 	cp = (*format >> 31 ? (WORD)*format : 0);
@@ -225,6 +229,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 			ClearBookmarks();
 			SetWindowText(client, lChars ? szBuffer : _T(""));
 			if (bLoading) {
+				b = szFile && !lstrcmpi(szFile, lfn);	//the same file again, as Reload loads it
 				SetFileFormat(cfmt, 0);
 				SendMessage(client, EM_EMPTYUNDOBUFFER, 0, 0);
 				FREE(szDir);
@@ -247,6 +252,7 @@ BOOL LoadFile(LPTSTR szFilename, BOOL bCreate, BOOL bMRU, BOOL insert, DWORD for
 				UpdateSavedInfo();
 				RestoreBookmarks();
 				WatchFile(bStamped ? &stamp : NULL);
+				TailFileLoaded(b, nBytesRead);
 			} else
 				MakeNewFile();
 		}

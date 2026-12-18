@@ -173,15 +173,20 @@ void CheckWatchedFile(void)
 	}
 }
 
-/** The check ended (WM_FILE_CHECKED): if the file changed, the person is asked about it in a moment. */
+/** The check ended (WM_FILE_CHECKED): if the file changed, the person is asked about it in a moment, or in tail mode it loads. */
 void WatchedFileChecked(void)
 {
+	BOOL changed;
+
 	if (!check)
 		return;
-	if (bWatching && check->id == nWatch && check->found && FileFound(&check->stamp) && !bAsked)
-		SetTimer(hwnd, IDT_FILE_CHANGED, 100, NULL);
+	changed = bWatching && check->id == nWatch && check->found && FileFound(&check->stamp);
 	HeapFree(GetProcessHeap(), 0, check);
 	check = NULL;
+	if (changed && IsTailing())
+		TailFileChanged();	//tail mode follows the file without asking (tail.c)
+	else if (changed && !bAsked)
+		SetTimer(hwnd, IDT_FILE_CHANGED, 100, NULL);
 }
 
 /** Whether the person is in the middle of something a question would break into: a click, a menu, or a dialog. */

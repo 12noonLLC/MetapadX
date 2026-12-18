@@ -168,6 +168,7 @@
     <ClCompile Include="settings_load.c" />
     <ClCompile Include="settings_save.c" />
     <ClCompile Include="strings.c" />
+    <ClCompile Include="tail.c" />
     <ClCompile Include="theme.c" />
     <ClCompile Include="w32crt.c" />
   </ItemGroup>

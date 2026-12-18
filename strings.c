@@ -115,7 +115,7 @@ static const CHAR strings[] = ""
 /*		86		IDS_ITEMS_REPLACED				*/	"\0Replaced %s item(s)."
 /*		87		IDS_MENU_LANGUAGE_PLUGIN		*/	"\0&Language Plugin..."
 /*	R	88		IDS_RICHED_MISSING_ERROR		*/	"\0" VI_NAME " could not load the Windows Rich Edit control (MSFTEDIT.DLL)."
-/*		89		IDS_COMMAND_LINE_OPTIONS		*/	"\0Usage: " VI_FILENAME " [/i | /m | /v | /s] [/p | /g row:col | /e] [filename]\n\nOption descriptions:\n\n\t/i - force INI mode for settings\n\t/m - migrate all registry settings to INI file\n\t/g row:col - go to position at row and column\n\t/e - go to end of file\n\t/p - print file\n\t/v - disable plugin version checking\n\t/s - skip loading language plugin"
+/*		89		IDS_COMMAND_LINE_OPTIONS		*/	"\0Usage: " VI_FILENAME " [/i | /m | /v | /s] [/p | /g row:col | /e | /t] [filename]\n\nOption descriptions:\n\n\t/i - force INI mode for settings\n\t/m - migrate all registry settings to INI file\n\t/g row:col - go to position at row and column\n\t/e - go to end of file\n\t/t - tail: follow the end of the file as it grows\n\t/p - print file\n\t/v - disable plugin version checking\n\t/s - skip loading language plugin"
 /*		90		IDS_GLOBALLOCK_ERROR			*/	"\0GlobalLock failed"
 /*		91		IDS_CLIPBOARD_UNLOCK_ERROR		*/	"\0Error unlocking clipboard memory."
 /*		92		IDS_CLIPBOARD_OPEN_ERROR		*/	"\0Error opening clipboard."
@@ -177,6 +177,10 @@ static const CHAR strings[] = ""
 /*		242		IDS_RECOVERED_TEXT				*/	"\0Your unsaved text was recovered"
 /*		243		IDS_RECOVERED_DETAILS			*/	"\0Metapad X stopped before you saved. This is the text as it was on %s at %s.\n\nTo keep it, save it. To discard it, press Ctrl+N."
 /*		244		IDS_STATFMT_CHARS				*/	"\0 Characters: %s "
+/*		245		IDS_TB_TAIL						*/	"\0Tail: follow the end of the file"
+/*		246		IDS_TAIL_QUESTION				*/	"\0Tail %s?"
+/*		247		IDS_TAIL_DETAILS				*/	"\0Tail mode shows the file as it is saved, and follows its end as it grows. If you turn it on, you lose your unsaved changes."
+/*		248		IDS_TAIL_DISCARD				*/	"\0&Tail"
 /*		441		IDS_DECODEBASE_BADLEN			*/	"\0Invalid code string length!"
 /*		442		IDS_DECODEBASE_BADCHAR			*/	"\0Invalid code characters!"
 /*		490		IDS_MIGRATED					*/	"\0Migration to INI completed."
@@ -577,6 +581,7 @@ static const CHAR strings[] = ""
 /*		40247	ID_LINES_DELETE					*/	"\0Delete &Line\tShift+Del"
 /*		40248	ID_GOTO_CLOSING					*/	"\0Go To Closing Bracket\tCtrl+]"
 /*		40249	ID_GOTO_OPENING					*/	"\0Go To Opening Bracket\tCtrl+["
+/*		40250	ID_TAIL							*/	"\0Tail (Follow File En&d)"
 /*		41110	IDM_FILE						*/	"\0&File"
 /*		41112	IDM_FILE_FORMAT					*/	"\0F&ile Format"
 /*		41113	IDM_FILE_RECENT					*/	"\0Recent &Files"
@@ -598,7 +603,7 @@ static const CHAR strings[] = ""
 	Import:	\n->\n/*\t		(~A->\t~A)		~A\t->		~B\t->\t\t\t*\/\t"\\0		\n->"\n		`->		(*\/->\t*\/)	(\t*\/->*\/)
 	Export:
 */
-static WORD stringsidx[] = {0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,6,2,13,70,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,196,0,47,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,79,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,69,0,243,0,10,1,21,2,0,1,1,0,29,1,7,0,0,0,0,0,0,447,0,4,3,0,0,0,0,0,0,0,0,0,479,0,7,0,39,0,18,1,0,5,21882,0,24,28,0,14,28,0,21,0,0,475,0,0,0,69,0,0,0,422,0,207,0,1,24,3,4,0,9,1,25,0,30,0,0,0,1,0,0,0,0,21,0,2,2,0,0,0,2,4,13,52,0,17,1,12,1,80,81,12,3,6,3,10,68,0,9,1,18,0,18,19,1,0,13,0,0,5368,98,2708,891,1,1,1,92,2,1,194,5,3,89,3,8,9,0,1,2,70,0,4,2,90,0,20,0,2,1,71,5,93,5,0,1,90,0,2,1,0,2,1,4089,0,0,4,1,0,0,3,2,0,1,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,4,0,1,0,0,0,0,1,0,0,2,0,0,0,1,3,0,0,0,0,2,0,1,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,5,0,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,860,1,0,6,0,0,0,0,0,4,19,9,9,40,0,2987};
+static WORD stringsidx[] = {0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,6,2,13,70,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,192,0,47,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,79,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,69,0,243,0,10,1,21,2,0,1,1,0,29,1,7,0,0,0,0,0,0,447,0,4,3,0,0,0,0,0,0,0,0,0,479,0,7,0,39,0,18,1,0,5,21882,0,24,28,0,14,28,0,21,0,0,475,0,0,0,69,0,0,0,422,0,207,0,1,24,3,4,0,9,1,25,0,30,0,0,0,1,0,0,0,0,21,0,2,2,0,0,0,2,4,13,52,0,17,1,12,1,80,81,12,3,6,3,10,68,0,9,1,18,0,18,19,1,0,13,0,0,5368,98,2708,891,1,1,1,92,2,1,194,5,3,89,3,8,9,0,1,2,70,0,4,2,90,0,20,0,2,1,71,5,93,5,0,1,90,0,2,1,0,2,1,4089,0,0,4,1,0,0,3,2,0,1,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,4,0,1,0,0,0,0,1,0,0,2,0,0,0,1,3,0,0,0,0,2,0,1,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,5,0,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,859,1,0,6,0,0,0,0,0,4,19,9,9,40,0,2987};
 
 static LPTSTR pstrings = NULL;
 static WORD *pstringsidx = NULL, *pstringsofs = NULL;

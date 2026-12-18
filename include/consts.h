@@ -90,6 +90,7 @@
 #define IDT_UPDATE 1
 #define IDT_RECOVERY 2			//copy the unsaved text (recovery.c)
 #define IDT_FILE_CHANGED 4		//offer to reload the file, which changed outside this window (file_watch.c)
+#define IDT_TAIL 8				//check the file in tail mode (tail.c)
 #define WM_FILE_CHECKED (WM_APP + 2)	//to the main window: the check of the document's file ended
 
 #define ID_CLIENT 100

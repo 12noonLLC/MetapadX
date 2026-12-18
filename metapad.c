@@ -282,11 +282,14 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 
 		ena = SCNUL(szFile)[0] ? MF_ENABLED : MF_GRAYED;
 		EnableMenuItem(hMenu, ID_RELOAD_CURRENT, MF_BYCOMMAND | ena);
+		EnableMenuItem(hMenu, ID_TAIL, MF_BYCOMMAND | ena);
+		CheckMenuItem(hMenu, ID_TAIL, MF_BYCOMMAND | (IsTailing() ? MF_CHECKED : MF_UNCHECKED));
 		EnableMenuItem(hMenu, ID_FILE_LOCATION, MF_BYCOMMAND | ena);
 		EnableMenuItem(hMenu, ID_FILE_COPYPATH, MF_BYCOMMAND | ena);
 		EnableMenuItem(hMenu, ID_READONLY, MF_BYCOMMAND | ena);
 		EnableMenuItem(hMenu, ID_FAV_ADD, MF_BYCOMMAND | ena);
 		EnableMenuItem(hMenu, ID_FAV_EDIT, MF_BYCOMMAND | (bHasFaves ? MF_ENABLED : MF_GRAYED));
+		TailGrayCommands(hMenu);
 		break;
 	case WM_NOTIFY:
 		switch (((LPNMHDR)lParam)->code) {
@@ -309,6 +312,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_MYEDIT_REDO: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_REDO); break;
 					case ID_VIEW_OPTIONS: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_SETTINGS); break;
 					case ID_RELOAD_CURRENT: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_REFRESH); break;
+					case ID_TAIL: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_TAIL); break;
 					case ID_EDIT_WORDWRAP: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_WORDWRAP); break;
 					case ID_FONT_PRIMARY: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_PRIMARYFONT); break;
 					case ID_ALWAYSONTOP: lpttt->lpszText = (LPTSTR)GetString(IDS_TB_ONTOP); break;
@@ -370,6 +374,10 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		}
 		break;
 	case WM_COMMAND:
+		if (TailBlocksCommand(LOWORD(wParam))) {	//tail mode: the document is read-only
+			MessageBeep(MB_OK);
+			break;
+		}
 		switch (LOWORD(wParam)) {
 			case ID_CLIENT:
 				switch (HIWORD(wParam)) {
@@ -1396,6 +1404,9 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (!*SCNUL(szFile) || !SaveIfDirty()) break;
 				ReloadFile();
 				break;
+			case ID_TAIL:
+				ToggleTail();
+				break;
 /*#ifdef USE_RICH_EDIT
 //This is now done automatically in UpdateStatus(). (v3.7+)
 			case ID_SHOWFILESIZE:
@@ -1563,6 +1574,9 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case IDT_FILE_CHANGED:
 				OfferReload();
 				break;
+			case IDT_TAIL:
+				TailTimer();
+				break;
 		}
 		break;
 	default:
@@ -1652,6 +1666,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	BOOL bRecover = FALSE;	//command line /r: open the text in a recovery file
 	BOOL bNewWindow = FALSE;	//command line /n: a window for a new document (File > New Window)
 	BOOL bLoadStartFile = FALSE;	//the command line names a file to load
+	BOOL bTailStart = FALSE;	//command line /t: tail the file (tail.c)
 	LPTSTR szRecovery = NULL;	//the recovery file
 	TCHAR *bufFn = gTmpBuf, *pch;
 	TCHAR chOption;
@@ -1901,6 +1916,13 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 
 				crLineCol.cpMax = crLineCol.cpMin = 0x7fffffff;
 				break;
+			case _T('t'):	//tail: as /e, and the document follows the file's end
+				if (szCmdLine[0] == _T('\"') && szCmdLine[nCmdLen - 1] == _T('\"'))
+					StringCchCopyN(szFile, cchFile, szCmdLine + 1, MAX(nCmdLen - 2, 0));
+				else
+					StringCchCopyN(szFile, cchFile, szCmdLine, nCmdLen);
+				bTailStart = TRUE;
+				break;
 			case _T('r'):	//recover the text in a recovery file (recovery.c)
 				if (szCmdLine[0] == _T('\"') && szCmdLine[nCmdLen - 1] == _T('\"'))
 					StringCchCopyN(szFile, cchFile, szCmdLine + 1, MAX(nCmdLen - 2, 0));
@@ -1966,6 +1988,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 		if (LoadStartFile(&crLineCol)) {
 			EnableWindow(hwnd, TRUE);
 			SetFocus(client);
+			if (bTailStart)
+				StartTail();
 		} else
 			DestroyWindow(hwnd);	//it could not be read, or the person canceled: close, as metapad meant to
 	}

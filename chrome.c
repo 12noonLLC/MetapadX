@@ -59,7 +59,7 @@ int GetToolbarHeight(void){
  * any scale. See CreateGlyphImageList.
  */
 enum {
-	TBG_NEW, TBG_OPEN, TBG_SAVE, TBG_RELOAD, TBG_VIEWER, TBG_VIEWER2, TBG_PRINT,
+	TBG_NEW, TBG_OPEN, TBG_SAVE, TBG_RELOAD, TBG_TAIL, TBG_VIEWER, TBG_VIEWER2, TBG_PRINT,
 	TBG_FIND, TBG_REPLACE, TBG_CUT, TBG_COPY, TBG_PASTE, TBG_UNDO, TBG_REDO,
 	TBG_WORDWRAP, TBG_FONT, TBG_ONTOP, TBG_ZOOMOUT, TBG_ZOOMIN, TBG_OPTIONS, TBG_COUNT
 };
@@ -68,6 +68,7 @@ static const WCHAR ToolbarGlyphs[TBG_COUNT] = {
 	0xE8E5,	// OpenFile: Open
 	0xE74E,	// Save
 	0xE72C,	// Refresh: Reload
+	0xE896,	// Download, an arrow down to a line: Tail (follow the end of the file)
 	0xE8A7,	// OpenInNewWindow: primary viewer
 	0xE7AC,	// OpenWith: secondary viewer
 	0xE749,	// Print
@@ -106,6 +107,7 @@ void CreateToolbar(void)
 	{TBG_OPEN, ID_MYFILE_OPEN, TBSTATE_ENABLED, BTNS_BUTTON},
 	{TBG_SAVE, ID_MYFILE_SAVE, TBSTATE_ENABLED, BTNS_BUTTON},
 	{TBG_RELOAD, ID_RELOAD_CURRENT, TBSTATE_ENABLED, BTNS_BUTTON},
+	{TBG_TAIL, ID_TAIL, TBSTATE_ENABLED, BTNS_CHECK},
 	{0, 0, TBSTATE_ENABLED, BTNS_SEP},
 	{TBG_VIEWER, ID_FILE_LAUNCHVIEWER, TBSTATE_ENABLED, BTNS_BUTTON},
 	{TBG_VIEWER2, ID_LAUNCH_SECONDARY_VIEWER, TBSTATE_ENABLED, BTNS_BUTTON},
@@ -528,8 +530,11 @@ void UpdateStatus(BOOL refresh) {
 				SendMessage(toolbar, TB_CHECKBUTTON, (WPARAM)ID_FONT_PRIMARY, MAKELONG(bPrimaryFont, 0));
 				SendMessage(toolbar, TB_CHECKBUTTON, (WPARAM)ID_ALWAYSONTOP, MAKELONG(bAlwaysOnTop, 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_RELOAD_CURRENT, MAKELONG(SCNUL(szFile)[0] != _T('\0'), 0));
-				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_UNDO, MAKELONG(SendMessage(client, EM_CANUNDO, 0, 0), 0));
-				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_REDO, MAKELONG(SendMessage(client, EM_CANREDO, 0, 0), 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_TAIL, MAKELONG(SCNUL(szFile)[0] != _T('\0'), 0));
+				SendMessage(toolbar, TB_CHECKBUTTON, (WPARAM)ID_TAIL, MAKELONG(IsTailing(), 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_UNDO, MAKELONG(!IsTailing() && SendMessage(client, EM_CANUNDO, 0, 0), 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_REDO, MAKELONG(!IsTailing() && SendMessage(client, EM_CANREDO, 0, 0), 0));
+				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_REPLACE, MAKELONG(!IsTailing(), 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_ZOOM_IN, MAKELONG(nZoom < ZOOM_MAX, 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_ZOOM_OUT, MAKELONG(nZoom > ZOOM_MIN, 0));
 				SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_ZOOM_RESET, MAKELONG(nZoom != 100, 0));
@@ -551,9 +556,9 @@ void UpdateStatus(BOOL refresh) {
 	if (!bLoading && ((status && bShowStatus) || (full && toolbar && bShowToolbar))){
 		lCol = GetColNum(-1, -1, NULL, &lLine, &cr);
 		if (full && toolbar && bShowToolbar) {
-			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_CUT, MAKELONG((cr.cpMin != cr.cpMax), 0));
+			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_CUT, MAKELONG((cr.cpMin != cr.cpMax && !IsTailing()), 0));
 			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_COPY, MAKELONG((cr.cpMin != cr.cpMax), 0));
-			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_PASTE, MAKELONG(IsClipboardFormatAvailable(_CF_TEXT), 0));
+			SendMessage(toolbar, TB_ENABLEBUTTON, (WPARAM)ID_MYEDIT_PASTE, MAKELONG(IsClipboardFormatAvailable(_CF_TEXT) && !IsTailing(), 0));
 		}
 	}
 	if (status && bShowStatus && (bDirtyStatus || cr.cpMin != oldcr.cpMin || cr.cpMax != oldcr.cpMax)) {

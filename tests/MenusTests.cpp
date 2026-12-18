@@ -257,7 +257,8 @@ namespace metapad_tests
 		{
 			Assert::AreEqual(
 				L"&New, New &Window, &Open..., Recent &Files, Fa&vorites | "
-				L"&Save, Save &As..., F&ile Format, R&ead-Only, &Refresh/Revert, Open File &Location, &Copy Path | "
+				L"&Save, Save &As..., F&ile Format, R&ead-Only, &Refresh/Revert, Tail (Follow File En&d) | "
+				L"Open File &Location, &Copy Path | "
 				L"Page Se&tup..., &Print... | E&xit",
 				Items(FindSubMenu(m_menu->Bar(), IDM_FILE)).c_str());
 		}
