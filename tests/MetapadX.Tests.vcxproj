@@ -103,6 +103,7 @@
   <ItemGroup>
     <ClCompile Include="BookmarkStoreTests.cpp" />
     <ClCompile Include="BookmarksTests.cpp" />
+    <ClCompile Include="BracketsTests.cpp" />
     <ClCompile Include="DpiTests.cpp" />
     <ClCompile Include="EncodingTests.cpp" />
     <ClCompile Include="FileUtilsTests.cpp" />
@@ -120,6 +121,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="bookmarks_tested.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\brackets.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\bookmark_store.c">

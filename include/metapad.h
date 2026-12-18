@@ -251,6 +251,11 @@ void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines, const File
 CHARRANGE WholeLines(LPCTSTR text, LONG len, CHARRANGE cr);
 void EditLines(WORD command);
 
+// brackets.c //
+LONG FindClosingBracket(LPCTSTR text, LONG len, LONG caret);
+LONG FindOpeningBracket(LPCTSTR text, LONG len, LONG caret);
+void GoToBracket(BOOL toClosing);
+
 // recovery.c //
 void RecoveryTextChanged(void);
 void RecoveryTimer(void);

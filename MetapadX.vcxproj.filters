@@ -107,6 +107,9 @@
     <ClCompile Include="line_edit.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="brackets.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="recovery.c">
       <Filter>Source Files</Filter>
     </ClCompile>

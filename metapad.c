@@ -1162,6 +1162,10 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 			case ID_LINES_UNIQUE:
 				EditLines(LOWORD(wParam));
 				break;
+			case ID_GOTO_CLOSING:
+			case ID_GOTO_OPENING:
+				GoToBracket(LOWORD(wParam) == ID_GOTO_CLOSING);
+				break;
 			case ID_INSERT_MODE:
 				bInsertMode = !bInsertMode;
 				SendMessage(client, WM_KEYDOWN, (WPARAM)VK_INSERT, (LPARAM)0x510001);

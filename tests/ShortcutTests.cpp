@@ -121,6 +121,12 @@ namespace metapad_tests
 			Assert::AreEqual((int)ID_VIEW_OPTIONS, (int)CommandOf(FCONTROL, VK_OEM_COMMA));
 		}
 
+		TEST_METHOD(CtrlBracketsGoToTheBrackets)
+		{
+			Assert::AreEqual((int)ID_GOTO_OPENING, (int)CommandOf(FCONTROL, VK_OEM_4), L"Ctrl+[");
+			Assert::AreEqual((int)ID_GOTO_CLOSING, (int)CommandOf(FCONTROL, VK_OEM_6), L"Ctrl+]");
+		}
+
 		TEST_METHOD(F11AndCtrlUAreFree)
 		{
 			// They were Transparent's until 4.2.1. Windows apps use F11 for full screen.

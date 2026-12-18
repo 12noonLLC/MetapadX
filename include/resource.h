@@ -732,6 +732,8 @@ ID mapping:
 #define ID_FILE_LOCATION				40245	//4.2
 #define ID_FILE_COPYPATH				40246	//4.2
 #define ID_LINES_DELETE					40247	//4.3
+#define ID_GOTO_CLOSING					40248	//4.3: Go To Closing Bracket
+#define ID_GOTO_OPENING					40249	//4.3: Go To Opening Bracket
 
 /* IDM_ submenus' names. */
 #define IDM_BASE						41000	//(range)
