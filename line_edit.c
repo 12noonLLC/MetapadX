@@ -138,6 +138,39 @@ static void DeleteLines(LONG first, LONG last, LONG column)
 	QueueUpdateStatus();
 }
 
+/** Tells whether text has a line ending at i; there is none before the text or after it. */
+static BOOL IsLineEndAt(LPCTSTR text, LONG len, LONG i)
+{
+	return i >= 0 && i < len && (text[i] == _T('\r') || text[i] == _T('\n'));
+}
+
+/**
+ * Widens a selection to the whole lines it touches, for Indent, Unindent, Strip First Character,
+ * Strip Trailing Whitespace, and Quote. Without a selection it is the caret's line. A selection
+ * that only covers line endings comes back with its end before its start.
+ * @param text The editor's text.
+ * @param len The length of text.
+ * @param cr The selection.
+ * @return From the start of the first line to the line ending of the last, both within the text.
+ */
+CHARRANGE WholeLines(LPCTSTR text, LONG len, CHARRANGE cr)
+{
+	LONG i;
+	if (cr.cpMin == cr.cpMax) {
+		cr.cpMin--;
+		cr.cpMax++;
+	}
+	if (cr.cpMin < 0)
+		cr.cpMin = 0;
+	for (i = cr.cpMin; i < len && IsLineEndAt(text, len, i); i++) ;
+	for (; i > 0 && !IsLineEndAt(text, len, i - 1); i--) ;
+	cr.cpMin = i;
+	for (i = cr.cpMax; i > 0 && IsLineEndAt(text, len, i - 1); i--) ;
+	for (; i < len && !IsLineEndAt(text, len, i); i++) ;
+	cr.cpMax = min(i, len);
+	return cr;
+}
+
 /**
  * Runs one of the commands.
  * @param command ID_LINES_DUPLICATE, ID_LINES_DELETE, ID_LINES_UP, ID_LINES_DOWN, ID_LINES_SORT, or ID_LINES_UNIQUE.

@@ -248,6 +248,7 @@ LONG* LoadSavedBookmarks(LPCTSTR szName, int* pnLines, FilePosition* position);
 void SaveBookmarkLines(LPCTSTR szName, const LONG* lines, int nLines, const FilePosition* position);
 
 // line_edit.c //
+CHARRANGE WholeLines(LPCTSTR text, LONG len, CHARRANGE cr);
 void EditLines(WORD command);
 
 // recovery.c //
