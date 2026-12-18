@@ -366,6 +366,7 @@ DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPC
 DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, LPTSTR szMsgBuf, BOOL selection, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, LPCTSTR header, LPCTSTR footer);
 DWORD CountMatches(LPCTSTR text, DWORD len, LPCTSTR szFind, LPBYTE pbFindSpec, BOOL bCase, BOOL bWholeWord);
 DWORD CountWords(LPCTSTR text, DWORD len);
+DWORD CountFileChars(LPCTSTR text, DWORD len, WORD lfmt);
 
 
 // settings_load.c //

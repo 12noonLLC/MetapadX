@@ -141,6 +141,37 @@ public sealed class HiddenProcess : IDisposable
 		return c.ToString();
 	}
 
+	/// <summary>
+	/// Sends a message that writes text to a buffer it is given, such as a status bar's SB_GETTEXT,
+	/// with a buffer in the program's own memory (only WM_GETTEXT and a few others are copied
+	/// between processes), and returns the text.
+	/// </summary>
+	public string GetText(IntPtr window, int message, IntPtr wParam, int maxChars)
+	{
+		const uint Commit = 0x1000, Reserve = 0x2000, Release = 0x8000, ReadWrite = 0x04;
+		int bytes = (maxChars + 1) * 2;
+		IntPtr remote = VirtualAllocEx(process, IntPtr.Zero, (UIntPtr)bytes, Commit | Reserve, ReadWrite);
+		if (remote == IntPtr.Zero)
+			throw new Win32Exception();
+		try {
+			SendMessageW(window, message, wParam, remote);
+			byte[] buffer = new byte[bytes];
+			UIntPtr read;
+			Check(ReadProcessMemory(process, remote, buffer, (UIntPtr)bytes, out read));
+			string text = Encoding.Unicode.GetString(buffer);
+			int end = text.IndexOf('\0');
+			return end < 0 ? text : text.Substring(0, end);
+		} finally {
+			VirtualFreeEx(process, remote, UIntPtr.Zero, Release);
+		}
+	}
+
+	/// <summary>The text of a part of a status bar (SB_GETTEXT).</summary>
+	public string StatusText(IntPtr statusBar, int part)
+	{
+		return GetText(statusBar, 0x40D, (IntPtr)part, 1024);	//SB_GETTEXTW
+	}
+
 	/// <summary>Whether the program ended within the time.</summary>
 	public bool WaitForExit(int milliseconds)
 	{
@@ -198,6 +229,10 @@ public sealed class HiddenProcess : IDisposable
 	[DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
 	[DllImport("user32.dll")] static extern uint WaitForInputIdle(IntPtr process, uint milliseconds);
+	[DllImport("user32.dll")] static extern IntPtr SendMessageW(IntPtr h, int message, IntPtr wParam, IntPtr lParam);
+	[DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr VirtualAllocEx(IntPtr process, IntPtr address, UIntPtr size, uint type, uint protect);
+	[DllImport("kernel32.dll")] static extern bool VirtualFreeEx(IntPtr process, IntPtr address, UIntPtr size, uint type);
+	[DllImport("kernel32.dll", SetLastError = true)] static extern bool ReadProcessMemory(IntPtr process, IntPtr address, byte[] buffer, UIntPtr size, out UIntPtr read);
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr CreateJobObjectW(IntPtr attributes, string name);
 	[DllImport("kernel32.dll", SetLastError = true)] static extern bool SetInformationJobObject(IntPtr job, int kind, ref JobLimits info, int size);
 	[DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);

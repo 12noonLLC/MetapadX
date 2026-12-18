@@ -574,13 +574,24 @@ void UpdateStatus(BOOL refresh) {
 			nPaneSizes[SBPANE_COL] = txtScale * lstrlen(szPane) + ScaleForDpi(2, DpiForWindow(hwnd));
 
 			if (cr.cpMax > cr.cpMin) {
+				TCHAR szSel[64];	//the selection's lines and characters
+				DWORD nSelChars = 0, nSelLen;
+				size_t cch;
+
 				*szPane = 0;
-				if (full)
+				if (full) {
 					StringCchPrintf(szPane, ARRLEN(szPane), GetString(IDS_STATFMT_BYTES), FormatNumber(CalcTextSize(NULL, &cr, 0, nFormat, FALSE, NULL), options.bDigitGrp, 0));
+					szBuf = GetShadowRange(cr.cpMin, cr.cpMax, -1, &nSelLen, NULL);
+					nSelChars = CountFileChars(szBuf, szBuf ? nSelLen : 0, (WORD)((nFormat >> 16) & 0xfff));
+				}
 				i = GetColNum(cr.cpMin, -1, NULL, &lLine, NULL);
 				j = GetColNum(cr.cpMax, -1, NULL, &lLines, NULL);
-				StringCchPrintf(szPane+24, ARRLEN(szPane)-24, GetString(IDS_STATFMT_LINES), FormatNumber(lLines-lLine+1, options.bDigitGrp, 0));
-				StringCchPrintf(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_STATFMT_SEL), FormatNumber(lLine+1, options.bDigitGrp, 0), i, FormatNumber(lLines+1, options.bDigitGrp, 1), j, szPane+24, szPane);
+				StringCchPrintf(szSel, ARRLEN(szSel), GetString(IDS_STATFMT_LINES), FormatNumber(lLines-lLine+1, options.bDigitGrp, 0));
+				if (full) {	//in the lines' %s, so that a language plugin's IDS_STATFMT_SEL still fits
+					cch = lstrlen(szSel);
+					StringCchPrintf(szSel + cch, ARRLEN(szSel) - cch, GetString(IDS_STATFMT_CHARS), FormatNumber(nSelChars, options.bDigitGrp, 0));
+				}
+				StringCchPrintf(szStatusMessage, ARRLEN(szStatusMessage), GetString(IDS_STATFMT_SEL), FormatNumber(lLine+1, options.bDigitGrp, 0), i, FormatNumber(lLines+1, options.bDigitGrp, 1), j, szSel, szPane);
 			} else
 				*szStatusMessage = 0;
 		}

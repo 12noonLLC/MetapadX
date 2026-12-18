@@ -51,7 +51,7 @@ LPTSTR szCaptionFile, szFile, szDir;
 LPTSTR szFav, szMetapadIni;
 LPTSTR szFindText, szReplaceText, szInsert;
 LPBYTE pbFindTextSpec, pbReplaceTextSpec;
-TCHAR szStatusMessage[96];
+TCHAR szStatusMessage[128];
 LPTSTR szShadow;
 TCHAR shadowHold;
 DWORD shadowLen, shadowAlloc, shadowRngEnd;

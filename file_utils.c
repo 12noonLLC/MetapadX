@@ -875,6 +875,29 @@ DWORD CountWords(LPCTSTR text, DWORD len)
 	return n;
 }
 
+/**
+ * Counts the characters of the editor's text as its file has them: a line ending counts as the
+ * file writes it (two for Windows line endings, lfmt FC_LFMT_DOS), and a character outside the
+ * Basic Multilingual Plane, such as an emoji, counts once though it is two UTF-16 units.
+ */
+DWORD CountFileChars(LPCTSTR text, DWORD len, WORD lfmt)
+{
+	DWORD n = len;
+#ifdef UNICODE
+	DWORD i;
+#endif
+
+	if (!text || !len)
+		return 0;
+	ExportLineFmtDelta(text, &n, lfmt);
+#ifdef UNICODE
+	for (i = 1; i < len; i++)
+		if (IS_LOW_SURROGATE(text[i]) && IS_HIGH_SURROGATE(text[i-1]))
+			n--;
+#endif
+	return n;
+}
+
 DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, LPTSTR szMsgBuf, BOOL selection, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, LPCTSTR header, LPCTSTR footer){
 	HCURSOR hCur;
 	LPCTSTR szIn;

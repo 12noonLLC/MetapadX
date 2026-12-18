@@ -253,6 +253,7 @@ ID mapping:
 #define IDS_RECOVERED_FILE				241		//4.2
 #define IDS_RECOVERED_TEXT				242		//4.2
 #define IDS_RECOVERED_DETAILS			243		//4.2
+#define IDS_STATFMT_CHARS				244		//4.3: the selected characters, in IDS_STATFMT_SEL's lines
 
 #define IDS_DECODEBASE_BADLEN			441
 #define IDS_DECODEBASE_BADCHAR			442

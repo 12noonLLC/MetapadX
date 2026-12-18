@@ -359,6 +359,25 @@ namespace metapad_tests
 			Assert::AreEqual(3, Words(L"one\x00A0two\x3000three"));
 			Assert::AreEqual(1, Words(L"caf\x00E9"));
 		}
+
+		// The status bar's count of the selected characters: as the file has them.
+		TEST_METHOD(CharactersCountLineEndingsAsTheFileWritesThem)
+		{
+			const wchar_t* text = L"ab\rcd\r";	//the editor's line endings are CR
+			Assert::AreEqual(8, (int)CountFileChars(text, 6, FC_LFMT_DOS), L"CR LF is two");
+			Assert::AreEqual(6, (int)CountFileChars(text, 6, FC_LFMT_UNIX), L"LF is one");
+			Assert::AreEqual(6, (int)CountFileChars(text, 6, FC_LFMT_MAC), L"CR is one");
+			Assert::AreEqual(4, (int)CountFileChars(text, 3, FC_LFMT_DOS), L"only the length given: ab and CR LF");
+			Assert::AreEqual(0, (int)CountFileChars(text, 0, FC_LFMT_DOS));
+		}
+
+		TEST_METHOD(ACharacterOutsideTheBasicPlaneCountsOnce)
+		{
+			Assert::AreEqual(3, (int)CountFileChars(L"a\xD83D\xDE00z", 4, FC_LFMT_DOS), L"an emoji is two UTF-16 units");
+			Assert::AreEqual(1, (int)CountFileChars(L"\xDE00", 1, FC_LFMT_DOS), L"a lone low surrogate counts");
+			Assert::AreEqual(1, (int)CountFileChars(L"\xD83D", 1, FC_LFMT_DOS), L"a selection that ends inside a pair");
+			Assert::AreEqual(4, (int)CountFileChars(L"caf\x00E9", 4, FC_LFMT_DOS));
+		}
 	};
 	TEST_CLASS(ClipboardTests)
 	{

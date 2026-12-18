@@ -135,6 +135,7 @@
 241		Your changes to %s were recovered
 242		Your unsaved text was recovered
 243		Metapad X stopped before you saved. This is the text as it was on %s at %s.\n\nTo keep it, save it. To discard it, press Ctrl+N.
+244		` Characters: %s `
 441		Invalid code string length!
 442		Invalid code characters!
 490		Migration to INI completed.
