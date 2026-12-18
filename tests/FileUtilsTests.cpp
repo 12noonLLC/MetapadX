@@ -385,6 +385,47 @@ namespace metapad_tests
 			Assert::AreEqual(L"", Matches(L"one", L"").c_str(), L"nothing to find");
 		}
 
+		// Find as you type: the first match from home, wrapping around.
+		static std::wstring FromHome(const std::wstring& text, const wchar_t* find, LONG homeStart, LONG homeEnd, bool down = true)
+		{
+			CHARRANGE r = SearchFromHome(text.c_str(), (LONG)text.size(), find, CHARRANGE{ homeStart, homeEnd }, down, FALSE, FALSE, NULL);
+			return std::to_wstring(r.cpMin) + L"-" + std::to_wstring(r.cpMax);
+		}
+
+		TEST_METHOD(FindAsYouTypeFindsTheFirstMatchFromHome)
+		{
+			const std::wstring text = L"cat car cart";
+			Assert::AreEqual(L"4-6", FromHome(text, L"ca", 1, 1).c_str());
+			Assert::AreEqual(L"4-7", FromHome(text, L"car", 1, 1).c_str());
+			Assert::AreEqual(L"8-12", FromHome(text, L"cart", 1, 1).c_str(), L"a longer text finds a later match");
+			Assert::AreEqual(L"4-6", FromHome(text, L"ca", 1, 1).c_str(), L"and a shorter one the earlier one again");
+		}
+
+		TEST_METHOD(FindAsYouTypeFindsTheTextAtHome)
+		{
+			Assert::AreEqual(L"4-7", FromHome(L"cat car", L"car", 4, 7).c_str(), L"the selected word itself");
+			Assert::AreEqual(L"4-6", FromHome(L"cat car", L"ca", 4, 4).c_str(), L"right at the cursor");
+		}
+
+		TEST_METHOD(FindAsYouTypeWrapsAround)
+		{
+			Assert::AreEqual(L"0-3", FromHome(L"cat dog", L"cat", 5, 5).c_str(), L"down, from the top");
+			Assert::AreEqual(L"4-7", FromHome(L"cat dog", L"dog", 2, 2, false).c_str(), L"up, from the bottom");
+		}
+
+		TEST_METHOD(FindAsYouTypeSearchesUpBeforeHome)
+		{
+			Assert::AreEqual(L"4-7", FromHome(L"cat cat cat", L"cat", 8, 8, false).c_str());
+			Assert::AreEqual(L"8-11", FromHome(L"cat cat cat", L"cat", 8, 11, false).c_str(), L"the selected match itself");
+		}
+
+		TEST_METHOD(FindAsYouTypeWithNoMatchFindsNothing)
+		{
+			Assert::AreEqual(L"-1--1", FromHome(L"cat", L"dog", 0, 0).c_str());
+			Assert::AreEqual(L"-1--1", FromHome(L"", L"dog", 0, 0).c_str(), L"empty text");
+			Assert::AreEqual(L"0-3", FromHome(L"cat", L"cat", 50, 50).c_str(), L"home beyond the text");
+		}
+
 		// The status bar's count of the selected characters: as the file has them.
 		TEST_METHOD(CharactersCountLineEndingsAsTheFileWritesThem)
 		{

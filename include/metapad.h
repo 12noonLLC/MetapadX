@@ -269,6 +269,7 @@ void ClearHighlights(void);
 void ScheduleHighlights(void);
 void HighlightsFollowEditor(void);
 void RefreshHighlights(void);
+void FindAsYouType(void);
 
 // brackets.c //
 LONG FindClosingBracket(LPCTSTR text, LONG len, LONG caret);
@@ -386,6 +387,7 @@ BOOL IsSelectionVisible();
 
 void UpdateSavedInfo();
 CHARRANGE SearchText(LPCTSTR szBuffer, LONG lSize, LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWholeWord, BOOL bCase, BOOL bFromTop, LPBYTE pbFindSpec);
+CHARRANGE SearchFromHome(LPCTSTR szBuffer, LONG lSize, LPCTSTR szText, CHARRANGE home, BOOL bDown, BOOL bWholeWord, BOOL bCase, LPBYTE pbFindSpec);
 BOOL SearchFile(LPCTSTR szText, BOOL bCase, BOOL bDown, BOOL bWholeWord, LPBYTE pbFindSpec);
 DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPCTSTR szRepl, LPBYTE pbFindSpec, LPBYTE pbReplSpec, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen);
 DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, LPTSTR szMsgBuf, BOOL selection, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, LPCTSTR header, LPCTSTR footer);

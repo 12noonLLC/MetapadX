@@ -625,6 +625,26 @@ CHARRANGE DoSearch(LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWho
 	return SearchText(szBuffer, lSize, szText, lStart, lEnd, bDown, bWholeWord, bCase, bFromTop, pbFindSpec);
 }
 
+/**
+ * Finds szText as you type it (highlight.c): the first match from home, and if there is none
+ * after it (or before it, up), the first from the other end of the text. Searching from the same
+ * place each time, a longer text finds the same match or a later one, and a shorter one an
+ * earlier one again.
+ * @param home Where the search starts: down, from its start, so that the text at home is found;
+ *        up, before its end.
+ * @return Where the match is, or -1 and -1.
+ */
+CHARRANGE SearchFromHome(LPCTSTR szBuffer, LONG lSize, LPCTSTR szText, CHARRANGE home, BOOL bDown, BOOL bWholeWord, BOOL bCase, LPBYTE pbFindSpec) {
+	LONG from = bDown ? home.cpMin : home.cpMax;
+	CHARRANGE r;
+
+	from = MAX(0, MIN(from, lSize));
+	r = SearchText(szBuffer, lSize, szText, from, from, bDown, bWholeWord, bCase, FALSE, pbFindSpec);
+	if (r.cpMin < 0)
+		r = SearchText(szBuffer, lSize, szText, from, from, bDown, bWholeWord, bCase, TRUE, pbFindSpec);
+	return r;
+}
+
 BOOL SearchFile(LPCTSTR szText, BOOL bCase, BOOL bDown, BOOL bWholeWord, LPBYTE pbFindSpec) {
 	CHARRANGE f1, f2;
 	HCURSOR hcur = SetCursor(LoadCursor(NULL, IDC_WAIT));

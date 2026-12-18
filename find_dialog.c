@@ -51,8 +51,12 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 		return TRUE;
 	}
 	if (!hdlgFind) return FALSE;
-	if (uMsg == WM_COMMAND)
+	if (uMsg == WM_COMMAND) {
 		ScheduleHighlights();	//its text, or Match Case or Whole Word, may have changed (highlight.c)
+		if ((LOWORD(wParam) == IDC_DROP_FIND && (HIWORD(wParam) == CBN_EDITCHANGE || HIWORD(wParam) == CBN_SELCHANGE))
+				|| ((LOWORD(wParam) == 0x410 || LOWORD(wParam) == 0x411) && HIWORD(wParam) == BN_CLICKED))
+			FindAsYouType();	//chx1 and chx2: Whole Word and Match Case
+	}
 	switch (uMsg) {
 	case WM_COMMAND:
 		switch(LOWORD(wParam)){
@@ -128,6 +132,8 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					i = IDC_DROP_REPLACE; break;
 			}
 			SendDlgItemMessage(hwndFind, i, WM_SETTEXT, (WPARAM)(BOOL)FALSE, (LPARAM)szTmp);
+			if (i == IDC_DROP_FIND && (frDlgId == ID_FIND || frDlgId == ID_REPLACE))
+				FindAsYouType();
 			SetFocus(GetDlgItem(hwndFind, i));
 			if (j) {
 				j = lstrlen(szTmp);

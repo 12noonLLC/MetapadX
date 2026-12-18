@@ -27,6 +27,14 @@
  * The highlights follow the dialog: its text as it is typed, Match Case, Whole Word, and the
  * escape sequences. They go when it closes.
  *
+ * Find as you type: as the text to find (or Match Case, or Whole Word) changes, the first match
+ * from where you were is selected and scrolled into view, a moment later, as in Visual Studio Code
+ * and web browsers. Each change searches again from the same place (home), so that a longer text
+ * finds the same match or a later one, and Backspace an earlier one again. With no match, or no
+ * text, the selection goes back home. Home is where the selection was when the search started, or
+ * after Find Next, a click in the text, or an edit: wherever you put it yourself. In the Replace
+ * dialog with Replace in Selection, the selection stays, for it is what is replaced.
+ *
  * Only the text in view is searched, so the cost is the same in a short file and a long one: a
  * moment after the text scrolls, changes, or the window is resized, the matches in view are found
  * again. The highlight is the Rich Edit control's temporary formatting (tomApplyTmp), which is not
@@ -52,6 +60,11 @@ typedef struct {
 	RECT rc;		//the editor's size
 } EditorView;
 static EditorView seen;			//the view when its matches were found
+
+static BOOL bSeek = FALSE;		//the text to find changed: select its first match from home (Seek)
+static BOOL bPlaced = FALSE;	//whether placed is the selection Seek made
+static CHARRANGE home;			//where you were, from where Seek searches
+static CHARRANGE placed;		//the selection Seek made last: when the selection is another, you moved it
 
 static void GetView(EditorView* view)
 {
@@ -147,6 +160,7 @@ void ClearHighlights(void)
 
 	KillTimer(hwnd, IDT_HIGHLIGHT);
 	bActive = FALSE;
+	bSeek = bPlaced = FALSE;
 	if (!lit)
 		return;
 	doc = GetEditorDocument();
@@ -176,6 +190,51 @@ void HighlightsFollowEditor(void)
 		ScheduleHighlights();
 }
 
+/** The text to find, Match Case, or Whole Word changed: its first match is selected a moment from now. */
+void FindAsYouType(void)
+{
+	bSeek = TRUE;
+	ScheduleHighlights();
+}
+
+/** Selects the first match from home, or goes back home if there is none (find as you type). */
+static void Seek(void)
+{
+	TCHAR text[MAXFIND];
+	LPBYTE spec = NULL;
+	BOOL matchCase = FALSE, wholeWord = FALSE;
+	BOOL down = frDlgId != ID_FIND || IsDlgButtonChecked(hdlgFind, 0x421) == BST_CHECKED;	//rad2: Down
+	CHARRANGE now = GetSelection(), r;
+	LPCTSTR buffer;
+	LONG len;
+
+	bSeek = FALSE;
+	if (!hdlgFind || (frDlgId == ID_REPLACE && IsDlgButtonChecked(hdlgFind, IDC_RADIO_SELECTION) == BST_CHECKED))
+		return;
+	if (!bPlaced || now.cpMin != placed.cpMin || now.cpMax != placed.cpMax)
+		home = now;
+	text[0] = _T('\0');
+	if (GetFindText(text, ARRLEN(text), &spec, &matchCase, &wholeWord) && (buffer = GetShadowBuffer(&len)) != NULL)
+		r = SearchFromHome(buffer, len, text, home, down, wholeWord, matchCase, spec);
+	else if (!text[0])
+		r.cpMin = -1;		//no text: back home
+	else {
+		FREE(spec);			//an escape sequence isn't finished: wait for the rest
+		return;
+	}
+	FREE(spec);
+	if (r.cpMin < 0)
+		r = home;
+	if (r.cpMin != now.cpMin || r.cpMax != now.cpMax) {
+		SendMessage(client, EM_SETSEL, (WPARAM)r.cpMin, (LPARAM)r.cpMax);
+		if (!IsSelectionVisible())
+			SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_SCROLLTO_SELA, 0);
+		QueueUpdateStatus();
+	}
+	placed = r;
+	bPlaced = TRUE;
+}
+
 /** Highlights the matches in view (IDT_HIGHLIGHT), and takes the highlights from what is no longer in view. */
 void RefreshHighlights(void)
 {
@@ -192,6 +251,8 @@ void RefreshHighlights(void)
 	LRESULT mask;
 
 	KillTimer(hwnd, IDT_HIGHLIGHT);
+	if (bSeek)
+		Seek();		//first, for it may scroll
 	bActive = FALSE;
 	if ((doc = GetEditorDocument()) == NULL)
 		return;
