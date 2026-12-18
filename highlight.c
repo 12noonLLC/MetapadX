@@ -1,0 +1,236 @@
+/****************************************************************************/
+/*                                                                          */
+/*   Metapad X                                                              */
+/*                                                                          */
+/*   Copyright (C) 2026 12noon LLC                                          */
+/*                                                                          */
+/*   This program is free software: you can redistribute it and/or modify   */
+/*   it under the terms of the GNU General Public License as published by   */
+/*   the Free Software Foundation, either version 3 of the License, or      */
+/*   (at your option) any later version.                                    */
+/*                                                                          */
+/*   This program is distributed in the hope that it will be useful,        */
+/*   but WITHOUT ANY WARRANTY; without even the implied warranty of         */
+/*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the          */
+/*   GNU General Public License for more details.                           */
+/*                                                                          */
+/*   You should have received a copy of the GNU General Public License      */
+/*   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
+/*                                                                          */
+/****************************************************************************/
+
+/**
+ * @file highlight.c
+ * @brief While the Find or Replace dialog is open, every match of its text is highlighted, as in
+ *        Windows Notepad and Visual Studio Code.
+ *
+ * The highlights follow the dialog: its text as it is typed, Match Case, Whole Word, and the
+ * escape sequences. They go when it closes.
+ *
+ * Only the text in view is searched, so the cost is the same in a short file and a long one: a
+ * moment after the text scrolls, changes, or the window is resized, the matches in view are found
+ * again. The highlight is the Rich Edit control's temporary formatting (tomApplyTmp), which is not
+ * part of the text: it isn't saved or copied, and doesn't make the document unsaved. Rich Edit
+ * would put it in the undo buffer, and tell of it as of an edit (EN_CHANGE), so undo is suspended
+ * and EN_CHANGE is off while it is applied (Quietly, Loudly).
+ */
+
+#include "pch.h"
+#include <ole2.h>
+#include <richole.h>
+#include <tom.h>
+
+#define HIGHLIGHT_DELAY 40		//milliseconds after the view changes until the matches in view are found
+#define SLICE_MARGIN 4096		//characters looked at beyond those in view, on a line too long to search whole
+
+static ITextRange* lit = NULL;	//the text searched last, whose matches are highlighted: it follows edits
+static BOOL bActive = FALSE;	//whether there is something to highlight (the Find or Replace dialog has text)
+
+typedef struct {
+	LONG first;		//the first character in view
+	int x;			//the horizontal scroll position
+	RECT rc;		//the editor's size
+} EditorView;
+static EditorView seen;			//the view when its matches were found
+
+static void GetView(EditorView* view)
+{
+	POINTL pt = {0, 0};
+
+	GetClientRect(client, &view->rc);
+	pt.x = view->rc.left;
+	pt.y = view->rc.top;
+	view->first = (LONG)SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&pt);
+	view->x = GetScrollPos(client, SB_HORZ);
+}
+
+/**
+ * Gives text a background colour that is not part of it (temporary formatting), or with
+ * tomDefault, takes its temporary formatting away. (A temporary background of tomAutoColor is
+ * black.)
+ */
+static void SetTemporaryBackColor(ITextRange* range, long color)
+{
+	ITextFont* font = NULL;
+
+	if (FAILED(range->lpVtbl->GetFont(range, &font)) || !font)
+		return;
+	font->lpVtbl->Reset(font, tomApplyTmp);
+	if (color == tomDefault)
+		font->lpVtbl->Reset(font, tomDefault);
+	else
+		font->lpVtbl->SetBackColor(font, color);
+	font->lpVtbl->Reset(font, tomApplyNow);
+	font->lpVtbl->Release(font);
+}
+
+/** The highlight's colour, for the theme. */
+static long HighlightColor(void)
+{
+	return IsDarkTheme() ? RGB(0x6B, 0x55, 0x12) : RGB(0xFF, 0xE5, 0x6E);
+}
+
+/**
+ * The Find or Replace dialog's text, as Find would look for it, and its options.
+ * @return FALSE if it has none, or an escape sequence in it isn't finished.
+ */
+static BOOL GetFindText(LPTSTR text, int cch, LPBYTE* spec, BOOL* matchCase, BOOL* wholeWord)
+{
+	if (!hdlgFind || (frDlgId != ID_FIND && frDlgId != ID_REPLACE))
+		return FALSE;
+	if (!GetDlgItemText(hdlgFind, IDC_DROP_FIND, text, cch))
+		return FALSE;
+	*wholeWord = IsDlgButtonChecked(hdlgFind, 0x410) == BST_CHECKED;	//chx1: Match Whole Word Only
+	*matchCase = IsDlgButtonChecked(hdlgFind, 0x411) == BST_CHECKED;	//chx2: Match Case
+	if (bEscapeSequences && !ParseForEscapeSeqs(text, spec, NULL))
+		return FALSE;
+	return text[0] != _T('\0');
+}
+
+/**
+ * Before temporary formatting: undo is suspended, and EN_CHANGE off, for a highlight is no edit.
+ * @return The editor's event mask, for Loudly.
+ */
+static LRESULT Quietly(ITextDocument* doc)
+{
+	LRESULT mask = SendMessage(client, EM_GETEVENTMASK, 0, 0);
+
+	SendMessage(client, EM_SETEVENTMASK, 0, mask & ~ENM_CHANGE);
+	if (doc)
+		doc->lpVtbl->Undo(doc, tomSuspend, NULL);
+	return mask;
+}
+
+/** After temporary formatting: undo and EN_CHANGE as they were. */
+static void Loudly(ITextDocument* doc, LRESULT mask)
+{
+	if (doc)
+		doc->lpVtbl->Undo(doc, tomResume, NULL);
+	SendMessage(client, EM_SETEVENTMASK, 0, mask);
+}
+
+/** Takes the highlights away from the text searched last. The caller makes it quiet. */
+static void Unlight(void)
+{
+	if (!lit)
+		return;
+	SetTemporaryBackColor(lit, tomDefault);
+	lit->lpVtbl->Release(lit);
+	lit = NULL;
+}
+
+/** Takes the highlights away. */
+void ClearHighlights(void)
+{
+	ITextDocument* doc;
+	LRESULT mask;
+
+	KillTimer(hwnd, IDT_HIGHLIGHT);
+	bActive = FALSE;
+	if (!lit)
+		return;
+	doc = GetEditorDocument();
+	mask = Quietly(doc);
+	Unlight();
+	Loudly(doc, mask);
+	if (doc)
+		doc->lpVtbl->Release(doc);
+}
+
+/** Finds the matches in view a moment from now: the Find dialog, or the text, changed. */
+void ScheduleHighlights(void)
+{
+	if (hwnd && hdlgFind)
+		SetTimer(hwnd, IDT_HIGHLIGHT, HIGHLIGHT_DELAY, NULL);
+}
+
+/** After a message to the editor (GutterEditProc): if it scrolled, or changed size, the matches in view are found again. */
+void HighlightsFollowEditor(void)
+{
+	EditorView now;
+
+	if (!bActive)
+		return;
+	GetView(&now);
+	if (now.first != seen.first || now.x != seen.x || !EqualRect(&now.rc, &seen.rc))
+		ScheduleHighlights();
+}
+
+/** Highlights the matches in view (IDT_HIGHLIGHT), and takes the highlights from what is no longer in view. */
+void RefreshHighlights(void)
+{
+	TCHAR text[MAXFIND];
+	LPBYTE spec = NULL;
+	BOOL matchCase = FALSE, wholeWord = FALSE;
+	ITextDocument* doc;
+	ITextRange* range;
+	TEXTRANGE tr;
+	CHARRANGE r = {-1, -1};
+	POINTL pt;
+	LONG first, last, from, len;
+	long color = HighlightColor();
+	LRESULT mask;
+
+	KillTimer(hwnd, IDT_HIGHLIGHT);
+	bActive = FALSE;
+	if ((doc = GetEditorDocument()) == NULL)
+		return;
+	mask = Quietly(doc);
+	Unlight();
+	GetView(&seen);
+	if (!GetFindText(text, ARRLEN(text), &spec, &matchCase, &wholeWord)) {
+		Loudly(doc, mask);
+		doc->lpVtbl->Release(doc);
+		FREE(spec);
+		return;
+	}
+	bActive = TRUE;
+
+	// Whole lines, so that a match isn't cut off at the edge of the view, unless a line is very long.
+	pt.x = seen.rc.right;
+	pt.y = seen.rc.bottom;
+	last = (LONG)SendMessage(client, EM_CHARFROMPOS, 0, (LPARAM)&pt);
+	first = MAX(LineStartChar(LineFromChar(seen.first)), seen.first - SLICE_MARGIN);
+	last = MIN(LineEndChar(LineFromChar(last)), last + SLICE_MARGIN);
+	tr.lpstrText = NULL;
+	if (last > first && (tr.lpstrText = (LPTSTR)HeapAlloc(globalHeap, 0, (last - first + 1) * sizeof(TCHAR))) != NULL) {
+		tr.chrg.cpMin = first;
+		tr.chrg.cpMax = last;
+		len = (LONG)SendMessage(client, EM_GETTEXTRANGE, 0, (LPARAM)&tr);
+		if (FAILED(doc->lpVtbl->Range(doc, first, last, &lit)))
+			lit = NULL;
+		for (from = 0; from < len; from = MAX(r.cpMax, from + 1)) {
+			r = SearchText(tr.lpstrText, len, text, from, from, TRUE, wholeWord, matchCase, FALSE, spec);
+			if (r.cpMin < 0)
+				break;
+			if (SUCCEEDED(doc->lpVtbl->Range(doc, first + r.cpMin, first + r.cpMax, &range))) {
+				SetTemporaryBackColor(range, color);
+				range->lpVtbl->Release(range);
+			}
+		}
+	}
+	FREE(tr.lpstrText);
+	FREE(spec);
+	Loudly(doc, mask);
+	doc->lpVtbl->Release(doc);
+}

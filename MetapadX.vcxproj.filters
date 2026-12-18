@@ -113,6 +113,9 @@
     <ClCompile Include="tail.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="highlight.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="recovery.c">
       <Filter>Source Files</Filter>
     </ClCompile>

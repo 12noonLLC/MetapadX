@@ -360,6 +360,31 @@ namespace metapad_tests
 			Assert::AreEqual(1, Words(L"caf\x00E9"));
 		}
 
+		// SearchText, as highlighting uses it: every match in a piece of the text (the part in view).
+		static std::wstring Matches(const wchar_t* text, const wchar_t* find, bool matchCase = true, bool wholeWord = false)
+		{
+			std::wstring found;
+			LONG len = (LONG)wcslen(text);
+			CHARRANGE r = { -1, -1 };
+			for (LONG from = 0; from < len; from = max(r.cpMax, from + 1)) {
+				r = SearchText(text, len, find, from, from, TRUE, wholeWord, matchCase, FALSE, nullptr);
+				if (r.cpMin < 0)
+					break;
+				found += (found.empty() ? L"" : L",") + std::to_wstring(r.cpMin) + L"-" + std::to_wstring(r.cpMax);
+			}
+			return found;
+		}
+
+		TEST_METHOD(SearchTextFindsEachMatchInAPieceOfText)
+		{
+			Assert::AreEqual(L"0-3,8-11", Matches(L"one two one", L"one").c_str());
+			Assert::AreEqual(L"0-3,4-7", Matches(L"One one", L"one", false).c_str());
+			Assert::AreEqual(L"4-7", Matches(L"One one", L"one").c_str(), L"match case");
+			Assert::AreEqual(L"0-3,9-12", Matches(L"one ones one", L"one", true, true).c_str(), L"whole word, at the piece's ends too");
+			Assert::AreEqual(L"0-2,2-4", Matches(L"aaaaa", L"aa").c_str(), L"matches don't overlap");
+			Assert::AreEqual(L"", Matches(L"one", L"").c_str(), L"nothing to find");
+		}
+
 		// The status bar's count of the selected characters: as the file has them.
 		TEST_METHOD(CharactersCountLineEndingsAsTheFileWritesThem)
 		{

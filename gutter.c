@@ -484,6 +484,8 @@ LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM 
 		BookmarksAfterSetText();
 	if (depth == 1 && !nAsking && gutter && nGutterWidth && bEditorDraws)
 		GutterFollowEditor();
+	if (depth == 1 && !nAsking)
+		HighlightsFollowEditor();
 	depth--;
 	return lRes;
 }

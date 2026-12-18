@@ -161,6 +161,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 		}
 		return DefWindowProc(hwndMain, Msg, wParam, lParam);
 	case WM_DESTROY:
+		ClearHighlights();
 		SaveBookmarks();
 		if (options.bSaveWindowPlacement && !options.bStickyWindow)
 			SaveWindowPlacement(hwndMain);
@@ -388,6 +389,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						QueueUpdateStatus();
 						BookmarksTextChanged();
 						RecoveryTextChanged();
+						ScheduleHighlights();
 						break;
 					case EN_STOPNOUNDO:
 						ERROROUT(GetString(IDS_CANT_UNDO_WARNING));
@@ -1576,6 +1578,9 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case IDT_TAIL:
 				TailTimer();
+				break;
+			case IDT_HIGHLIGHT:
+				RefreshHighlights();
 				break;
 		}
 		break;

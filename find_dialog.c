@@ -51,6 +51,8 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 		return TRUE;
 	}
 	if (!hdlgFind) return FALSE;
+	if (uMsg == WM_COMMAND)
+		ScheduleHighlights();	//its text, or Match Case or Whole Word, may have changed (highlight.c)
 	switch (uMsg) {
 	case WM_COMMAND:
 		switch(LOWORD(wParam)){
@@ -311,6 +313,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 			gfr.Flags = FR_ENABLETEMPLATE | FR_ENABLEHOOK;
 			if (wpOrigFindProc) SetWindowLongPtr(hdlgFind, GWLP_WNDPROC, (LONG_PTR)wpOrigFindProc);
 			hdlgFind = NULL;
+			ClearHighlights();
 			frDlgId = -1;
 			FREE(szInsert);
 			break;

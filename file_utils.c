@@ -531,9 +531,14 @@ static __inline TCHAR CharLowerEx(TCHAR ch){
 	return (TCHAR)(DWORD_PTR)CharLower((LPTSTR)(DWORD_PTR)ch);
 }
 
-CHARRANGE DoSearch(LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWholeWord, BOOL bCase, BOOL bFromTop, LPBYTE pbFindSpec) {
-	LONG lSize;
-	LPCTSTR szBuffer = GetShadowBuffer(&lSize);
+/**
+ * Finds szText in a text, as Find does, from the selection lStart to lEnd.
+ * @param szBuffer The text to look in. Its start, and the character after its end, count as
+ *        word breaks for bWholeWord.
+ * @param lSize Its length, in characters.
+ * @return Where the match is in szBuffer, or -1 and -1.
+ */
+CHARRANGE SearchText(LPCTSTR szBuffer, LONG lSize, LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWholeWord, BOOL bCase, BOOL bFromTop, LPBYTE pbFindSpec) {
 	LPCTSTR lpszStop, lpsz, lpfs = NULL, lpszFound = NULL;
 	DWORD cf = 0, nFindLen = lstrlen(szText), cg = 0, lg = 0, k, m = 1;
 	TCHAR gc;
@@ -541,10 +546,8 @@ CHARRANGE DoSearch(LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWho
 
 	r.cpMin = -1;
 	r.cpMax = -1;
-	if (!szBuffer) {
-		ReportLastError();
+	if (!szBuffer || !nFindLen)
 		return r;
-	}
 	if (bDown) {
 		lpszStop = szBuffer + lSize;
 		lpsz = szBuffer + (bFromTop ? 0 : lStart + (lStart == lEnd ? 0 : 1));
@@ -606,6 +609,20 @@ CHARRANGE DoSearch(LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWho
 		}
 	}
 	return r;
+}
+
+/** Finds szText in the document, as Find does (SearchText). */
+CHARRANGE DoSearch(LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWholeWord, BOOL bCase, BOOL bFromTop, LPBYTE pbFindSpec) {
+	LONG lSize;
+	LPCTSTR szBuffer = GetShadowBuffer(&lSize);
+	CHARRANGE r;
+
+	if (!szBuffer) {
+		ReportLastError();
+		r.cpMin = r.cpMax = -1;
+		return r;
+	}
+	return SearchText(szBuffer, lSize, szText, lStart, lEnd, bDown, bWholeWord, bCase, bFromTop, pbFindSpec);
 }
 
 BOOL SearchFile(LPCTSTR szText, BOOL bCase, BOOL bDown, BOOL bWholeWord, LPBYTE pbFindSpec) {

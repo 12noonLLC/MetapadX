@@ -56,6 +56,7 @@ Visual C++ Redistributable, and it is smaller than with the whole C runtime link
 | `chrome.c` | Toolbar, status bar, window caption; the editor's margins and zoom for the DPI |
 | `editor.c` | The editor control: creation, its window procedure, fonts, tab stops, Go To |
 | `find_dialog.c` | The Find and Replace dialogs |
+| `highlight.c` | Highlighting every match in view while Find or Replace is open |
 | `menus.c` | Main menu, recent files, favorites |
 | `dialogs.c` | About, Go To, Add Favorite, code page, and changed-file dialogs |
 | `settings_dialog.c` | The Settings dialog's pages |
