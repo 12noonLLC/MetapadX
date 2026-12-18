@@ -226,6 +226,16 @@ jobs:
           }
           if ($failed) { exit 1 }
 
+      # How fast the Release build starts and opens files, against the last published release
+      # (tools/speed.ps1). Slower or larger past the tolerance fails the build.
+      - name: Speed
+        if: matrix.platform == 'x64'
+        timeout-minutes: 10
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./tools/speed.ps1 -Candidate "$env:ARTIFACTS\bin\MetapadX\x64\Release\MetapadX.exe"
+
       - name: Upload test results
         if: always() && matrix.platform == 'x64'
         uses: actions/upload-artifact@v6
