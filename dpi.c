@@ -27,7 +27,7 @@
 #include "pch.h"
 
 #define BASE_DPI 96		// USER_DEFAULT_SCREEN_DPI: 100%
-#define DIALOG_FONT_POINTS 8	// the size of DEFAULT_GUI_FONT (MS Shell Dlg), which metapad's dialogs are laid out for
+#define DIALOG_FONT_POINTS 9	// the size of Windows' message font (Segoe UI), which metapad's dialogs are laid out for
 #define MAXDPIFONTS 8		// distinct DPIs with a cached dialog font: one per monitor scale in use
 
 static struct {
@@ -73,6 +73,18 @@ HFONT CreateFontForDpi(const LOGFONT* plf96, UINT dpi)
 	return CreateFontIndirect(&lf);
 }
 
+static BOOL GetMessageFontForDpi(LOGFONT* plf, UINT dpi)
+{
+	NONCLIENTMETRICS ncm;
+
+	ZeroMemory(&ncm, sizeof(ncm));
+	ncm.cbSize = sizeof(ncm);
+	if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0, dpi) || !ncm.lfMessageFont.lfFaceName[0])
+		return FALSE;
+	*plf = ncm.lfMessageFont;
+	return TRUE;
+}
+
 HFONT GetDialogFontForDpi(UINT dpi)
 {
 	LOGFONT lf;
@@ -83,8 +95,11 @@ HFONT GetDialogFontForDpi(UINT dpi)
 		if (dialogFonts[i].dpi == dpi)
 			return dialogFonts[i].font;
 	}
-	// DEFAULT_GUI_FONT's face, at its usual size, for this DPI.
-	if (i == MAXDPIFONTS || !GetObject(GetStockObject(DEFAULT_GUI_FONT), sizeof(lf), &lf))
+	if (i == MAXDPIFONTS)
+		return (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+	// The face of Windows' message font (Segoe UI), the standard for dialogs, at its usual size for
+	// this DPI. The size is fixed, for the dialogs' layouts are; DEFAULT_GUI_FONT's face if need be.
+	if (!GetMessageFontForDpi(&lf, dpi) && !GetObject(GetStockObject(DEFAULT_GUI_FONT), sizeof(lf), &lf))
 		return (HFONT)GetStockObject(DEFAULT_GUI_FONT);
 	lf.lfHeight = -MulDiv(DIALOG_FONT_POINTS, (int)dpi, 72);
 	lf.lfWidth = 0;

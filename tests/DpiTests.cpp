@@ -154,17 +154,18 @@ namespace metapad_tests
 	public:
 		TEST_METHOD_CLEANUP(FreeFonts) { FreeDpiResources(); }
 
-		TEST_METHOD(IsEightPointsAtEachDpi)
+		TEST_METHOD(IsNinePointsAtEachDpi)
 		{
-			Assert::AreEqual(-11, (int)FontInfo(GetDialogFontForDpi(96)).lfHeight);
-			Assert::AreEqual(-16, (int)FontInfo(GetDialogFontForDpi(144)).lfHeight);
-			Assert::AreEqual(-21, (int)FontInfo(GetDialogFontForDpi(192)).lfHeight);
+			Assert::AreEqual(-12, (int)FontInfo(GetDialogFontForDpi(96)).lfHeight);
+			Assert::AreEqual(-18, (int)FontInfo(GetDialogFontForDpi(144)).lfHeight);
+			Assert::AreEqual(-24, (int)FontInfo(GetDialogFontForDpi(192)).lfHeight);
 		}
 
-		TEST_METHOD(UsesTheFaceOfTheDefaultGuiFont)
+		TEST_METHOD(UsesTheFaceOfTheMessageFont)
 		{
-			LOGFONT gui = FontInfo((HFONT)GetStockObject(DEFAULT_GUI_FONT));
-			Assert::AreEqual((LPCWSTR)gui.lfFaceName, (LPCWSTR)FontInfo(GetDialogFontForDpi(144)).lfFaceName);
+			NONCLIENTMETRICS ncm = { sizeof(ncm) };
+			Assert::IsTrue(SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0, 144) != FALSE);
+			Assert::AreEqual((LPCWSTR)ncm.lfMessageFont.lfFaceName, (LPCWSTR)FontInfo(GetDialogFontForDpi(144)).lfFaceName);
 		}
 
 		TEST_METHOD(IsCachedPerDpi)
@@ -191,7 +192,7 @@ namespace metapad_tests
 			GetDialogFontForDpi(96);
 			FreeDpiResources();
 			HFONT again = GetDialogFontForDpi(96);
-			Assert::AreEqual(-11, (int)FontInfo(again).lfHeight, L"a working font after freeing");
+			Assert::AreEqual(-12, (int)FontInfo(again).lfHeight, L"a working font after freeing");
 		}
 
 		TEST_METHOD(StatusFontGrowsWithTheDpi)

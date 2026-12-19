@@ -59,7 +59,7 @@ BOOL CALLBACK AboutDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 					SendDlgItemMessage(hwndDlg, IDC_STATICX, WM_SETFONT, (WPARAM)hfontTitle, FALSE);
 			}
 			// The About box is not passed to LocalizeDialog: that would replace the dialog font
-			// with DEFAULT_GUI_FONT. Its texts are product names, notices and links.
+			// at a fixed size. Its texts are product names, notices and links.
 			SetWindowText(hwndDlg, GetString(STR_ABOUT_TITLE));
 			SetDlgItemText(hwndDlg, IDC_STATICX, GetString(STR_METAPAD));
 			SetDlgItemText(hwndDlg, IDC_ABOUT_VERSION, GetString(STR_ABOUT));
