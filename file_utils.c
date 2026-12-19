@@ -24,16 +24,18 @@
 #include "pch.h"
 
 /**
- * Opens the clipboard, waiting up to about a second for another program to close it. Clipboard
+ * Opens the clipboard, waiting up to a second (CLIPBOARD_WAIT_MS) for another program to close it. Clipboard
  * managers and Windows' clipboard history open it as soon as it changes, which is just when Cut and
  * Copy come back to it.
  */
 BOOL OpenClipboardWhenFree(HWND owner)
 {
-	int i;
+	// Timed by the clock, not by counting tries: Sleep(10) lasts up to two ticks of the system timer,
+	// about 31 ms by default, so a hundred tries can take three seconds.
+	ULONGLONG start = GetTickCount64();
 
-	for (i = 0; !OpenClipboard(owner); i++) {
-		if (i == 100)
+	while (!OpenClipboard(owner)) {
+		if (GetTickCount64() - start >= CLIPBOARD_WAIT_MS)
 			return FALSE;
 		Sleep(10);
 	}

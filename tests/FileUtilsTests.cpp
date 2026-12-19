@@ -565,7 +565,7 @@ namespace metapad_tests
 	TEST_CLASS(ClipboardTests)
 	{
 		/** Holds the clipboard open for a time, as a clipboard manager does, and opens it meanwhile. */
-		static BOOL OpenWhileHeldFor(DWORD ms)
+		static BOOL OpenWhileHeldFor(DWORD ms, ULONGLONG* waited = nullptr)
 		{
 			std::atomic<int> held{ 0 };	// 1: it has it, -1: it couldn't get it
 			std::thread other([&] {
@@ -577,7 +577,10 @@ namespace metapad_tests
 			});
 			while (!held)
 				Sleep(1);
+			ULONGLONG start = GetTickCount64();
 			BOOL opened = held == 1 && OpenClipboardWhenFree(nullptr);
+			if (waited)
+				*waited = GetTickCount64() - start;
 			if (opened)
 				CloseClipboard();
 			other.join();
@@ -593,7 +596,10 @@ namespace metapad_tests
 
 		TEST_METHOD(TheWaitEnds)
 		{
-			Assert::IsFalse(OpenWhileHeldFor(3000) != FALSE);
+			ULONGLONG waited;
+			Assert::IsFalse(OpenWhileHeldFor(3000, &waited) != FALSE, L"it gave up while the other thread still had it");
+			Assert::IsTrue(waited >= CLIPBOARD_WAIT_MS, L"it waited about a second");
+			Assert::IsTrue(waited < 2000, L"it gave up after about a second");
 		}
 	};
 

@@ -363,6 +363,7 @@ BOOL SaveIfDirty(void);
 
 
 // file_utils.c //
+#define CLIPBOARD_WAIT_MS 1000
 BOOL OpenClipboardWhenFree(HWND owner);
 void SetFileFormat(DWORD format, WORD reinterp);
 void MakeNewFile(void);
