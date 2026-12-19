@@ -468,6 +468,7 @@ ID mapping:
 #define IDC_BUTTON_CLEAR_RECENT			1073
 #define IDC_BUTTON_FORMAT				1074
 #define IDC_KEEP_RECOVERY				1093
+#define IDC_FIND_TO_REPLACE				1094	//4.3.1: Find's Replace button
 //Settings > Viewers (IDDC_SETTINGS_VIEWERS_BASE)
 #define IDC_CHECK_LAUNCH_CLOSE			1016
 #define IDC_LAUNCH_SAVE0				1030

@@ -60,6 +60,10 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 	switch (uMsg) {
 	case WM_COMMAND:
 		switch(LOWORD(wParam)){
+		case IDC_FIND_TO_REPLACE:	//Find becomes Replace, with its text, where it is (metapad.c)
+			if (HIWORD(wParam) == BN_CLICKED)
+				PostMessage(hwnd, WM_COMMAND, MAKEWPARAM(ID_REPLACE, 0), 0);
+			break;
 		case IDC_ESCAPE:
 		case IDC_ESCAPE2:
 			if (HIWORD(wParam) != BN_CLICKED) break;
