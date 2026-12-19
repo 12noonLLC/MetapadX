@@ -69,6 +69,8 @@
 #define MAXDATEFORMAT 255
 #define LARGEFILESIZEWARN 0x1000000
 #define LARGEPASTEWARN 0x400000
+#define FULL_REPLACE_MAX_PASSES 1000	//Full Replace stops after this many passes,
+#define FULL_REPLACE_MAX_GROWTH 1000000	//or once the text has grown past twice its length plus this many characters
 
 #define NUMSTATPANES 9
 #define THROTTLEMAX 768

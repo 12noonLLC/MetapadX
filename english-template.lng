@@ -140,6 +140,8 @@
 246		Tail %s?
 247		Tail mode shows the file as it is saved, and follows its end as it grows. If you turn it on, you lose your unsaved changes.
 248		&Tail
+249		Full Replace would never finish, because the replacement text contains the text to find.\nUse Replace All to replace each match once.
+250		Full Replace stopped after %s iterations, because it might never finish.\nNothing was replaced.
 441		Invalid code string length!
 442		Invalid code characters!
 490		Migration to INI completed.

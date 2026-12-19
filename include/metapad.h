@@ -390,6 +390,8 @@ CHARRANGE SearchText(LPCTSTR szBuffer, LONG lSize, LPCTSTR szText, LONG lStart, 
 CHARRANGE SearchFromHome(LPCTSTR szBuffer, LONG lSize, LPCTSTR szText, CHARRANGE home, BOOL bDown, BOOL bWholeWord, BOOL bCase, LPBYTE pbFindSpec);
 BOOL SearchFile(LPCTSTR szText, BOOL bCase, BOOL bDown, BOOL bWholeWord, LPBYTE pbFindSpec);
 DWORD StrReplace(LPCTSTR szIn, LPTSTR* szOut, DWORD* bufLen, LPCTSTR szFind, LPCTSTR szRepl, LPBYTE pbFindSpec, LPBYTE pbReplSpec, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen);
+BOOL ReplacementIsAMatch(LPCTSTR szFind, LPCTSTR szRepl, LPBYTE pbFindSpec, LPBYTE pbReplSpec, BOOL bCase, BOOL bWholeWord);
+DWORD ReplacePasses(LPCTSTR szIn, LPTSTR* szOut, DWORD* len, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, DWORD* passes, BOOL* stopped);
 DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, LPTSTR szMsgBuf, BOOL selection, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, LPCTSTR header, LPCTSTR footer);
 DWORD CountMatches(LPCTSTR text, DWORD len, LPCTSTR szFind, LPBYTE pbFindSpec, BOOL bCase, BOOL bWholeWord);
 DWORD CountWords(LPCTSTR text, DWORD len);

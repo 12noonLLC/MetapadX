@@ -280,6 +280,123 @@ namespace metapad_tests
 		}
 	};
 
+	struct Repeated
+	{
+		int count;
+		std::wstring text;
+		DWORD passes;
+		bool stopped;
+	};
+
+	/** Replaces as Full Replace (recur 1) or Replace All (recur 0) does, but without the check that it can end. */
+	static Repeated Passes(const wchar_t* text, const wchar_t* find, const wchar_t* repl, DWORD recur, bool wildcards = false)
+	{
+		std::vector<wchar_t> f(find, find + wcslen(find) + 1), r(repl, repl + wcslen(repl) + 1);
+		LPBYTE findSpec = nullptr, replSpec = nullptr;
+		if (wildcards) {
+			Assert::IsTrue(ParseForEscapeSeqs(f.data(), &findSpec, nullptr) != FALSE, find);
+			Assert::IsTrue(ParseForEscapeSeqs(r.data(), &replSpec, nullptr) != FALSE, repl);
+		}
+		LPCTSTR finds[] = { f.data() }, repls[] = { r.data() };
+		LPBYTE findSpecs[] = { findSpec }, replSpecs[] = { replSpec };
+		LPTSTR out = nullptr;
+		DWORD len = (DWORD)wcslen(text);
+		BOOL stopped = FALSE;
+		Repeated result;
+		result.count = (int)ReplacePasses(text, &out, &len, 1, recur, finds, repls, findSpecs, replSpecs, TRUE, FALSE, 0, 0, FALSE, &result.passes, &stopped);
+		result.text = out ? std::wstring(out, len) : L"(null)";
+		result.stopped = stopped != FALSE;
+		TestHeapFree(out);
+		TestHeapFree(findSpec);
+		TestHeapFree(replSpec);
+		return result;
+	}
+
+	/** Whether Full Replace refuses a find and replace pair as endless. */
+	static bool Endless(const wchar_t* find, const wchar_t* repl, bool matchCase = true, bool wholeWord = false, bool wildcards = false)
+	{
+		std::vector<wchar_t> f(find, find + wcslen(find) + 1), r(repl, repl + wcslen(repl) + 1);
+		LPBYTE findSpec = nullptr, replSpec = nullptr;
+		if (wildcards) {
+			Assert::IsTrue(ParseForEscapeSeqs(f.data(), &findSpec, nullptr) != FALSE, find);
+			Assert::IsTrue(ParseForEscapeSeqs(r.data(), &replSpec, nullptr) != FALSE, repl);
+		}
+		bool endless = ReplacementIsAMatch(f.data(), r.data(), findSpec, replSpec, matchCase, wholeWord) != FALSE;
+		TestHeapFree(findSpec);
+		TestHeapFree(replSpec);
+		return endless;
+	}
+
+	TEST_CLASS(FullReplaceTests)
+	{
+	public:
+		TEST_METHOD_INITIALIZE(Reset) { TestResetGlobals(); }
+
+		TEST_METHOD(RepeatsUntilNothingIsLeftToReplace)
+		{
+			Repeated r = Passes(L"one        two", L"  ", L" ", 1);
+			Assert::AreEqual(L"one two", r.text.c_str());
+			Assert::AreEqual(7, r.count);
+			Assert::AreEqual(4UL, r.passes);	// the last pass finds nothing
+			Assert::IsFalse(r.stopped);
+		}
+
+		TEST_METHOD(ReplaceAllMakesOnePass)
+		{
+			Repeated r = Passes(L"banana", L"a", L"aa", 0);
+			Assert::AreEqual(L"baanaanaa", r.text.c_str());
+			Assert::AreEqual(1UL, r.passes);
+			Assert::IsFalse(r.stopped);
+		}
+
+		TEST_METHOD(AReplacementThatContainsTheFindTextIsEndless)
+		{
+			Assert::IsTrue(Endless(L"a", L"aa"));
+			Assert::IsTrue(Endless(L"a", L"ba"));
+			Assert::IsTrue(Endless(L"\\n", L"\\n\\n", true, false, true));
+		}
+
+		TEST_METHOD(AReplacementThatShrinksIsNotEndless)
+		{
+			Assert::IsFalse(Endless(L"  ", L" "));
+			Assert::IsFalse(Endless(L"ab", L"b"));
+			Assert::IsFalse(Endless(L"a", L""));
+		}
+
+		TEST_METHOD(TheCheckFollowsMatchCase)
+		{
+			Assert::IsFalse(Endless(L"a", L"Ab"));
+			Assert::IsTrue(Endless(L"a", L"Ab", false));
+		}
+
+		TEST_METHOD(TheCheckFollowsWholeWord)
+		{
+			Assert::IsFalse(Endless(L"a", L"ab", true, true));
+			Assert::IsTrue(Endless(L"a", L"a b", true, true));
+		}
+
+		TEST_METHOD(AReplacementWithAWildcardIsLeftToTheLimits)
+		{
+			Assert::IsFalse(Endless(L"\\_", L"\\_\\_", true, false, true));
+		}
+
+		TEST_METHOD(StopsWhenTheTextKeepsGrowing)
+		{
+			// Each character becomes two, every pass: the text passes its limit long before 1000 passes.
+			Repeated r = Passes(L"abc", L"\\_", L"\\_\\_", 1, true);
+			Assert::IsTrue(r.stopped);
+			Assert::IsTrue(r.passes < 30);
+		}
+
+		TEST_METHOD(StopsAfterTheMostPasses)
+		{
+			// Grows by a character a pass, so only the number of passes stops it.
+			Repeated r = Passes(L"a", L"a", L"ba", 1);
+			Assert::IsTrue(r.stopped);
+			Assert::AreEqual((DWORD)FULL_REPLACE_MAX_PASSES, r.passes);
+		}
+	};
+
 	TEST_CLASS(FilterStringTests)
 	{
 		static std::wstring Fixed(const wchar_t* filter)

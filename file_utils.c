@@ -936,14 +936,77 @@ DWORD CountFileChars(LPCTSTR text, DWORD len, WORD lfmt)
 	return n;
 }
 
+/**
+ * Whether Full Replace could never finish: the replacement is a match itself, so each one it puts
+ * in is found again on the next pass. A replacement with a wildcard is not judged here, for what
+ * it puts in is known only as it replaces; ReplacePasses's limits stop it if it goes on.
+ */
+BOOL ReplacementIsAMatch(LPCTSTR szFind, LPCTSTR szRepl, LPBYTE pbFindSpec, LPBYTE pbReplSpec, BOOL bCase, BOOL bWholeWord)
+{
+	DWORD i, len;
+
+	if (!szFind || !*szFind || !szRepl || !*szRepl)
+		return FALSE;
+	len = lstrlen(szRepl);
+	for (i = 0; pbReplSpec && i < len; i++) {
+		if (pbReplSpec[i])
+			return FALSE;
+	}
+	return CountMatches(szRepl, len, szFind, pbFindSpec, bCase, bWholeWord) > 0;
+}
+
+/**
+ * Replace All's and Full Replace's passes over a text. Each op replaces szFind[op] with szRepl[op];
+ * with recur & 1, an op is repeated until it replaces nothing, and with recur & 2, all of them are.
+ * Repeating stops, and *stopped is set, once it has made FULL_REPLACE_MAX_PASSES passes or the
+ * text has grown past twice its length plus FULL_REPLACE_MAX_GROWTH characters: such a
+ * replacement might never end.
+ * @param szIn The text, of *len characters.
+ * @param szOut Gets the replaced text, which the caller frees, and *len its length.
+ * @param passes Gets the number of passes.
+ * @return The number of replacements.
+ */
+DWORD ReplacePasses(LPCTSTR szIn, LPTSTR* szOut, DWORD* len, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, DWORD* passes, BOOL* stopped)
+{
+	DWORD r = 0, nr, gr, op;
+	ULONGLONG most = 2 * (ULONGLONG)*len + FULL_REPLACE_MAX_GROWTH;
+
+	*passes = 0;
+	*stopped = FALSE;
+	do {
+		gr = 0;
+		for (op = 0; op < nOps; op++){
+			do {
+				r += (nr = StrReplace(szIn, szOut, len, szFind[op], szRepl ? szRepl[op] : NULL, pbFindSpec ? pbFindSpec[op] : NULL, pbReplSpec ? pbReplSpec[op] : NULL, bCase, bWholeWord, maxMatch, maxLen, matchLen));
+				maxMatch -= r;
+				gr += nr;
+				++*passes;
+				szIn = (LPCTSTR)*szOut;
+				if (recur && nr && (*passes >= FULL_REPLACE_MAX_PASSES || *len > most)) {
+					*stopped = TRUE;
+					return r;
+				}
+			} while ((recur & 1) && nr);
+		}
+	} while ((recur & 2) && gr);
+	return r;
+}
+
 DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* szRepl, LPBYTE* pbFindSpec, LPBYTE* pbReplSpec, LPTSTR szMsgBuf, BOOL selection, BOOL bCase, BOOL bWholeWord, DWORD maxMatch, DWORD maxLen, BOOL matchLen, LPCTSTR header, LPCTSTR footer){
 	HCURSOR hCur;
 	LPCTSTR szIn;
 	LPTSTR szBuf = NULL, szTmp = NULL;
 	CHARRANGE cr;
-	DWORD l, r = 0, lh = 0, lf = 0, ict = 0, nr, gr, op;
+	DWORD l, r = 0, lh = 0, lf = 0, ict = 0, op;
+	BOOL stopped;
 
 	if (!szFind || !nOps) return 0;
+	for (op = 0; (recur & 1) && op < nOps; op++) {
+		if (ReplacementIsAMatch(szFind[op], szRepl ? szRepl[op] : NULL, pbFindSpec ? pbFindSpec[op] : NULL, pbReplSpec ? pbReplSpec[op] : NULL, bMatchCase, bWholeWord)) {
+			if (owner) MessageBox(owner, GetString(IDS_FULL_REPLACE_ENDLESS), GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);
+			return 0;
+		}
+	}
 	if (header) lh = lstrlen(header);
 	if (footer) lf = lstrlen(footer);
 	hCur = SetCursor(LoadCursor(NULL, IDC_WAIT));
@@ -963,18 +1026,9 @@ DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* 
 		szIn = (LPCTSTR)szTmp;
 	}
 	l += lh+lf;
-	do {
-		gr = 0;
-		for (op = 0; op < nOps; op++){
-			do {
-				r += (nr = StrReplace(szIn, &szBuf, &l, szFind[op], szRepl ? szRepl[op] : NULL, pbFindSpec ? pbFindSpec[op] : NULL, pbReplSpec ? pbReplSpec[op] : NULL, bMatchCase, bWholeWord, maxMatch, maxLen, matchLen));
-				maxMatch -= r;
-				gr += nr;
-				ict++;
-				szIn = (LPCTSTR)szBuf;
-			} while ((recur & 1) && nr);
-		}
-	} while ((recur & 2) && gr);
+	r = ReplacePasses(szIn, &szBuf, &l, nOps, recur, szFind, szRepl, pbFindSpec, pbReplSpec, bMatchCase, bWholeWord, maxMatch, maxLen, matchLen, &ict, &stopped);
+	if (stopped)
+		r = 0;	//nothing is replaced
 	if (r) {
 		SendMessage(client, WM_SETREDRAW, (WPARAM)FALSE, 0);
 		if (!selection) {
@@ -994,7 +1048,10 @@ DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* 
 	InvalidateRect(client, NULL, TRUE);
 	SetCursor(hCur);
 	if (owner && szMsgBuf) {
-		if(r) {
+		if (stopped) {
+			StringCchPrintf(szMsgBuf, MAXSTRING, GetString(IDS_FULL_REPLACE_STOPPED), FormatNumber(ict, options.bDigitGrp, 0));
+			MessageBox(owner, szMsgBuf, GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);
+		} else if(r) {
 			StringCchPrintf(szMsgBuf, MAXSTRING, GetString(recur ? IDS_ITEMS_REPLACED_ITER : IDS_ITEMS_REPLACED), FormatNumber(r, options.bDigitGrp, 0), FormatNumber(ict-1, options.bDigitGrp, 1));
 			MessageBox(owner, szMsgBuf, GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);
 		} else
