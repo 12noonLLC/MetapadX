@@ -1002,7 +1002,7 @@ DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* 
 
 	if (!szFind || !nOps) return 0;
 	for (op = 0; (recur & 1) && op < nOps; op++) {
-		if (ReplacementIsAMatch(szFind[op], szRepl ? szRepl[op] : NULL, pbFindSpec ? pbFindSpec[op] : NULL, pbReplSpec ? pbReplSpec[op] : NULL, bMatchCase, bWholeWord)) {
+		if (ReplacementIsAMatch(szFind[op], szRepl ? szRepl[op] : NULL, pbFindSpec ? pbFindSpec[op] : NULL, pbReplSpec ? pbReplSpec[op] : NULL, bCase, bWholeWord)) {
 			if (owner) MessageBox(owner, GetString(IDS_FULL_REPLACE_ENDLESS), GetString(STR_METAPAD), MB_OK|MB_ICONINFORMATION);
 			return 0;
 		}
@@ -1026,7 +1026,7 @@ DWORD ReplaceAll(HWND owner, DWORD nOps, DWORD recur, LPCTSTR* szFind, LPCTSTR* 
 		szIn = (LPCTSTR)szTmp;
 	}
 	l += lh+lf;
-	r = ReplacePasses(szIn, &szBuf, &l, nOps, recur, szFind, szRepl, pbFindSpec, pbReplSpec, bMatchCase, bWholeWord, maxMatch, maxLen, matchLen, &ict, &stopped);
+	r = ReplacePasses(szIn, &szBuf, &l, nOps, recur, szFind, szRepl, pbFindSpec, pbReplSpec, bCase, bWholeWord, maxMatch, maxLen, matchLen, &ict, &stopped);
 	if (stopped)
 		r = 0;	//nothing is replaced
 	if (r) {
