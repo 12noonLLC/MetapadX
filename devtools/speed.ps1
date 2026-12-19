@@ -1,8 +1,8 @@
 # Compares how fast two builds of Metapad X start and open files, so that a change that makes
 # it slower is found before it ships. CI runs it on every push (see BUILDING.md).
 #
-#   pwsh tools/speed.ps1                                  # the Release build against the last release
-#   pwsh tools/speed.ps1 -Baseline <exe> -Candidate <exe>
+#   pwsh devtools/speed.ps1                                  # the Release build against the last release
+#   pwsh devtools/speed.ps1 -Baseline <exe> -Candidate <exe>
 #
 # Each scenario starts Metapad X, with a file on its command line or none, and measures:
 #   - the time from creating the process until it waits for input (WaitForInputIdle): the
@@ -11,7 +11,7 @@
 # The two builds take turns, run after run, so a busy machine slows both alike, and the
 # medians are compared. A scenario that looks slower is measured again before it counts.
 #
-# Metapad X runs on a hidden desktop (tools/HiddenDesktop.cs), from a copy of each exe in a
+# Metapad X runs on a hidden desktop (devtools/HiddenDesktop.cs), from a copy of each exe in a
 # folder of its own with a MetapadX.ini, so it uses no settings of yours and shows no window.
 # Each run is ended rather than closed, so no run changes the settings the next one reads.
 #

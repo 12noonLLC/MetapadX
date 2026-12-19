@@ -1,6 +1,6 @@
 // Runs Metapad X on a desktop of its own, which is never shown, so that a script can start and
 // drive it without a window on the screen and without taking the keyboard or the mouse.
-// tools/speed.ps1 loads it with Add-Type.
+// devtools/speed.ps1 loads it with Add-Type.
 //
 // Each program runs in a job that ends it when the job is closed, so that a script that stops
 // leaves nothing running. Window messages (SendMessage, PostMessage) reach the desktop's windows

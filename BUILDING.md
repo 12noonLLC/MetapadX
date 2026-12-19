@@ -314,13 +314,13 @@ tests' own module.
 
 ## Speed
 
-`tools/speed.ps1` compares how fast two builds start and open files: by default the Release
+`devtools/speed.ps1` compares how fast two builds start and open files: by default the Release
 build against the portable edition of the last published GitHub release, which it downloads
 with the GitHub CLI (`gh`). CI runs it on every push, after the unit tests.
 
 ```powershell
-pwsh tools/speed.ps1
-pwsh tools/speed.ps1 -Baseline <older MetapadX.exe> -Candidate <newer MetapadX.exe>
+pwsh devtools/speed.ps1
+pwsh devtools/speed.ps1 -Baseline <older MetapadX.exe> -Candidate <newer MetapadX.exe>
 ```
 
 Each scenario starts Metapad X with no file, or with a 1 MB or 10 MB log-like file (Windows or
@@ -332,7 +332,7 @@ or uses more than 25% and 8 MB more memory, is measured again; if it still is, t
 fails (in CI, the build fails, with the numbers on the run's summary page). `-ReportOnly`
 reports without failing.
 
-Metapad X runs on a hidden desktop (`tools/HiddenDesktop.cs`), from a copy of each exe with
+Metapad X runs on a hidden desktop (`devtools/HiddenDesktop.cs`), from a copy of each exe with
 its own `MetapadX.ini`, so the script shows no window and uses no settings of yours. Its work
 folder is `%TEMP%\MetapadX-speed`.
 
@@ -364,7 +364,7 @@ IDs (`stringsidx`) beside it. The two must stay in step. After adding, removing 
 renumbering a string, regenerate the list:
 
 ```powershell
-python tools/strings-index.py
+python devtools/strings-index.py
 ```
 
 CI runs it with `--check`, and fails if the list is out of date.
@@ -373,7 +373,7 @@ CI runs it with `--check`, and fails if the list is out of date.
 may replace. It is generated from the table, so after changing a string that users see, run:
 
 ```powershell
-python tools/lng-template.py
+python devtools/lng-template.py
 ```
 
 CI checks the template the same way.
