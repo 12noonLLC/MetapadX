@@ -6,9 +6,11 @@ name: Windows build
 # - Every push to main: the Release MetapadX.exe (with its .pdb) for each platform is
 #   uploaded as a workflow artifact. Open the run and download it under "Artifacts".
 # - A pushed tag v* on a commit on main: additionally creates a DRAFT GitHub release with
-#   the portable edition and symbols for each platform, and the .msixupload to upload to
-#   Partner Center. Review it and publish it on GitHub. A tag on a commit that isn't on main
-#   makes no release: its run builds and tests, and leaves the files in its artifacts.
+#   the portable edition, the winget package, and symbols for each platform, and the
+#   .msixupload to upload to Partner Center. Sign its executables with
+#   devtools/sign-release.ps1 (the certificate is on a YubiKey), review it, and publish it on
+#   GitHub. A tag on a commit that isn't on main makes no release: its run builds and tests,
+#   and leaves the files in its artifacts.
 # - A manual run (workflow_dispatch): additionally takes screenshots of the main window
 #   (package/take-screenshots.ps1), uploaded as the artifact "screenshots".
 
@@ -337,6 +339,9 @@ jobs:
             # settings as Unicode.
             printf '\xff\xfe' > "$stage/MetapadX.ini"
             (cd "$stage" && zip -q -X "../dist/MetapadX-$GITHUB_REF_NAME-portable-$arch.zip" MetapadX.exe MetapadX.ini LICENSE.txt)
+            # The winget package: no INI file, so it keeps its settings in the registry, and
+            # winget upgrades, which replace the package's files, keep them.
+            (cd "$stage" && zip -q -X "../dist/MetapadX-$GITHUB_REF_NAME-winget-$arch.zip" MetapadX.exe LICENSE.txt)
             (cd "artifacts/MetapadX-$arch" && zip -q -X "../../dist/MetapadX-$GITHUB_REF_NAME-symbols-$arch.zip" MetapadX.pdb)
           done
           # The Store package, to upload to Partner Center, for the tag's version.

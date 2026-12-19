@@ -258,6 +258,9 @@ also creates a **draft** GitHub release containing:
 - `MetapadX-<tag>-portable-<arch>.zip`, for each platform: `MetapadX.exe`, `LICENSE.txt` and
   an empty `MetapadX.ini` (UTF-16 byte-order mark only, so settings are written as Unicode),
   which puts Metapad X in portable mode.
+- `MetapadX-<tag>-winget-<arch>.zip`, for each platform: `MetapadX.exe` and `LICENSE.txt`, for
+  the winget package `12noonLLC.MetapadX`. It has no INI file, so Metapad X keeps its settings
+  in the registry, and a `winget upgrade`, which replaces the package's files, keeps them.
 - `MetapadX-<tag>-symbols-<arch>.zip`, for each platform: `MetapadX.pdb`, for debugging crash
   dumps.
 - `MetapadX_<version>_x64_arm64.msixupload`, from `MetapadX-store`: the file to upload to
@@ -265,6 +268,20 @@ also creates a **draft** GitHub release containing:
 
 A tag on a commit that isn't on `main` (on a pull request's branch, say) makes no release: its
 run builds and tests, and its files stay in the run's artifacts.
+
+The `MetapadX.exe` in these zip files is not signed: the code-signing certificate (12NOON LLC,
+from SSL.com) is on a YubiKey. With the YubiKey plugged in, sign them:
+
+```powershell
+devtools\sign-release.ps1 -Tag v4.1.0           # signs, and makes the signed zip files
+devtools\sign-release.ps1 -Tag v4.1.0 -Upload   # also replaces them in the draft release
+```
+
+The script signs both platforms' `MetapadX.exe` with one PIN prompt, with a timestamp, checks
+the signatures, and rebuilds the portable and winget zip files in
+`C:\VSIntermediate\MetapadX\winget\<tag>\`. It replaces files only in a draft release. `-WhatIf`
+does everything but sign and upload. The symbols still match the signed executables, and the
+`.msixupload` needs no signature (the Store signs the package).
 
 Review the draft on GitHub and publish it.
 
