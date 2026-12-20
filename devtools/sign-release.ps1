@@ -67,16 +67,19 @@ $Repo = '12noonLLC/MetapadX'
 $TimestampUrl = 'http://ts.ssl.com'
 $Architectures = 'x64', 'arm64'
 
-function Invoke-Native {
+function Invoke-Native
+{
 	param([string]$Exe, [string[]]$Arguments)
 	& $Exe @Arguments
-	if ($LASTEXITCODE -ne 0) {
+	if ($LASTEXITCODE -ne 0)
+	{
 		throw "$(Split-Path $Exe -Leaf) failed (exit code $LASTEXITCODE): $($Arguments -join ' ')"
 	}
 }
 
 # The newest x64 SignTool in the Windows SDK.
-function Find-SignTool {
+function Find-SignTool
+{
 	$kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
 	$found = Get-ChildItem $kits -Directory -ErrorAction SilentlyContinue |
 		Where-Object { $_.Name -as [version] } |
@@ -84,30 +87,40 @@ function Find-SignTool {
 		ForEach-Object { Join-Path $_.FullName 'x64\signtool.exe' } |
 		Where-Object { Test-Path $_ } |
 		Select-Object -First 1
-	if (-not $found) {
+	if (-not $found)
+	{
 		throw "SignTool isn't in $kits. Install the Windows SDK."
 	}
 	$found
 }
 
-function Test-SignedByUs {
+function Test-SignedByUs
+{
 	param([string]$Path)
 	$sig = Get-AuthenticodeSignature $Path
 	$sig.Status -eq 'Valid' -and $sig.SignerCertificate.Thumbprint -eq $Thumbprint
 }
 
 # Zips the files in the order given, each at the root of the archive.
-function New-Zip {
+function New-Zip
+{
 	param([string]$Path, [string[]]$Files)
 	Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-	if (Test-Path $Path) { Remove-Item $Path -WhatIf:$false }
+	if (Test-Path $Path)
+	{
+		Remove-Item $Path -WhatIf:$false
+	}
 	$zip = [System.IO.Compression.ZipFile]::Open($Path, 'Create')
-	try {
-		foreach ($file in $Files) {
+	try
+	{
+		foreach ($file in $Files)
+		{
 			[void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
 				$zip, $file, (Split-Path $file -Leaf), [System.IO.Compression.CompressionLevel]::Optimal)
 		}
-	} finally {
+	}
+	finally
+	{
 		$zip.Dispose()
 	}
 }
@@ -118,42 +131,60 @@ $downloadDir = Join-Path $outDir 'download'
 
 # The release
 $release = gh release view $Tag --repo $Repo --json isDraft,assets | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0) { throw "There is no release $Tag in $Repo." }
-if ($Upload -and -not $release.isDraft) {
+if ($LASTEXITCODE -ne 0)
+{
+	throw "There is no release $Tag in $Repo."
+}
+if ($Upload -and -not $release.isDraft)
+{
 	throw "Release $Tag is published. Only a draft release's files are replaced."
 }
 
 $certificate = Get-Item "Cert:\CurrentUser\My\$Thumbprint" -ErrorAction SilentlyContinue
-if (-not $certificate) {
+if (-not $certificate)
+{
 	throw "The code-signing certificate $Thumbprint isn't in Cert:\CurrentUser\My."
 }
 Write-Host "Certificate: $($certificate.Subject), valid until $($certificate.NotAfter.ToString('yyyy-MM-dd'))"
-if ($certificate.NotAfter -lt (Get-Date)) {
+if ($certificate.NotAfter -lt (Get-Date))
+{
 	throw 'The code-signing certificate has expired.'
 }
 
 # 1. Download the portable zip files and take out their files.
 # -WhatIf skips signing and uploading, not making the local files.
-if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force -WhatIf:$false }
+if (Test-Path $outDir)
+{
+	Remove-Item $outDir -Recurse -Force -WhatIf:$false
+}
 New-Item -ItemType Directory $downloadDir -WhatIf:$false | Out-Null
 
 $exes = @()
-foreach ($arch in $Architectures) {
+foreach ($arch in $Architectures)
+{
 	$name = "MetapadX-$Tag-portable-$arch.zip"
-	if ($name -notin $release.assets.name) { throw "Release $Tag has no $name." }
+	if ($name -notin $release.assets.name)
+	{
+		throw "Release $Tag has no $name."
+	}
 	Invoke-Native gh @('release', 'download', $Tag, '--repo', $Repo, '--pattern', $name, '--dir', $downloadDir)
 
 	$stage = Join-Path $outDir $arch
 	Expand-Archive (Join-Path $downloadDir $name) -DestinationPath $stage -WhatIf:$false
-	foreach ($file in 'MetapadX.exe', 'MetapadX.ini', 'LICENSE.txt') {
-		if (-not (Test-Path (Join-Path $stage $file))) { throw "$name has no $file." }
+	foreach ($file in 'MetapadX.exe', 'MetapadX.ini', 'LICENSE.txt')
+	{
+		if (-not (Test-Path (Join-Path $stage $file)))
+		{
+			throw "$name has no $file."
+		}
 	}
 
 	# 2. The version
 	$exe = Join-Path $stage 'MetapadX.exe'
 	$info = (Get-Item $exe).VersionInfo
 	$fileVersion = '{0}.{1}.{2}.{3}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart
-	if ($fileVersion -ne "$version.0") {
+	if ($fileVersion -ne "$version.0")
+	{
 		throw "MetapadX.exe in $name is version $fileVersion, not $version.0."
 	}
 	$exes += $exe
@@ -161,21 +192,29 @@ foreach ($arch in $Architectures) {
 
 # 3. Sign
 $toSign = @($exes | Where-Object { -not (Test-SignedByUs $_) })
-if ($toSign.Count -eq 0) {
+if ($toSign.Count -eq 0)
+{
 	Write-Host 'Both executables are already signed.'
-} elseif ($PSCmdlet.ShouldProcess(($toSign -join ', '), 'Sign')) {
+}
+elseif ($PSCmdlet.ShouldProcess(($toSign -join ', '), 'Sign'))
+{
 	$signTool = Find-SignTool
 	Write-Host "Signing with $signTool. The YubiKey asks for its PIN."
 	Invoke-Native $signTool (@('sign', '/sha1', $Thumbprint, '/fd', 'SHA256', '/tr', $TimestampUrl, '/td', 'SHA256') + $toSign)
 	Invoke-Native $signTool (@('verify', '/pa') + $toSign)
-	foreach ($exe in $toSign) {
-		if (-not (Test-SignedByUs $exe)) { throw "$exe isn't signed by $Thumbprint." }
+	foreach ($exe in $toSign)
+	{
+		if (-not (Test-SignedByUs $exe))
+		{
+			throw "$exe isn't signed by $Thumbprint."
+		}
 	}
 }
 
 # 4. The zip files
 $zips = @()
-foreach ($arch in $Architectures) {
+foreach ($arch in $Architectures)
+{
 	$stage = Join-Path $outDir $arch
 	$exe = Join-Path $stage 'MetapadX.exe'
 	$license = Join-Path $stage 'LICENSE.txt'
@@ -190,7 +229,8 @@ foreach ($arch in $Architectures) {
 }
 
 Write-Host ''
-Get-Item $zips | ForEach-Object {
+Get-Item $zips | ForEach-Object
+{
 	[pscustomobject]@{
 		File   = $_.Name
 		Size   = $_.Length
@@ -199,19 +239,23 @@ Get-Item $zips | ForEach-Object {
 } | Format-Table -AutoSize | Out-String | Write-Host
 
 $unsigned = @($exes | Where-Object { -not (Test-SignedByUs $_) })
-if ($unsigned.Count -gt 0) {
+if ($unsigned.Count -gt 0)
+{
 	Write-Warning "Not signed: $($unsigned -join ', ')"
 }
 
 # 5. Upload
-if (-not $Upload) {
+if (-not $Upload)
+{
 	Write-Host "The zip files are in $outDir. To replace the release's files with them, run again with -Upload."
 	return
 }
-if ($unsigned.Count -gt 0) {
+if ($unsigned.Count -gt 0)
+{
 	throw 'An executable is not signed, so nothing is uploaded.'
 }
-if ($PSCmdlet.ShouldProcess("release $Tag", 'Replace the zip files')) {
+if ($PSCmdlet.ShouldProcess("release $Tag", 'Replace the zip files'))
+{
 	Invoke-Native gh (@('release', 'upload', $Tag, '--repo', $Repo, '--clobber') + $zips)
 	Write-Host "Release $Tag has the signed zip files. Review the draft on GitHub and publish it."
 }
