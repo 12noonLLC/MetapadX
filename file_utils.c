@@ -504,6 +504,46 @@ BOOL IsSelectionVisible(){
 	return pt1.y < HEIGHT(rc)-16 && pt2.y >= 0;
 }
 
+/** The height of the editor's rows, in pixels, or 0 if its text has only one row. */
+static LONG RowHeight(LONG rowCount)
+{
+	POINT pt0, pt1;
+
+	if (rowCount < 2)
+		return 0;
+	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt0, SendMessage(client, EM_LINEINDEX, 0, 0));
+	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt1, SendMessage(client, EM_LINEINDEX, 1, 0));
+	return pt1.y - pt0.y;
+}
+
+/**
+ * Selects text that Find found. If any of it is out of view, or cut off at the top or bottom of
+ * the view, scrolls the text as far as it goes toward putting the found text in the middle of the
+ * view. Found text that is all in view stays where it is.
+ */
+void SelectFound(CHARRANGE cr)
+{
+	RECT rc;
+	POINT pt;
+	LONG rowCount, height, row, rows, top, viewRows, lastTop;
+	BOOL inView;
+
+	rowCount = (LONG)SendMessage(client, EM_GETLINECOUNT, 0, 0);	//first: lays out all of a text just put in the editor
+	height = RowHeight(rowCount);
+	SendMessage(client, EM_GETRECT, 0, (LPARAM)&rc);	//the text's rectangle: no scroll bars or margins
+	row = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, cr.cpMin);
+	rows = (LONG)SendMessage(client, EM_EXLINEFROMCHAR, 0, MAX(cr.cpMax - 1, cr.cpMin)) - row + 1;
+	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&pt, SendMessage(client, EM_LINEINDEX, row, 0));
+	inView = pt.y >= rc.top && pt.y + rows * height <= rc.bottom;
+	SendMessage(client, EM_SETSEL, (WPARAM)cr.cpMin, (LPARAM)cr.cpMax);
+	if (inView || height <= 0)
+		return;
+	viewRows = MAX((rc.bottom - rc.top) / height, 1);
+	lastTop = MAX(rowCount - viewRows, 0);	//the last row at the bottom
+	top = MIN(MAX(row - MAX(viewRows - rows, 0) / 2, 0), lastTop);
+	SendMessage(client, EM_LINESCROLL, 0, top - (LONG)SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0));
+}
+
 
 
 
@@ -665,7 +705,7 @@ BOOL SearchFile(LPCTSTR szText, BOOL bCase, BOOL bDown, BOOL bWholeWord, LPBYTE 
 	}
 	SetCursor(hcur);
 	if (f1.cpMin >= 0) {
-		SendMessage(client, EM_SETSEL, (WPARAM)f1.cpMin, (LPARAM)f1.cpMax);
+		SelectFound(f1);
 		QueueUpdateStatus();
 		return TRUE;
 	}

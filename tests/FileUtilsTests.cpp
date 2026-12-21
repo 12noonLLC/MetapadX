@@ -603,4 +603,112 @@ namespace metapad_tests
 		}
 	};
 
+	// SelectFound: Find scrolls found text that isn't all in view to the middle of the view.
+	TEST_CLASS(SelectFoundTests)
+	{
+		HMODULE m_richEdit = nullptr;
+		HWND m_edit = nullptr;
+
+		LONG FirstRow() { return (LONG)SendMessageW(m_edit, EM_GETFIRSTVISIBLELINE, 0, 0); }
+
+		LONG RowHeight()
+		{
+			POINT pt0, pt1;
+			SendMessageW(m_edit, EM_POSFROMCHAR, (WPARAM)&pt0, SendMessageW(m_edit, EM_LINEINDEX, 0, 0));
+			SendMessageW(m_edit, EM_POSFROMCHAR, (WPARAM)&pt1, SendMessageW(m_edit, EM_LINEINDEX, 1, 0));
+			return pt1.y - pt0.y;
+		}
+
+		/** The rows the editor shows whole. */
+		LONG ViewRows()
+		{
+			RECT rc;
+			SendMessageW(m_edit, EM_GETRECT, 0, (LPARAM)&rc);
+			return (rc.bottom - rc.top) / RowHeight();
+		}
+
+		/** Finds line n (from 0), "line n", as Find does. */
+		void FindLine(LONG n)
+		{
+			CHARRANGE cr;
+			cr.cpMin = (LONG)SendMessageW(m_edit, EM_LINEINDEX, n, 0);
+			cr.cpMax = cr.cpMin + 4;
+			SelectFound(cr);
+			SendMessageW(m_edit, EM_EXGETSEL, 0, (LPARAM)&cr);
+			Assert::AreEqual((LONG)SendMessageW(m_edit, EM_LINEINDEX, n, 0), cr.cpMin, L"selected");
+		}
+
+	public:
+		TEST_METHOD_INITIALIZE(CreateEditor)
+		{
+			std::wstring text;
+			TestResetGlobals();
+			m_richEdit = LoadLibraryW(L"msftedit.dll");
+			Assert::IsNotNull(m_richEdit);
+			m_edit = CreateWindowExW(0, MSFTEDIT_CLASS, L"", WS_POPUP | ES_MULTILINE, 0, 0, 400, 600,
+				nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+			Assert::IsNotNull(m_edit);
+			SendMessageW(m_edit, EM_SETTEXTMODE, TM_PLAINTEXT, 0);
+			TestSetEditor(m_edit, FALSE);
+			for (int i = 0; i < 200; i++)
+				text += L"line " + std::to_wstring(i) + (i < 199 ? L"\r" : L"");
+			SetWindowTextW(m_edit, text.c_str());
+			Assert::AreEqual(200L, (LONG)SendMessageW(m_edit, EM_GETLINECOUNT, 0, 0));	// lays out all of the text
+			Assert::IsTrue(ViewRows() > 4 && ViewRows() < 100, L"the view shows some of the lines");
+		}
+
+		TEST_METHOD_CLEANUP(DestroyEditor)
+		{
+			TestSetEditor(nullptr, FALSE);
+			if (m_edit) DestroyWindow(m_edit);
+			if (m_richEdit) FreeLibrary(m_richEdit);
+		}
+
+		TEST_METHOD(FoundTextInViewStaysWhereItIs)
+		{
+			FindLine(3);
+			Assert::AreEqual(0L, FirstRow());
+		}
+
+		TEST_METHOD(FoundTextBelowTheViewGoesToTheMiddle)
+		{
+			FindLine(100);
+			Assert::AreEqual(100 - (ViewRows() - 1) / 2, FirstRow());
+		}
+
+		TEST_METHOD(FoundTextAboveTheViewGoesToTheMiddle)
+		{
+			SendMessageW(m_edit, EM_LINESCROLL, 0, 150);
+			FindLine(100);
+			Assert::AreEqual(100 - (ViewRows() - 1) / 2, FirstRow());
+		}
+
+		TEST_METHOD(FoundTextNearTheEndGoesAsFarAsTheTextGoes)
+		{
+			FindLine(198);
+			Assert::AreEqual(200 - ViewRows(), FirstRow());
+		}
+
+		TEST_METHOD(FoundTextNearTheStartGoesAsFarAsTheTextGoes)
+		{
+			SendMessageW(m_edit, EM_LINESCROLL, 0, 150);
+			FindLine(1);
+			Assert::AreEqual(0L, FirstRow());
+		}
+
+		TEST_METHOD(FoundTextCutOffAtTheBottomGoesToTheMiddle)
+		{
+			RECT rc, win;
+			LONG height = RowHeight();
+			GetWindowRect(m_edit, &win);
+			SendMessageW(m_edit, EM_GETRECT, 0, (LPARAM)&rc);
+			// Room for 10 rows and half of the 11th.
+			SetWindowPos(m_edit, nullptr, 0, 0, win.right - win.left, (win.bottom - win.top) - (rc.bottom - rc.top) + 10 * height + height / 2,
+				SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+			Assert::AreEqual(10L, ViewRows());
+			FindLine(10);
+			Assert::AreEqual(10L - 4, FirstRow());
+		}
+	};
+
 }

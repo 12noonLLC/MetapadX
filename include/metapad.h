@@ -385,6 +385,7 @@ CHARRANGE GetSelection();
 LRESULT SetSelection(CHARRANGE cr);
 void RestoreClientView(WORD index, BOOL restore, BOOL sel, BOOL scroll);
 BOOL IsSelectionVisible();
+void SelectFound(CHARRANGE cr);
 
 void UpdateSavedInfo();
 CHARRANGE SearchText(LPCTSTR szBuffer, LONG lSize, LPCTSTR szText, LONG lStart, LONG lEnd, BOOL bDown, BOOL bWholeWord, BOOL bCase, BOOL bFromTop, LPBYTE pbFindSpec);
