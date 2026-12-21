@@ -226,9 +226,7 @@ static void Seek(void)
 	if (r.cpMin < 0)
 		r = home;
 	if (r.cpMin != now.cpMin || r.cpMax != now.cpMax) {
-		SendMessage(client, EM_SETSEL, (WPARAM)r.cpMin, (LPARAM)r.cpMax);
-		if (!IsSelectionVisible())
-			SendMessage(hwnd, WM_COMMAND, (WPARAM)ID_SCROLLTO_SELA, 0);
+		SelectFound(r);
 		QueueUpdateStatus();
 	}
 	placed = r;
