@@ -270,6 +270,9 @@ void ScheduleHighlights(void);
 void HighlightsFollowEditor(void);
 void RefreshHighlights(void);
 void FindAsYouType(void);
+void HighlightWord(void);
+void HighlightsTextChanged(void);
+BOOL HighlightsBeforeInput(const MSG* msg);
 
 // brackets.c //
 LONG FindClosingBracket(LPCTSTR text, LONG len, LONG caret);

@@ -22,7 +22,7 @@
 /**
  * @file highlight.c
  * @brief While the Find or Replace dialog is open, every match of its text is highlighted, as in
- *        Windows Notepad and Visual Studio Code.
+ *        Windows Notepad and Visual Studio Code. So is every match of Ctrl+F3's word.
  *
  * The highlights follow the dialog: its text as it is typed, Match Case, Whole Word, and the
  * escape sequences. They go when it closes.
@@ -34,6 +34,11 @@
  * text, the selection goes back home. Home is where the selection was when the search started, or
  * after Find Next, a click in the text, or an edit: wherever you put it yourself. In the Replace
  * dialog with Replace in Selection, the selection stays, for it is what is replaced.
+ *
+ * Find Next Word and Find Previous Word (Ctrl+F3, Ctrl+Shift+F3) highlight the word's matches too,
+ * without a dialog. They stay while you go from match to match with F3 and its combinations, or
+ * scroll with the mouse; any other key, a click, or an edit takes them away. If the Find or Replace
+ * dialog is open, the highlights stay its own.
  *
  * Only the text in view is searched, so the cost is the same in a short file and a long one: a
  * moment after the text scrolls, changes, or the window is resized, the matches in view are found
@@ -52,7 +57,8 @@
 #define SLICE_MARGIN 4096		//characters looked at beyond those in view, on a line too long to search whole
 
 static ITextRange* lit = NULL;	//the text searched last, whose matches are highlighted: it follows edits
-static BOOL bActive = FALSE;	//whether there is something to highlight (the Find or Replace dialog has text)
+static BOOL bActive = FALSE;	//whether there is something to highlight (the Find or Replace dialog has text, or bWord)
+static BOOL bWord = FALSE;		//whether Ctrl+F3's word (szFindText) is highlighted, without a dialog
 
 typedef struct {
 	LONG first;		//the first character in view
@@ -103,14 +109,26 @@ static long HighlightColor(void)
 	return IsDarkTheme() ? RGB(0x6B, 0x55, 0x12) : RGB(0xFF, 0xE5, 0x6E);
 }
 
+/** Whether the Find or Replace dialog is open: the highlights are its own then. */
+static BOOL FindIsOpen(void)
+{
+	return hdlgFind && (frDlgId == ID_FIND || frDlgId == ID_REPLACE);
+}
+
 /**
- * The Find or Replace dialog's text, as Find would look for it, and its options.
- * @return FALSE if it has none, or an escape sequence in it isn't finished.
+ * The Find or Replace dialog's text, as Find would look for it, and its options; without the
+ * dialog, Ctrl+F3's word.
+ * @return FALSE if there is none, or an escape sequence in it isn't finished.
  */
 static BOOL GetFindText(LPTSTR text, int cch, LPBYTE* spec, BOOL* matchCase, BOOL* wholeWord)
 {
-	if (!hdlgFind || (frDlgId != ID_FIND && frDlgId != ID_REPLACE))
-		return FALSE;
+	if (!FindIsOpen()) {
+		if (!bWord || !SCNUL(szFindText)[0])
+			return FALSE;
+		*wholeWord = bWholeWord;
+		*matchCase = bMatchCase;
+		return SUCCEEDED(StringCchCopy(text, cch, szFindText));
+	}
 	if (!GetDlgItemText(hdlgFind, IDC_DROP_FIND, text, cch))
 		return FALSE;
 	*wholeWord = IsDlgButtonChecked(hdlgFind, 0x410) == BST_CHECKED;	//chx1: Match Whole Word Only
@@ -159,7 +177,7 @@ void ClearHighlights(void)
 	LRESULT mask;
 
 	KillTimer(hwnd, IDT_HIGHLIGHT);
-	bActive = FALSE;
+	bActive = bWord = FALSE;
 	bSeek = bPlaced = FALSE;
 	if (!lit)
 		return;
@@ -174,8 +192,54 @@ void ClearHighlights(void)
 /** Finds the matches in view a moment from now: the Find dialog, or the text, changed. */
 void ScheduleHighlights(void)
 {
-	if (hwnd && hdlgFind)
+	if (hwnd && (hdlgFind || bWord || lit))
 		SetTimer(hwnd, IDT_HIGHLIGHT, HIGHLIGHT_DELAY, NULL);
+}
+
+/** Highlights the matches of szFindText, the word Ctrl+F3 looked for, unless Find or Replace is open. */
+void HighlightWord(void)
+{
+	if (FindIsOpen())
+		return;
+	bWord = TRUE;
+	ScheduleHighlights();
+}
+
+/**
+ * The text changed. An edit takes the word's highlights away, a moment later, for the editor is
+ * still busy with it. What tail mode adds is no edit: its matches are highlighted too.
+ */
+void HighlightsTextChanged(void)
+{
+	if (!IsTailing())
+		bWord = FALSE;
+	ScheduleHighlights();
+}
+
+/**
+ * Before a message is handled: a click, or a key other than F3, takes the word's highlights away.
+ * Shift, Ctrl, and Alt by themselves don't, for they begin Ctrl+F3 and the like.
+ * @return Whether that was all the message was for: Escape, which might close Metapad X otherwise.
+ */
+BOOL HighlightsBeforeInput(const MSG* msg)
+{
+	if (!bWord)
+		return FALSE;
+	switch (msg->message) {
+	case WM_KEYDOWN:
+	case WM_SYSKEYDOWN:
+		if (msg->wParam == VK_F3 || msg->wParam == VK_SHIFT || msg->wParam == VK_CONTROL || msg->wParam == VK_MENU)
+			return FALSE;
+		break;
+	case WM_LBUTTONDOWN:
+	case WM_RBUTTONDOWN:
+	case WM_MBUTTONDOWN:
+		break;
+	default:
+		return FALSE;
+	}
+	ClearHighlights();
+	return msg->message == WM_KEYDOWN && msg->wParam == VK_ESCAPE;
 }
 
 /** After a message to the editor (GutterEditProc): if it scrolled, or changed size, the matches in view are found again. */
@@ -236,7 +300,7 @@ static void Seek(void)
 /** Highlights the matches in view (IDT_HIGHLIGHT), and takes the highlights from what is no longer in view. */
 void RefreshHighlights(void)
 {
-	TCHAR text[MAXFIND];
+	TCHAR text[MAXFIND + 1];	//a word may have MAXFIND characters (SelectWord)
 	LPBYTE spec = NULL;
 	BOOL matchCase = FALSE, wholeWord = FALSE;
 	ITextDocument* doc;

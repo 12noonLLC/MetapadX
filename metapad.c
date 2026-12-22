@@ -389,7 +389,7 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 						QueueUpdateStatus();
 						BookmarksTextChanged();
 						RecoveryTextChanged();
-						ScheduleHighlights();
+						HighlightsTextChanged();
 						break;
 					case EN_STOPNOUNDO:
 						ERROROUT(GetString(IDS_CANT_UNDO_WARNING));
@@ -427,6 +427,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				if (SCNUL(szFindText)[0]) {
 					SearchFile(szFindText, bMatchCase, (LOWORD(wParam) == ID_FIND_NEXT_WORD ? TRUE : FALSE), bWholeWord, pbFindTextSpec);
 					SendMessage(client, EM_SCROLLCARET, 0, 0);
+					if (!pbFindTextSpec)
+						HighlightWord();
 				}
 				break;
 			case ID_FIND_PREV:
@@ -2004,6 +2006,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR szCmdL
 	TellRecovered();
 
 	while (GetMessage(&msg, NULL, 0,0)) {
+		if (HighlightsBeforeInput(&msg)) continue;
 		if (hdlgFind && (msg.message == WM_KEYDOWN || msg.message == WM_SYSCOMMAND) && GetActiveWindow() == hdlgFind && FindProc(hdlgFind, msg.message, msg.wParam, msg.lParam)) continue;
 		if (!(hdlgFind && IsDialogMessage(hdlgFind, &msg)) && !TranslateAccelerator(hwnd, accel, &msg)) {
 			TranslateMessage(&msg);
