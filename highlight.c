@@ -45,7 +45,8 @@
  * again. The highlight is the Rich Edit control's temporary formatting (tomApplyTmp), which is not
  * part of the text: it isn't saved or copied, and doesn't make the document unsaved. Rich Edit
  * would put it in the undo buffer, and tell of it as of an edit (EN_CHANGE), so undo is suspended
- * and EN_CHANGE is off while it is applied (Quietly, Loudly).
+ * and EN_CHANGE is off while it is applied (Quietly, Loudly). Rich Edit may also scroll by a row
+ * when text at the top of the view is formatted, so the view is put back (HoldView, RestoreView).
  */
 
 #include "pch.h"
@@ -66,6 +67,11 @@ typedef struct {
 	RECT rc;		//the editor's size
 } EditorView;
 static EditorView seen;			//the view when its matches were found
+
+typedef struct {
+	LONG ch;		//a character in the view's first row
+	POINTL pt;		//where it was
+} HeldView;
 
 static BOOL bSeek = FALSE;		//the text to find changed: select its first match from home (Seek)
 static BOOL bPlaced = FALSE;	//whether placed is the selection Seek made
@@ -165,12 +171,38 @@ static void Loudly(ITextDocument* doc, LRESULT mask)
 	SendMessage(client, EM_SETEVENTMASK, 0, mask);
 }
 
+/** Where the text is in the editor, before temporary formatting, which may scroll it (RestoreView). */
+static void HoldView(HeldView* held)
+{
+	held->ch = MAX((LONG)SendMessage(client, EM_LINEINDEX, SendMessage(client, EM_GETFIRSTVISIBLELINE, 0, 0), 0), 0);
+	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&held->pt, held->ch);
+}
+
+/** Scrolls the text back to where it was, if temporary formatting moved it. */
+static void RestoreView(const HeldView* held)
+{
+	POINTL now;
+	POINT pos;
+
+	SendMessage(client, EM_POSFROMCHAR, (WPARAM)&now, held->ch);
+	if (now.x == held->pt.x && now.y == held->pt.y)
+		return;
+	SendMessage(client, EM_GETSCROLLPOS, 0, (LPARAM)&pos);
+	pos.x += now.x - held->pt.x;
+	pos.y += now.y - held->pt.y;
+	SendMessage(client, EM_SETSCROLLPOS, 0, (LPARAM)&pos);
+}
+
 /** Takes the highlights away from the text searched last. The caller makes it quiet. */
 static void Unlight(void)
 {
+	HeldView held;
+
 	if (!lit)
 		return;
+	HoldView(&held);
 	SetTemporaryBackColor(lit, tomDefault);
+	RestoreView(&held);
 	lit->lpVtbl->Release(lit);
 	lit = NULL;
 }
@@ -312,6 +344,7 @@ void RefreshHighlights(void)
 	ITextRange* range;
 	TEXTRANGE tr;
 	CHARRANGE r = {-1, -1};
+	HeldView held;
 	POINTL pt;
 	LONG first, last, from, len;
 	long color = HighlightColor();
@@ -347,6 +380,7 @@ void RefreshHighlights(void)
 		len = (LONG)SendMessage(client, EM_GETTEXTRANGE, 0, (LPARAM)&tr);
 		if (FAILED(doc->lpVtbl->Range(doc, first, last, &lit)))
 			lit = NULL;
+		HoldView(&held);
 		for (from = 0; from < len; from = MAX(r.cpMax, from + 1)) {
 			r = SearchText(tr.lpstrText, len, text, from, from, TRUE, wholeWord, matchCase, FALSE, spec);
 			if (r.cpMin < 0)
@@ -356,6 +390,7 @@ void RefreshHighlights(void)
 				range->lpVtbl->Release(range);
 			}
 		}
+		RestoreView(&held);
 	}
 	FREE(tr.lpstrText);
 	FREE(spec);
