@@ -140,6 +140,7 @@ static BOOL GetFindText(LPTSTR text, int cch, LPBYTE* spec, BOOL* matchCase, BOO
 
 /**
  * Before temporary formatting: undo is suspended, and EN_CHANGE off, for a highlight is no edit.
+ * In tail mode the editor is read-only, and Rich Edit formats nothing then, so it isn't meanwhile.
  * @return The editor's event mask, for Loudly.
  */
 static LRESULT Quietly(ITextDocument* doc)
@@ -147,16 +148,20 @@ static LRESULT Quietly(ITextDocument* doc)
 	LRESULT mask = SendMessage(client, EM_GETEVENTMASK, 0, 0);
 
 	SendMessage(client, EM_SETEVENTMASK, 0, mask & ~ENM_CHANGE);
+	if (IsTailing())
+		SendMessage(client, EM_SETREADONLY, FALSE, 0);
 	if (doc)
 		doc->lpVtbl->Undo(doc, tomSuspend, NULL);
 	return mask;
 }
 
-/** After temporary formatting: undo and EN_CHANGE as they were. */
+/** After temporary formatting: undo, EN_CHANGE, and read-only as they were. */
 static void Loudly(ITextDocument* doc, LRESULT mask)
 {
 	if (doc)
 		doc->lpVtbl->Undo(doc, tomResume, NULL);
+	if (IsTailing())
+		SendMessage(client, EM_SETREADONLY, TRUE, 0);
 	SendMessage(client, EM_SETEVENTMASK, 0, mask);
 }
 
