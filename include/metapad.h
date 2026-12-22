@@ -174,7 +174,7 @@ int AskAboutFile(WORD question, WORD details, const WORD* ids, int n, TASKDIALOG
 void SwitchReadOnly(BOOL bNewVal);
 void CreateClient(HWND hParent, LPCTSTR szText, BOOL bWrap);
 LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam);
-void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect);
+BOOL SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect);
 void SetFont(HFONT* phfnt, BOOL bPrimary);
 BOOL SetClientFont(BOOL bPrimary);
 void SetTabStops(void);

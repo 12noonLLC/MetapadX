@@ -337,16 +337,18 @@ LRESULT APIENTRY EditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam
 	return CallWindowProc(wpOrigEditProc, hwndEdit, uMsg, wParam, lParam);
 }
 
-void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect)
+/** @return Whether target has a new text: the selection's, or the word's at the caret. */
+BOOL SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect)
 {
 	LONG lLine, lLineLen;
 	LPCTSTR szBuf;
 	CHARRANGE cr, cr2;
+	BOOL bTaken = FALSE;
 
 	SendMessage(client, EM_EXGETSEL, 0, (LPARAM)&cr);
 	lLine = LineFromChar(cr.cpMin);
 	if (lLine == LineFromChar(cr.cpMax)) {
-		if (!*(szBuf = GetShadowLine(lLine, -1, &lLineLen, NULL, &cr2))) return;
+		if (!*(szBuf = GetShadowLine(lLine, -1, &lLineLen, NULL, &cr2))) return FALSE;
 		cr.cpMin -= cr2.cpMin;
 		cr.cpMax -= cr2.cpMin;
 		if (cr.cpMin == cr.cpMax && bAutoSelect) {
@@ -386,6 +388,7 @@ void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect)
 				*target = (LPTSTR)HeapAlloc(globalHeap, 0, (lLineLen+1) * sizeof(TCHAR));
 				StringCchCopyN(*target, lLineLen+1, szBuf + cr.cpMin, lLineLen);
 				(*target)[lLineLen] = _T('\0');
+				bTaken = TRUE;
 			}
 			cr.cpMin += cr2.cpMin;
 			cr.cpMax += cr2.cpMin;
@@ -393,6 +396,7 @@ void SelectWord(LPTSTR* target, BOOL bSmart, BOOL bAutoSelect)
 		}
 		UpdateStatus(FALSE);
 	}
+	return bTaken;
 }
 
 #ifdef STREAMING

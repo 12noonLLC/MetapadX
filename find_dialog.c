@@ -190,6 +190,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					}
 					SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_INSERTSTRING, 0, (WPARAM)szTmp);
 					SendDlgItemMessage(hdlgFind, IDC_DROP_REPLACE, CB_SETCURSEL, (LPARAM)0, 0);
+					FREE(pbReplaceTextSpec);	//with escape sequences off, nothing else forgets the last wildcards
 					if (bEscapeSequences && !ParseForEscapeSeqs(szTmp, &pbReplaceTextSpec, GetString(IDS_ESCAPE_CTX_REPLACE))) return FALSE;
 					SSTRCPY(szReplaceText, szTmp);
 				case ID_FIND:
@@ -206,6 +207,7 @@ LRESULT APIENTRY FindProc(HWND hwndFind, UINT uMsg, WPARAM wParam, LPARAM lParam
 					bWholeWord = (BOOL)SendDlgItemMessage(hdlgFind, 0x410, BM_GETCHECK, 0, 0);
 					bMatchCase = (BOOL)SendDlgItemMessage(hdlgFind, 0x411, BM_GETCHECK, 0, 0);
 					bDown = (frDlgId != ID_FIND || SendDlgItemMessage(hdlgFind, 0x421, BM_GETCHECK, 0, 0));
+					FREE(pbFindTextSpec);
 					if (bEscapeSequences && !ParseForEscapeSeqs(szTmp, &pbFindTextSpec, GetString(IDS_ESCAPE_CTX_FIND))) return FALSE;
 					SSTRCPY(szFindText, szTmp);
 					break;

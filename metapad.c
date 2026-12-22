@@ -422,7 +422,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 				break;
 			case ID_FIND_PREV_WORD:
 			case ID_FIND_NEXT_WORD:
-				SelectWord(&szFindText, TRUE, TRUE);
+				if (SelectWord(&szFindText, TRUE, TRUE))
+					FREE(pbFindTextSpec);	//the word is plain text: the last Find's wildcards aren't its
 				if (SCNUL(szFindText)[0]) {
 					SearchFile(szFindText, bMatchCase, (LOWORD(wParam) == ID_FIND_NEXT_WORD ? TRUE : FALSE), bWholeWord, pbFindTextSpec);
 					SendMessage(client, EM_SCROLLCARET, 0, 0);
@@ -486,7 +487,8 @@ LRESULT WINAPI MainWndProc(HWND hwndMain, UINT Msg, WPARAM wParam, LPARAM lParam
 					case ID_REPLACE:
 						SSTRCPY(szReplaceText, ReplaceArray[0]);
 					case ID_FIND:
-						if (!l) SelectWord(&szFindText, TRUE, options.bFindAutoSelect);
+						if (!l && SelectWord(&szFindText, TRUE, options.bFindAutoSelect))
+							FREE(pbFindTextSpec);	//plain text, without the last Find's wildcards
 						if (!SCNUL(szFindText)[0]) SSTRCPY(szFindText, FindArray[0]);
 						if (bWholeWord) gfr.Flags |= FR_WHOLEWORD;
 						if (bDown) gfr.Flags |= FR_DOWN;
