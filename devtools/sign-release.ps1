@@ -229,14 +229,15 @@ foreach ($arch in $Architectures)
 }
 
 Write-Host ''
-Get-Item $zips | ForEach-Object
+$rows = foreach ($zip in Get-Item $zips)
 {
 	[pscustomobject]@{
-		File   = $_.Name
-		Size   = $_.Length
-		SHA256 = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+		File   = $zip.Name
+		Size   = $zip.Length
+		SHA256 = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash
 	}
-} | Format-Table -AutoSize | Out-String | Write-Host
+}
+$rows | Format-Table -AutoSize | Out-String | Write-Host
 
 $unsigned = @($exes | Where-Object { -not (Test-SignedByUs $_) })
 if ($unsigned.Count -gt 0)
