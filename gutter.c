@@ -62,7 +62,7 @@ static LONG lDragAnchor = -1;		//while lines are selected by dragging over the g
 static HIMAGELIST himlMark = NULL;	//the bookmark marker, at nMarkSize pixels in crMark
 static int nMarkSize = 0;
 static COLORREF crMark = 0;
-static int nAsking = 0;				//while the gutter asks the editor about its text: GutterEditProc doesn't follow these messages
+static int nAsking = 0;				//while the gutter asks the editor about its text, or highlights are applied (IgnoreEditor): GutterEditProc doesn't follow these messages
 
 static void GetEditorZoom(int* num, int* den)
 {
@@ -445,6 +445,16 @@ static void GutterFollowEditor(void)
 	} else if (now.caretLine != shown.caretLine || now.chars != shown.chars ||
 			now.zoomNum != shown.zoomNum || now.zoomDen != shown.zoomDen)
 		InvalidateRect(gutter, NULL, FALSE);
+}
+
+/**
+ * While highlights are applied, Rich Edit may scroll the text and it is put back (highlight.c):
+ * neither the gutter nor the highlights follow the editor meanwhile. Calls nest. The first
+ * message to the editor afterward has them catch up, if anything did change.
+ */
+void IgnoreEditor(BOOL ignore)
+{
+	nAsking += ignore ? 1 : -1;
 }
 
 /**

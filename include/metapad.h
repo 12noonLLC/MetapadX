@@ -189,6 +189,7 @@ void CreateGutter(void);
 void LayoutEditor(void);
 void GutterFontChanged(void);
 void FreeGutter(void);
+void IgnoreEditor(BOOL ignore);
 LRESULT APIENTRY GutterEditProc(HWND hwndEdit, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 

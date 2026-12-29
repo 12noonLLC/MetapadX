@@ -47,6 +47,8 @@
  * would put it in the undo buffer, and tell of it as of an edit (EN_CHANGE), so undo is suspended
  * and EN_CHANGE is off while it is applied (Quietly, Loudly). Rich Edit may also scroll by a row
  * when text at the top of the view is formatted, so the view is put back (HoldView, RestoreView).
+ * That is no scrolling to follow (IgnoreEditor): the line numbers would flicker, and the matches in
+ * view would be found again, which scrolls again, without end.
  */
 
 #include "pch.h"
@@ -146,6 +148,7 @@ static BOOL GetFindText(LPTSTR text, int cch, LPBYTE* spec, BOOL* matchCase, BOO
 
 /**
  * Before temporary formatting: undo is suspended, and EN_CHANGE off, for a highlight is no edit.
+ * Nothing follows the editor's scrolling until Loudly.
  * In tail mode the editor is read-only, and Rich Edit formats nothing then, so it isn't meanwhile.
  * @return The editor's event mask, for Loudly.
  */
@@ -153,6 +156,7 @@ static LRESULT Quietly(ITextDocument* doc)
 {
 	LRESULT mask = SendMessage(client, EM_GETEVENTMASK, 0, 0);
 
+	IgnoreEditor(TRUE);
 	SendMessage(client, EM_SETEVENTMASK, 0, mask & ~ENM_CHANGE);
 	if (IsTailing())
 		SendMessage(client, EM_SETREADONLY, FALSE, 0);
@@ -168,7 +172,8 @@ static void Loudly(ITextDocument* doc, LRESULT mask)
 		doc->lpVtbl->Undo(doc, tomResume, NULL);
 	if (IsTailing())
 		SendMessage(client, EM_SETREADONLY, TRUE, 0);
-	SendMessage(client, EM_SETEVENTMASK, 0, mask);
+	IgnoreEditor(FALSE);
+	SendMessage(client, EM_SETEVENTMASK, 0, mask);	//after which the gutter and the highlights look at the editor again
 }
 
 /** Where the text is in the editor, before temporary formatting, which may scroll it (RestoreView). */
