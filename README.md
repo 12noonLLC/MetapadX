@@ -79,7 +79,7 @@ The WinGet package `12noonLLC.MetapadX` is a manifest in the
 6. WinGet's automated checks run on the pull request, and a moderator merges it, usually within
    a few days. `winget show 12noonLLC.MetapadX` then lists the new version.
 
-The first version, 4.4.2, was written by hand, tested with `SandboxTest.ps1`, and submitted as
+The first version, 4.4.5, was written by hand, tested with `SandboxTest.ps1`, and submitted as
 [microsoft/winget-pkgs#512034](https://github.com/microsoft/winget-pkgs/pull/512034).
 
 ## Regenerating the icon images
